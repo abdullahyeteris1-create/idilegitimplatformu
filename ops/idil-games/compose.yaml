@@ -1,0 +1,59 @@
+name: idil-games
+
+services:
+  zihin-arenasi:
+    profiles: [arena]
+    image: idil/zihin-arenasi:local
+    build:
+      context: ${IDIL_GAMES_SOURCE:-../../}
+      dockerfile: services/zihin-arenasi/Dockerfile
+    env_file:
+      - path: ./secrets/zihin-arenasi.env
+        required: false
+    environment:
+      NODE_ENV: production
+      ARENA_LISTEN_HOST: 0.0.0.0
+      ZIHIN_ARENA_PORT: "3217"
+      ARENA_RESULTS_DIR: /var/lib/zihin-arenasi
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    cpus: 1.0
+    mem_limit: 256m
+    pids_limit: 128
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    volumes:
+      - arena-results:/var/lib/zihin-arenasi
+    networks: [arena]
+
+  caddy:
+    profiles: [edge]
+    image: caddy:2-alpine
+    env_file:
+      - path: ./secrets/caddy.env
+        required: false
+    init: true
+    restart: unless-stopped
+    cpus: 0.5
+    mem_limit: 192m
+    pids_limit: 96
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [arena]
+
+networks:
+  arena:
+
+volumes:
+  arena-results:
+  caddy-data:
+  caddy-config:

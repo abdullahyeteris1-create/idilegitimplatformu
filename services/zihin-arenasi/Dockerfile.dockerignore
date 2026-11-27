@@ -1,0 +1,11 @@
+**
+!package.json
+!package-lock.json
+!services/
+!services/zihin-arenasi/
+!services/zihin-arenasi/*.ts
+!services/zihin-arenasi/tsconfig.json
+!src/
+!src/lib/
+!src/lib/zihin-arenasi/
+!src/lib/zihin-arenasi/*.ts

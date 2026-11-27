@@ -1,0 +1,36 @@
+{
+	admin off
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$ARENA_HOST} {
+	@matchmaking path /matchmake/joinById/*
+	handle @matchmaking {
+		request_body {
+			max_size 4KB
+		}
+		reverse_proxy zihin-arenasi:3217
+	}
+	@arenaSocket {
+		header Upgrade websocket
+		path_regexp ^/[A-Za-z0-9_-]+/arena-[A-Fa-f0-9-]+$
+	}
+	handle @arenaSocket {
+		reverse_proxy zihin-arenasi:3217
+	}
+	@control {
+		method POST
+		path /arena-control
+	}
+	handle @control {
+		request_body {
+			max_size 8KB
+		}
+		reverse_proxy zihin-arenasi:3217
+	}
+	handle {
+		respond 404
+	}
+}

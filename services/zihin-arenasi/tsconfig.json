@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "rootDir": "../..",
+    "outDir": "../../out/arena-server",
+    "strict": true,
+    "skipLibCheck": true,
+    "useUnknownInCatchVariables": true,
+    "noEmitOnError": true,
+    "types": ["node"]
+  },
+  "files": ["index.ts"]
+}

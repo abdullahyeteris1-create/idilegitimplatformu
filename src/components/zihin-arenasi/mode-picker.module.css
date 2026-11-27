@@ -1,0 +1,17 @@
+.settings {display:grid; gap:9px; text-align:left;}
+.settings fieldset {min-width:0; margin:0; padding:0; border:0;}
+.settings legend,.difficulty {color:#e3efff; font-size:.78rem; font-weight:750;}
+.modes {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:5px;}
+.modes button {
+  display:grid; align-content:start; gap:2px; text-align:left; min-width:0; padding:5px 7px;
+  border:1px solid #52688c; border-radius:8px; background:#1a2a48; color:#eff7ff; cursor:pointer;
+}
+.modes button[aria-pressed="true"] {border-color:#89e4f9; background:#26455c; color:#e6fbff;}
+.modes strong {font-size:.78rem; line-height:1.2;}
+.modes span {font-size:.64rem; line-height:1.24; font-weight:500; color:#c9daf2;}
+.difficulty {display:flex; align-items:center; gap:8px;}
+.difficulty select {min-height:35px; padding:4px 8px; border:1px solid #60779d; border-radius:7px; color:#f4f8ff; background:#192943;}
+.modes button:focus-visible,.difficulty select:focus-visible {outline:2px solid #9ef1ff; outline-offset:2px;}
+.platform legend,.platform .difficulty,.platform .modes span { color: var(--idil-text); }
+.platform .modes button,.platform select { color: var(--idil-text); background: var(--idil-surface); border-color: var(--idil-border); }
+.platform .modes button[aria-pressed="true"] { color: var(--idil-text); border-color: #2585aa; background: color-mix(in srgb, #329ac5 18%, var(--idil-surface)); }
