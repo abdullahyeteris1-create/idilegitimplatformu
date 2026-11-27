@@ -1,5 +1,19 @@
 # Preserve the ACME storage created on this host during the Stage 7 test.
 # The Arena result volume remains the one defined by the base Compose project.
+services:
+  zihin-arenasi:
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+  caddy:
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
 volumes:
   caddy-data:
     external: true

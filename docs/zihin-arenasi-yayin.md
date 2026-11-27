@@ -32,7 +32,7 @@ Salt okunur katalog denetimi mevcut Supabase projesinde PostgreSQL 17.6, public.
 
 Supabase kuruluş planı Free. Bu planda yönetilen günlük yedek ve PITR yerine ücretsiz mantıksal dışa aktarma kullanılır. Veritabanı rolüyle doğrudan ya da session pooler üzerinden TLS bağlantısı kur. Şema, veri, özel roller ve `supabase_migrations` geçmişini Git dışında, erişim kısıtlı ve şifreli depoda sakla. Araç hataları SQL veya satır içerebildiğinden çıktı dosyalarını da aynı korumalı alanda tut. Storage nesneleri veritabanı arşivi kapsamı dışındadır. [Supabase yedekleme rehberi](https://supabase.com/docs/guides/platform/backups) · [CLI ile yedekleme ve geri yükleme](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)
 
-Yedeğin SHA-256 özetini ve arşiv envanterini doğrula. Yedeği ayrı, dış erişimi kapalı bir PostgreSQL 17/Supabase hedefine geri yükle. Şema, roller, migration geçmişi ve kritik tablo satır sayısı kontrollerini öğrenci kaydı yazdırmadan yap. Bu hedefte aşağıdaki Arena işlem sırasını prova et. Aşama 9A’da PGlite 19.0 üzerinde sentetik arşiv ve Arena SQL provası tamamlandı. Canlı yedeğin alınması ve PostgreSQL 17 üzerinde geri yüklenmesi, yetkili veritabanı bağlantısı ve izole hedef hazır olana kadar yayın engelidir.
+Yedeğin SHA-256 özetini ve arşiv envanterini doğrula. Yedeği ayrı, dış erişimi kapalı bir PostgreSQL 17/Supabase hedefine geri yükle. Şema, roller, migration geçmişi ve kritik tablo satır sayısı kontrollerini öğrenci kaydı yazdırmadan yap. Aşama 9A’da canlı arşiv izole PostgreSQL 17’ye geri yüklendi. Windows paketinde desteklenmeyen Vault nesneleri şifreli arşivde korundu ve yerel prova dışında tutuldu.
 
 ### Tek migration işlemi
 
@@ -46,8 +46,8 @@ Yedeğin SHA-256 özetini ve arşiv envanterini doğrula. Yedeği ayrı, dış e
      --file=ops/idil-games/arena-db-verify.sql
    ```
 
-3. Ön kontrol Arena nesne çakışmalarını, öğrenci UUID anahtarını, servis rolünü ve 7 oyuncu sınırını denetler. Son kontrol dört tablo, zorunlu RLS, sıfır tarayıcı politikası, ACL, 12 indeks, iki öğrenci FK’si ve beş RPC’yi denetler. Başarılı çıkış ve `COMMIT` görüldüğünde SQL dosyasının SHA-256 özetini ve uygulama zamanını yayın kaydına yaz. Bu işlem `supabase_migrations.schema_migrations` içeriğini bire bir korur. Arena sürümünün Supabase geçmişine kaydı gerekiyorsa bunu ayrı karar olarak ele al.
-4. Bir hata veya kilit zaman aşımı olursa işlemin geri alındığını ve Arena nesnelerinin yokluğunu yeni bir salt okunur bağlantıda doğrula. Bağlantı `COMMIT` sırasında kesilirse yeniden çalıştırmadan önce katalogdan sonucu belirle. Başarılı commit sonrasında uygulama geri dönüşü için Arena’yı kapalı tut veya kapalı sürüme dön ve Arena tablolarını koru. Arena verisi veya sonuç kuyruğu oluştuysa bunları korumalı depoya al. Tablo kaldırma ve production geri yükleme ayrı onay gerektirir.
+3. Ön kontrol Arena nesne çakışmalarını, öğrenci UUID anahtarını, servis rolünü ve 7 oyuncu sınırını denetler. Son kontrol dört tablo, zorunlu RLS, sıfır tarayıcı politikası, ACL, 12 indeks, iki öğrenci FK’si ve beş RPC’yi denetler. Aşama 9B-1, son kontrolden sonra aynı transaction içinde yalnızca `20261126173247` geçmiş kaydını ekledi. Bu adım tamamlandı.
+4. `psql --single-transaction` sonucunu süreç çıkış kodundan al. PowerShell’de doğrudan çağrıdan hemen sonra `$LASTEXITCODE` veya `Start-Process -Wait -PassThru` kullanılıyorsa `.ExitCode` değerini kaydet. Otomatik commit, standart çıktıda bir `COMMIT` satırı üretmeyebilir. Başarıyı ayrı salt okunur bağlantıda Arena nesneleri ve sürüm kaydıyla doğrula. Hata veya bağlantı kesintisinde katalogdan sonucu belirlemeden yeniden çalıştırma. Başarılı commit sonrasında uygulama geri dönüşü için Arena’yı kapalı tut veya kapalı sürüme dön ve Arena tablolarını koru. Tablo kaldırma ve production geri yükleme ayrı onay gerektirir.
 
 ## Ayarlar ve pilot
 
@@ -77,7 +77,7 @@ Production Compose'ta mevcut Arena imajını ve base yapılandırmayı koru. Are
 
 1. Yayın onayı al. Uzak main ve production deployment commit'ini yeniden doğrula. İzole şema ve birleşim provasını bitir.
 2. Vercel geri dönüş deployment'ını, yedeği ve Hetzner volume isimlerini doğrula. Mevcut Caddy sertifika volume'unu yeniden kullanmadan önce gerçek adını denetle.
-3. Yalnızca Arena migration'ını uygula ve katalog/ACL kontrollerini yap.
+3. Uygulanmış Arena migration kaydını ve katalog/ACL kontrollerini salt okunur doğrula.
 4. Onaylı, eş anahtarları güvenli şekilde yerleştir. Vercel production ayarlarını ARENA_ENABLED=false ile hazırla. Temiz entegrasyon commit'ini kapalı olarak yayınla.
 5. Tek Caddy projesini koruyarak Aşama 7'nin pasif proxy'sinden production Compose'a geç. Arena portunu içeride tut. İç health/readiness, sertifika, WSS yükseltmesi, yanlış origin ve yetkisiz yönetim erişimini denetle.
 6. Hetzner'de timedatectl ile NTP senkronizasyonunu doğrula. Yetkili pilotta Vercel çalışma anında imzalanan yeni biletin çıkarılma zamanı ile VPS saatini, yalnızca saat farkını kaydederek ölç. Birden fazla denemede mutlak farkı 5 saniyelik toleransın altında tut ve gecikmeye pay bırak. Bileti loglama ve toleransı genişletme.
