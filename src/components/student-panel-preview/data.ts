@@ -142,6 +142,7 @@ export const navItems: NavItem[] = [
   { label: "Egzersizler", icon: "checkbox", href: "/egzersizler" },
   { label: "Mental Aritmetik", icon: "calculator", href: "/egzersizler/mental-aritmetik" },
   { label: "Oyun Odaları", icon: "puzzle", href: "/ogrenci/oyun-odalari" },
+  { label: "Zihin Arenası", icon: "target", href: "/ogrenci/zihin-arenasi" },
   { label: "Çalışmalarım", icon: "clock" },
   { label: "Sonuçlarım", icon: "medal", href: "/sonuc" },
   { label: "Okuma Testlerim", icon: "bookOpen", href: "/ogrenci/okuma-testlerim" },

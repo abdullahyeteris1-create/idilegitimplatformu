@@ -9,7 +9,8 @@ import { getReadingTestsByStudent, type ReadingTestResult } from "@/lib/results/
 import { createReadingTestStatistics } from "@/lib/results/readingTestStatistics";
 import type { ExerciseResult, ExerciseType } from "@/lib/results/types";
 import { useIdilTheme } from "@/components/theme/IdilThemeProvider";
-import { categories, navItems, type Category, type NavItem } from "./data";
+import { STUDENT_ARENA } from "@/lib/zihin-arenasi/platform";
+import { categories, navItems as studentNavItems, type Category, type NavItem } from "./data";
 import { Icon, type IconName } from "./icons";
 import styles from "./student-panel-preview.module.css";
 import { StudentRecommendationsCard } from "./StudentRecommendationsCard";
@@ -27,6 +28,7 @@ type PreviewStudentIdentity = { name: string; classLabel: string; studentId: str
 export type AuthenticatedStudent = { id: string; name: string; username?: string; classLevel?: string | null };
 type StudentPanelPreviewProps = {
   authenticatedStudent: AuthenticatedStudent;
+  showArena?: boolean;
   showReadingTestsCard?: boolean;
   showStatisticsCard?: boolean;
   showParagraphAnalyticsCard?: boolean;
@@ -281,6 +283,7 @@ function NavAction({ item, active = false, onDemo, onNavigate, onAccountMenu, ac
 }
 
 function Sidebar({
+  navItems,
   onDemo,
   onAccountMenu,
   accountMenuOpen,
@@ -288,6 +291,7 @@ function Sidebar({
   streakNote,
   xpSnapshot,
 }: {
+  navItems: NavItem[];
   onDemo: (message: string) => void;
   onAccountMenu: () => void;
   accountMenuOpen: boolean;
@@ -620,6 +624,10 @@ function GameRoomJoinCard() {
   return <section className={styles.sideCard} data-game-room-card><span className={styles.cornerSpark}>✦</span><h2>Oyun Odasına Katıl</h2><p className={styles.readingEmpty}>Öğretmeninin paylaştığı 6 haneli kodla canlı oyun lobisine gir.</p><Link href="/ogrenci/oyun-odalari" className={styles.subtleButton}>Oda Kodunu Gir <Icon name="puzzle"/></Link></section>;
 }
 
+function ArenaJoinCard() {
+  return <section className={styles.sideCard} aria-label="Zihin Arenası"><span className={styles.cornerSpark}>✦</span><h2>Zihin Arenası</h2><p className={styles.readingEmpty}>Neon Şehir’de tek başına oyna veya sınıfının Arena odasına katıl.</p><Link href={STUDENT_ARENA} className={styles.subtleButton}>Arenaya Gir <Icon name="target"/></Link></section>;
+}
+
 function getWeeklyComprehensionAverage(results: ExerciseResult[]): number | null {
   const end = Date.now();
   const start = end - 7 * 24 * 60 * 60 * 1000;
@@ -684,7 +692,7 @@ function MobileNav({ onDemo, onProfile, profileOpen }: { onDemo: (message: strin
   return <nav className={styles.mobileNav} aria-label="Mobil menü">{mobileItems.map((item, index) => item.href ? <Link href={item.href} key={item.label} className={index === 0 ? styles.mobileActive : undefined} aria-label={item.label}><Icon name={item.icon}/></Link> : <button type="button" key={item.label} aria-label={item.label} onClick={() => onDemo("Bu özellik önizleme aşamasında.")}><Icon name={item.icon}/></button>)}<button type="button" aria-label="Profil menüsünü aç" aria-haspopup="menu" aria-expanded={profileOpen} onClick={onProfile}><Icon name="user"/></button></nav>;
 }
 
-function MobileMenu({ onDemo, onClose, onAccountMenu, accountMenuOpen }: { onDemo: (message: string) => void; onClose: () => void; onAccountMenu: () => void; accountMenuOpen: boolean }) {
+function MobileMenu({ navItems, onDemo, onClose, onAccountMenu, accountMenuOpen }: { navItems: NavItem[]; onDemo: (message: string) => void; onClose: () => void; onAccountMenu: () => void; accountMenuOpen: boolean }) {
   return <nav className={styles.mobileMenuPanel} aria-label="Mobil ana menü">{navItems.map((item, index) => <NavAction key={item.label} item={item} active={index === 0} onDemo={onDemo} onNavigate={onClose} onAccountMenu={() => { onClose(); onAccountMenu(); }} accountMenuOpen={accountMenuOpen}/>)}</nav>;
 }
 
@@ -714,7 +722,10 @@ function AccountMenuPopover({ studentName, classLabel, onClose, onLogout, isLogg
   return <StudentAccountMenu studentName={studentName} classLabel={classLabel} onClose={onClose} onLogout={onLogout} isLoggingOut={isLoggingOut} popoverRef={popoverRef}/>;
 }
 
-export function StudentPanelPreview({ authenticatedStudent, showReadingTestsCard = false, showStatisticsCard = false, showParagraphAnalyticsCard = false, xpSnapshot }: StudentPanelPreviewProps) {
+const studentNavItemsWithoutArena = studentNavItems.filter(({ href }) => href !== STUDENT_ARENA);
+
+export function StudentPanelPreview({ authenticatedStudent, showArena = false, showReadingTestsCard = false, showStatisticsCard = false, showParagraphAnalyticsCard = false, xpSnapshot }: StudentPanelPreviewProps) {
+  const navItems = showArena ? studentNavItems : studentNavItemsWithoutArena;
   const { theme, setTheme } = useIdilTheme();
   const { lastReward } = useXpRewardNotifications();
   const light = theme === "light";
@@ -1011,5 +1022,5 @@ export function StudentPanelPreview({ authenticatedStudent, showReadingTestsCard
     return { ...xp, status: "ready", taskLabel: selectedItem?.exerciseTitle ?? "Günün görevleri tamamlandı", completedCount, totalCount, progress: totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0 };
   }, [dailyTaskState, safeXpSnapshot]);
 
-  return <HeroThemeProvider><main className={`${styles.preview} ${light ? styles.light : ""}`}><div className={styles.shell}><Sidebar onDemo={showToast} onAccountMenu={openAccountMenu} accountMenuOpen={panel === "profile"} streakValue={streakValue} streakNote={streakNote} xpSnapshot={safeXpSnapshot}/><div className={styles.content}><div className={styles.mobileHeader}><Brand/><button type="button" aria-label="Menüyü aç" aria-expanded={panel === "menu"} onClick={() => togglePanel("menu")}><Icon name="menu"/></button><button type="button" aria-label="Bildirimler" aria-expanded={panel === "notifications"} onClick={() => togglePanel("notifications")}><Icon name="bell"/></button></div><Header light={light} panel={panel} studentName={studentIdentity.name} classLabel={studentIdentity.classLabel} onToggleTheme={() => setTheme(light ? "dark" : "light")} onTogglePanel={togglePanel}/><div className={styles.heroGrid}><Hero studentName={studentIdentity.name} resumeTarget={resumeTarget} progressSummary={heroProgressSummary}/></div><StudentUsageGuideCard/><div className={styles.dashboardGrid}><div className={styles.mainColumn}><section className={styles.statsGrid} aria-label="İstatistikler">{visibleDashboardStats.map((stat,index) => <StatCard key={stat.label} stat={stat} index={index}/>)}</section><StudentRecommendationsCard/><WeeklyProgressCard progress={weeklyProgress} results={resultsState.results} loading={resultsLoading}/><AchievementsCard achievements={achievements} loading={resultsLoading}/><GameScoresCard scores={gameScores}/>{showParagraphAnalyticsCard ? <ParagraphAnalyticsCard /> : null}{showReadingTestsCard && <ReadingTestsCard results={resultsState.results} status={resultsState.status}/>}<RecentResults results={recentResults} loading={resultsLoading} error={resultsError}/><section className={styles.categoriesSection}><div className={styles.sectionTitle}><div><h2>🚀 Egzersiz Kategorileri</h2><p>Göz, dikkat, okuma ve hafıza becerilerini geliştir.</p></div><Link href="/egzersizler">Tüm Egzersizler <Icon name="arrow"/></Link></div><div className={styles.categoryGrid}>{categories.map((category,index) => <CategoryCard key={category.title} category={category} index={index}/>)}</div></section></div><aside className={styles.rightColumn}><LevelCard xpSnapshot={safeXpSnapshot} lastReward={lastReward} recommendation={panelRecommendation}/><BadgeSummary xpSnapshot={safeXpSnapshot}/><GameRoomJoinCard/><ReadingTest test={lastReadingTest} loading={resultsLoading}/>{showStatisticsCard && <StatisticsCard/>}<section className={styles.motivation}><div><strong>Unutma!</strong><p>Her gün küçük adımlar,<br/>büyük gelişimler getir.</p></div><span>🪐</span></section></aside></div></div></div><MobileNav onDemo={showToast} onProfile={openAccountMenu} profileOpen={panel === "profile"}/>{panel && <><button type="button" className={styles.panelBackdrop} aria-label="Açık paneli kapat" onClick={() => setPanel(null)}/>{panel === "menu" ? <MobileMenu onDemo={showToast} onClose={() => setPanel(null)} onAccountMenu={openAccountMenu} accountMenuOpen={false}/> : <DemoPopover panel={panel} studentName={studentIdentity.name} classLabel={studentIdentity.classLabel} onDemo={showToast} onClose={() => setPanel(null)} onLogout={() => void handleLogout()} isLoggingOut={isLoggingOut}/>}</>}{logoutError && <div className={styles.logoutError} role="alert">{logoutError}</div>}{toast && <div className={styles.toast} role="status" aria-live="polite">{toast}</div>}</main></HeroThemeProvider>;
+  return <HeroThemeProvider><main className={`${styles.preview} ${light ? styles.light : ""}`}><div className={styles.shell}><Sidebar navItems={navItems} onDemo={showToast} onAccountMenu={openAccountMenu} accountMenuOpen={panel === "profile"} streakValue={streakValue} streakNote={streakNote} xpSnapshot={safeXpSnapshot}/><div className={styles.content}><div className={styles.mobileHeader}><Brand/><button type="button" aria-label="Menüyü aç" aria-expanded={panel === "menu"} onClick={() => togglePanel("menu")}><Icon name="menu"/></button><button type="button" aria-label="Bildirimler" aria-expanded={panel === "notifications"} onClick={() => togglePanel("notifications")}><Icon name="bell"/></button></div><Header light={light} panel={panel} studentName={studentIdentity.name} classLabel={studentIdentity.classLabel} onToggleTheme={() => setTheme(light ? "dark" : "light")} onTogglePanel={togglePanel}/><div className={styles.heroGrid}><Hero studentName={studentIdentity.name} resumeTarget={resumeTarget} progressSummary={heroProgressSummary}/></div><StudentUsageGuideCard/><div className={styles.dashboardGrid}><div className={styles.mainColumn}><section className={styles.statsGrid} aria-label="İstatistikler">{visibleDashboardStats.map((stat,index) => <StatCard key={stat.label} stat={stat} index={index}/>)}</section><StudentRecommendationsCard/><WeeklyProgressCard progress={weeklyProgress} results={resultsState.results} loading={resultsLoading}/><AchievementsCard achievements={achievements} loading={resultsLoading}/><GameScoresCard scores={gameScores}/>{showParagraphAnalyticsCard ? <ParagraphAnalyticsCard /> : null}{showReadingTestsCard && <ReadingTestsCard results={resultsState.results} status={resultsState.status}/>}<RecentResults results={recentResults} loading={resultsLoading} error={resultsError}/><section className={styles.categoriesSection}><div className={styles.sectionTitle}><div><h2>🚀 Egzersiz Kategorileri</h2><p>Göz, dikkat, okuma ve hafıza becerilerini geliştir.</p></div><Link href="/egzersizler">Tüm Egzersizler <Icon name="arrow"/></Link></div><div className={styles.categoryGrid}>{categories.map((category,index) => <CategoryCard key={category.title} category={category} index={index}/>)}</div></section></div><aside className={styles.rightColumn}><LevelCard xpSnapshot={safeXpSnapshot} lastReward={lastReward} recommendation={panelRecommendation}/><BadgeSummary xpSnapshot={safeXpSnapshot}/><GameRoomJoinCard/>{showArena && <ArenaJoinCard/>}<ReadingTest test={lastReadingTest} loading={resultsLoading}/>{showStatisticsCard && <StatisticsCard/>}<section className={styles.motivation}><div><strong>Unutma!</strong><p>Her gün küçük adımlar,<br/>büyük gelişimler getir.</p></div><span>🪐</span></section></aside></div></div></div><MobileNav onDemo={showToast} onProfile={openAccountMenu} profileOpen={panel === "profile"}/>{panel && <><button type="button" className={styles.panelBackdrop} aria-label="Açık paneli kapat" onClick={() => setPanel(null)}/>{panel === "menu" ? <MobileMenu navItems={navItems} onDemo={showToast} onClose={() => setPanel(null)} onAccountMenu={openAccountMenu} accountMenuOpen={false}/> : <DemoPopover panel={panel} studentName={studentIdentity.name} classLabel={studentIdentity.classLabel} onDemo={showToast} onClose={() => setPanel(null)} onLogout={() => void handleLogout()} isLoggingOut={isLoggingOut}/>}</>}{logoutError && <div className={styles.logoutError} role="alert">{logoutError}</div>}{toast && <div className={styles.toast} role="status" aria-live="polite">{toast}</div>}</main></HeroThemeProvider>;
 }

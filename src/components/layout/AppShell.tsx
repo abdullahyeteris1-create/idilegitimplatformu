@@ -7,10 +7,13 @@ import { RoleAwareNav } from "@/components/auth/RoleAwareNav";
 import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
 import { IdilThemeProvider } from "@/components/theme/IdilThemeProvider";
 import { Icon, type IconName } from "@/components/student-panel-preview/icons";
-import { TEACHER_NAV_GROUPS, type TeacherNavGroup } from "@/lib/constants/teacherNavigation";
+import { TEACHER_NAV_GROUPS, type TeacherNavGroup, type TeacherNavItem } from "@/lib/constants/teacherNavigation";
+import { PLATFORM_API, TEACHER_ARENA } from "@/lib/zihin-arenasi/platform";
 import { clearCurrentUser, getResolvedCurrentUser } from "@/lib/auth/auth";
 
 const TEACHER_USERNAME_FALLBACK = "Öğretmen";
+const TEACHER_GAME_ROOMS = "/ogretmen/idil-panel/oyun-odalari";
+const TEACHER_ARENA_ITEM: TeacherNavItem = { href: TEACHER_ARENA, label: "Zihin Arenası", icon: "target" };
 
 function subscribeToStoredUser(onStoreChange: () => void): () => void {
   window.addEventListener("storage", onStoreChange);
@@ -91,10 +94,21 @@ function TeacherSidebarFooter({ onLogout }: { onLogout: () => Promise<void> }) {
 export function AppShell({ title, subtitle, navItems, children, compactHeader = false, wide = false, fullWidth = false, denseHeader = false, headerVariant = "default" }: AppShellProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const [showTeacherArena, setShowTeacherArena] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const mobileDrawerCloseRef = useRef<HTMLButtonElement>(null);
   const hasTeacherNavigation = navItems.some((item) => item.href.startsWith("/ogretmen"));
+  const hasArenaMenuSlot = navItems.some((item) => item.href === TEACHER_GAME_ROOMS);
+  useEffect(() => {
+    if (!hasArenaMenuSlot) return;
+    const controller = new AbortController();
+    fetch(`${PLATFORM_API}/access`, { cache: "no-store", signal: controller.signal })
+      .then((response) => { if (!controller.signal.aborted) setShowTeacherArena(response.ok); })
+      .catch(() => { if (!controller.signal.aborted) setShowTeacherArena(false); });
+    return () => controller.abort();
+  }, [hasArenaMenuSlot]);
+
   const teacherUsername = useSyncExternalStore(subscribeToStoredUser, readTeacherUsername, readTeacherUsernameOnServer);
 
   const isTeacherItemActive = (href: string): boolean => {
@@ -113,8 +127,15 @@ export function AppShell({ title, subtitle, navItems, children, compactHeader = 
   const quickActionLabel = pathname === "/ogretmen/idil-panel/ders-kayitlari" ? "Öğrenciler" : "Ders Kaydı";
   const teacherNavGroups = useMemo(() => {
     const availableHrefs = new Set(navItems.map((item) => item.href));
-    return TEACHER_NAV_GROUPS.map((group) => ({ ...group, items: group.items.filter((item) => availableHrefs.has(item.href)) })).filter((group) => group.items.length > 0);
-  }, [navItems]);
+    return TEACHER_NAV_GROUPS.map((group) => ({
+      ...group,
+      items: group.items.filter((item) => availableHrefs.has(item.href)).flatMap((item) =>
+        showTeacherArena && item.href === TEACHER_GAME_ROOMS
+          ? [item, TEACHER_ARENA_ITEM]
+          : [item]
+      ),
+    })).filter((group) => group.items.length > 0);
+  }, [navItems, showTeacherArena]);
   const activeTeacherItem = teacherNavGroups.flatMap((group) => group.items).find((item) => isTeacherItemActive(item.href));
 
   useEffect(() => {

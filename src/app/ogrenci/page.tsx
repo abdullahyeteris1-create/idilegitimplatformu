@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { StudentPanelPreview } from "@/components/student-panel-preview/StudentPanelPreview";
 import { STUDENT_SESSION_COOKIE_NAME } from "@/lib/auth/studentSession";
 import { verifyStudentAccessToken } from "@/lib/auth/verifyStudentAccess";
+import { canAccessArenaStudent } from "@/lib/zihin-arenasi/access";
 import { getStudentProfileById } from "@/lib/students/studentProfile";
 import { getStudentXpSnapshotByStudentId } from "@/lib/xp/xpRepository";
 
@@ -36,6 +37,7 @@ export default async function StudentDashboardPage() {
       <StudentPanelPreview
         showReadingTestsCard={true}
         showStatisticsCard={true}
+        showArena={canAccessArenaStudent(access.studentId)}
         showParagraphAnalyticsCard={access.paragraphExercisesEnabled === true}
         xpSnapshot={xpSnapshot}
         authenticatedStudent={{
