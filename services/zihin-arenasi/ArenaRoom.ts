@@ -2,7 +2,7 @@ import { randomInt } from "node:crypto";
 import { Room, ServerError, type Client } from "@colyseus/core";
 import { BASES, type BaseSlot } from "../../src/lib/zihin-arenasi/neon-city";
 import { createNetworkArena, disconnectArenaPlayer, startArena, stepArena, type ArenaEvent, type ArenaInputs, type ArenaState } from "../../src/lib/zihin-arenasi/simulation";
-import { MATCH_DURATIONS, RECONNECT_SECONDS, SERVER_TICK_MS, SNAPSHOT_MS, makeMatchFrame, type ArenaMember, type MatchSnapshot, type MovementPacket } from "../../src/lib/zihin-arenasi/network";
+import { MATCH_DURATIONS, RECONNECT_SECONDS, SERVER_TICK_MS, SNAPSHOT_MS, makeMatchFrame, parseMovement, type ArenaMember, type MatchSnapshot, type MovementPacket } from "../../src/lib/zihin-arenasi/network";
 import { DEFAULT_ARENA_SETTINGS, validArenaSettings } from "../../src/lib/zihin-arenasi/modes";
 
 type Options = { name?: unknown; identity?: unknown; capacity?: unknown; seconds?: unknown; mode?: unknown; difficulty?: unknown };
@@ -10,6 +10,7 @@ type Seat = ArenaMember & {
   identity: string;
   ack: number;
   packet?: MovementPacket;
+  pickupRequested?: boolean;
   lastInput: number;
   reservedUntil?: number;
 };
@@ -111,7 +112,7 @@ export class ArenaRoom extends Room {
     if (!seat || !seat.connected) return;
     seat.connected = false;
     seat.ready = false;
-    seat.packet = undefined;
+    seat.packet = undefined; seat.pickupRequested = false;
     if (this.game) disconnectArenaPlayer(this.game, seat.slot, this.events);
     this.publishLobby();
   }
@@ -137,7 +138,7 @@ export class ArenaRoom extends Room {
     this.ticks = 0;
     this.tickCpuMs = 0;
     this.maxTickCpuMs = 0;
-    for (const seat of seats) { seat.packet = undefined; seat.ready = false; }
+    for (const seat of seats) { seat.packet = undefined; seat.pickupRequested = false; seat.ready = false; }
     startArena(this.game);
     this.publishLobby();
     this.publishSnapshot();
@@ -146,11 +147,10 @@ export class ArenaRoom extends Room {
   private receiveInput(client: Client, value: unknown) {
     const seat = this.seats.get(client.sessionId);
     if (!seat?.connected || this.game?.phase !== "playing" || !value || typeof value !== "object") return;
-    const { x, y, seq } = value as Partial<MovementPacket>;
-    if (typeof x !== "number" || typeof y !== "number" || !Number.isFinite(x) || !Number.isFinite(y)
-      || Math.abs(x) > 1 || Math.abs(y) > 1 || typeof seq !== "number" || !Number.isSafeInteger(seq)
-      || seq <= (seat.packet?.seq ?? seat.ack)) return;
-    seat.packet = { x, y, seq };
+    const packet = parseMovement(value, seat.packet?.seq ?? seat.ack);
+    if (!packet) return;
+    seat.packet = packet;
+    seat.pickupRequested ||= packet.pickup === true;
     seat.lastInput = performance.now();
   }
 
@@ -164,7 +164,9 @@ export class ArenaRoom extends Room {
         .filter((seat) => seat.connected && seat.packet && started - seat.lastInput < 250)
         .map((seat) => {
           seat.ack = seat.packet!.seq;
-          return [seat.slot, seat.packet!];
+          const pickup = seat.pickupRequested;
+          seat.pickupRequested = false;
+          return [seat.slot, { ...seat.packet!, pickup }];
         }));
       stepArena(this.game, inputs, this.events, SERVER_TICK_MS);
       this.ticks++;

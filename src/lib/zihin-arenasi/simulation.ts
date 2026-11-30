@@ -1,4 +1,4 @@
-import { BASE_RADIUS, BASES, CARD_SPAWNS, PLAYER_RADIUS, ROAD, SOLIDS, TRAFFIC, VEHICLE_SIZE, WORLD, type BaseSlot, type Point, type Rect } from "./neon-city";
+import { ATTENTION_TARGET_SPAWNS, BASE_RADIUS, BASES, CARD_SPAWNS, PLAYER_RADIUS, ROAD, SOLIDS, TRAFFIC, VEHICLE_SIZE, WORLD, type BaseSlot, type Point, type Rect } from "./neon-city";
 import { drawReplacement, drawWords, shuffle, WORD_GROUPS } from "./words";
 import { DEFAULT_ARENA_SETTINGS, DIFFICULTY_RULES, acceptsMemoryDelivery, attentionDecoys, isMemoryMode, makeAttentionTarget, makeMemoryTask, type ArenaSettings, type MemoryTask } from "./modes";
 import { ARENA_WORDS, drawVocabularyBoard, selectVocabularyDecoy } from "./word-content";
@@ -6,7 +6,7 @@ import { ARENA_WORDS, drawVocabularyBoard, selectVocabularyDecoy } from "./word-
 export const TICK_MS = 20;
 export const COUNTDOWN_MS = 3000;
 export const MATCH_MS = 120_000;
-export const RECOVERY_MS = 900;
+export const RECOVERY_MS = 1150;
 export const RESPAWN_MS = 1600;
 const ROUND_PAUSE_MS = 900;
 const DROP_PICKUP_DELAY_MS = 620;
@@ -17,7 +17,7 @@ const PICKUP_RADIUS = 26;
 const TRAFFIC_PADDING = 55;
 
 export type ArenaPhase = "ready" | "countdown" | "playing" | "finished";
-export type ArenaInput = Point;
+export type ArenaInput = Point & { pickup?: boolean };
 export type ArenaInputs = Readonly<Partial<Record<BaseSlot, ArenaInput>>>;
 export type ArenaEvent = {
   type: "pickup" | "drop" | "hit" | "correct" | "wrong";
@@ -130,12 +130,22 @@ function assignMemoryTask(state: ArenaState, player: ArenaPlayer) {
   player.task = makeMemoryTask(state.settings, player.task, words, state.elapsedMs, () => roll(state));
 }
 
+function chooseAttentionSpawn(state: ArenaState, player: ArenaPlayer, previous?: Point): Point {
+  const reserved = state.cards.filter((card) => card.targetSlot !== undefined).map((card) => card.spawn);
+  const options = ATTENTION_TARGET_SPAWNS.filter((point) => point !== previous && !reserved.includes(point));
+  const home = BASES[player.slot];
+  const far = options.filter((point) => distanceSquared(home, point) >= 310 ** 2
+    && distanceSquared(player.position, point) >= 310 ** 2);
+  if (far.length) return far[Math.floor(roll(state) * far.length)];
+  return options.reduce((best, point) => distanceSquared(home, point) > distanceSquared(home, best) ? point : best);
+}
+
 function prepareAttentionBoard(state: ArenaState) {
   for (const player of state.players) {
     player.target = nextAttentionTarget(state, player);
     const id = state.cards.length;
     const near = roll(state) < 0.5;
-    state.cards.push({ ...makeCard(id, player.target, baseCardPosition(player.slot, near, true)), targetSlot: player.slot, reserved: true });
+    state.cards.push({ ...makeCard(id, player.target, chooseAttentionSpawn(state, player)), targetSlot: player.slot, reserved: true });
     state.cards.push({ ...makeCard(id + 1, "", baseCardPosition(player.slot, !near, true)), decoySlot: player.slot });
   }
   state.cards.forEach((card) => { if (card.targetSlot === undefined) renewDecoy(state, card); });
@@ -379,6 +389,9 @@ function updatePlayer(state: ArenaState, player: ArenaPlayer, input: ArenaInput 
       }
       if (taskCompleted) player.completedTasks = (player.completedTasks ?? 0) + 1;
     } else player.wrong++;
+    if (correct && state.settings.mode === "attention" && carried.targetSlot === player.slot) {
+      carried.spawn = chooseAttentionSpawn(state, player, carried.spawn);
+    }
     carried.location = { kind: "respawning", readyAt: state.elapsedMs + RESPAWN_MS };
     player.carryId = null;
     events.push({
@@ -387,21 +400,28 @@ function updatePlayer(state: ArenaState, player: ArenaPlayer, input: ArenaInput 
     });
     return;
   }
+  if (!input?.pickup) return;
+  const nearby = findPickupCard(state.cards, player, state.elapsedMs);
+  if (!nearby) return;
+  nearby.location = { kind: "carried", slot: player.slot };
+  player.carryId = nearby.id;
+  events.push({ type: "pickup", slot: player.slot, position: player.position });
+}
+
+export function findPickupCard(cards: readonly ArenaCard[], player: ArenaPlayer, elapsedMs: number) {
+  if (player.carryId !== null || player.recoverUntil > elapsedMs || player.online === false) return;
   let nearby: ArenaCard | undefined;
   let bestDistance = PICKUP_RADIUS ** 2;
-  for (const card of state.cards) {
+  for (const card of cards) {
     if (card.reserved && card.targetSlot !== player.slot) continue;
     const location = card.location;
-    if (location.kind !== "ground" || location.availableAt > state.elapsedMs) continue;
+    if (location.kind !== "ground" || location.availableAt > elapsedMs) continue;
     const distance = distanceSquared(player.position, location.position);
     if (distance > bestDistance || (nearby && distance === bestDistance)) continue;
     nearby = card;
     bestDistance = distance;
   }
-  if (!nearby) return;
-  nearby.location = { kind: "carried", slot: player.slot };
-  player.carryId = nearby.id;
-  events.push({ type: "pickup", slot: player.slot, position: player.position });
+  return nearby;
 }
 
 /** Advances one fixed simulation tick. Rendering and elapsed wall time are caller concerns. */

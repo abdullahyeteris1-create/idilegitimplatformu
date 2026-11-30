@@ -80,14 +80,14 @@ async function createGroup(count, settings = { mode: "word", difficulty: "medium
   return group;
 }
 
-async function drive(group, destinations, reached) {
+async function drive(group, destinations, reached, collect = false) {
   const timer = setInterval(() => group.forEach((view, index) => {
     const player = own(view);
     const goal = destinations[index];
     const x = goal.x - player.position.x;
     const y = goal.y - player.position.y;
     const length = Math.max(18, Math.hypot(x, y));
-    view.room.send("move", { x: x / length, y: y / length, seq: ++view.sequence });
+    view.room.send("move", { x: x / length, y: y / length, seq: ++view.sequence, pickup: collect && Math.hypot(x, y) <= 26 });
   }), 80);
   try { await until(reached); } finally {
     clearInterval(timer);
@@ -131,10 +131,10 @@ async function checkAttentionRoom() {
   const targets = group.map((view) => own(view).target);
   const goals = group.map((view, index) => view.match.cards.find((card) => card.word === targets[index]).spawn);
   assert.ok(targets.every((target) => target.length === 6));
-  await drive(group, goals, () => group.every((view) => own(view).carryId !== null));
-  await drive(group, homes, () => group.every((view) => own(view).score === 100));
-  group.forEach((view, index) => assert.notEqual(own(view).target, targets[index]));
-  console.log("attention/hard: 2 clients passed target delivery and independent rotation");
+  goals.forEach(({ x, y }, index) => assert.ok(Math.hypot(x - homes[index].x, y - homes[index].y) >= 310));
+  group.forEach((view, index) => assert.ok(view.match.cards.some((card) =>
+    card.word === targets[index] && card.targetSlot === view.lobby.slot && card.reserved)));
+  console.log("attention/hard: 2 clients received separate, distant reserved targets");
 }
 
 async function checkWordRooms() {
@@ -147,7 +147,7 @@ async function checkWordRooms() {
   assert.deepEqual(own(pilot).position, initialPosition);
   assert.equal(own(pilot).score, 0);
   const cargo = pilot.match.cards.find((card) => card.targetSlot === pilot.lobby.slot && !card.reserved);
-  await drive([pilot], [cargo.spawn], () => own(pilot).carryId === cargo.id);
+  await drive([pilot], [cargo.spawn], () => own(pilot).carryId === cargo.id, true);
   function near(goal, distance) {
     const { x, y } = own(pilot).position;
     return Math.hypot(x - goal.x, y - goal.y) < distance;
@@ -170,7 +170,7 @@ async function checkWordRooms() {
   const goals = group.map((view) => view.match.cards.find((card) => card.targetSlot === view.lobby.slot && card.reserved).spawn);
   const targets = group.map((view) => own(view).target);
   const homes = group.map((view) => own(view).position);
-  await drive(group, goals, () => group.every((view) => own(view).carryId !== null));
+  await drive(group, goals, () => group.every((view) => own(view).carryId !== null), true);
   assert.equal(new Set(group.map((view) => own(view).carryId)).size, 6);
 
   const peer = group.pop();

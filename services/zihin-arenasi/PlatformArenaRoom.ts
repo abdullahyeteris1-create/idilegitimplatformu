@@ -8,7 +8,7 @@ import { recordArenaTick } from "./arena-telemetry";
 import { DeliveryError, ResultsOutbox, type Result } from "./results-outbox";
 import type { BaseSlot } from "../../src/lib/zihin-arenasi/neon-city";
 
-type Connection = { claims: ArenaTicketClaims; packet?: MovementPacket; ack: number; lastInput: number };
+type Connection = { claims: ArenaTicketClaims; packet?: MovementPacket; pickupRequested?: boolean; ack: number; lastInput: number };
 const rooms = new Map<string, PlatformArenaRoom>();
 const pending = new Map<string, { permit: string; started: Promise<unknown> }>();
 const gate = new ArenaTicketGate();
@@ -151,6 +151,7 @@ export class PlatformArenaRoom extends Room {
       const packet = parseMovement(value, connection.packet?.seq ?? connection.ack);
       if (!packet) return;
       connection.packet = packet;
+      connection.pickupRequested ||= packet.pickup === true;
       connection.lastInput = performance.now();
     });
     this.clock.setTimeout(() => {
@@ -239,7 +240,9 @@ export class PlatformArenaRoom extends Room {
         .filter((entry) => entry.claims.role === "player" && entry.packet && now - entry.lastInput < 250)
         .map((entry) => {
           entry.ack = entry.packet!.seq;
-          return [entry.claims.slot, entry.packet!];
+          const pickup = entry.pickupRequested;
+          entry.pickupRequested = false;
+          return [entry.claims.slot, { ...entry.packet!, pickup }];
         }));
       stepArena(this.game, inputs, this.events, SERVER_TICK_MS);
       this.ticks++;

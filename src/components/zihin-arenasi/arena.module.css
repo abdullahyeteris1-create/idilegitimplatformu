@@ -119,6 +119,12 @@
 .keyboardHint span { margin-left: 4px; }
 .keyboardHint kbd { border: 1px solid #4b5c7c; border-radius: 4px; padding: 0 4px; color: #e0edff; }
 .joystick, .touchHint { display: none; }
+.pickupButton {
+  position: absolute; z-index: 1; bottom: max(20px, env(safe-area-inset-bottom)); right: max(13px, env(safe-area-inset-right));
+  min-width: 92px; min-height: 48px; padding: 6px 12px; border-radius: 14px; touch-action: manipulation;
+  color: #161d33; background: #ffe58d; border: 2px solid #fff0b9; font-weight: 750;
+}
+.pickupButton:disabled { color: #c9d8ee; background: #283754e8; border-color: #7285a5; }
 .joystick {
   position: absolute; z-index: 1; bottom: max(13px, env(safe-area-inset-bottom)); left: max(13px, env(safe-area-inset-left));
   width: 103px; aspect-ratio: 1; place-items: center; border-radius: 50%; touch-action: none; user-select: none;

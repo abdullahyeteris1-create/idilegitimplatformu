@@ -27,7 +27,7 @@ function deliver(state, player, word) {
     && (!entry.reserved || entry.targetSlot === player.slot));
   assert.ok(card, `Available card for ${word}`);
   player.position = card.location.position;
-  run(state, SERVER_TICK_MS);
+  run(state, SERVER_TICK_MS, { [player.slot]: { x: 0, y: 0, pickup: true } });
   assert.equal(player.carryId, card.id);
   player.position = BASES[player.slot];
   return run(state, SERVER_TICK_MS).find((event) => event.slot === player.slot);
@@ -103,7 +103,7 @@ test("Memory Hunt scores unordered words once, then advances only that player's 
   const otherCard = state.cards.find((entry) => entry.word === other.words[0] && !original.words.includes(entry.word));
   if (otherCard) {
     opponent.position = otherCard.spawn;
-    run(state, SERVER_TICK_MS);
+    run(state, SERVER_TICK_MS, { [opponent.slot]: { x: 0, y: 0, pickup: true } });
     assert.equal(opponent.carryId, otherCard.id);
   }
   assert.equal(deliver(state, player, first).points, 100);
@@ -173,7 +173,7 @@ test("collision after reveal drops memory cargo without clearing progress or the
   deliver(state, player, first);
   const card = state.cards.find((entry) => entry.word === second);
   player.position = card.spawn;
-  run(state, SERVER_TICK_MS);
+  run(state, SERVER_TICK_MS, { [player.slot]: { x: 0, y: 0, pickup: true } });
   player.position = { ...state.vehicles[0].position };
   const [event] = run(state, SERVER_TICK_MS);
   assert.equal(event.type, "drop");
@@ -219,4 +219,21 @@ test("the final ranking reports accuracy and task records without revealing hidd
   assert.equal(published.task.words, undefined);
   const [first] = rankArena(published, []);
   assert.deepEqual([first.completedTasks, first.longestTask, first.accuracy], [1, 3, 100]);
+});
+
+test("Attention Trap keeps six targets distant and moves a delivered target to a new spot", () => {
+  const state = started("attention", "easy", [0, 1, 2, 3, 4, 5]);
+  const targets = state.cards.filter((card) => card.targetSlot !== undefined);
+  assert.equal(new Set(targets.map(({ spawn }) => spawn)).size, 6);
+  for (const card of targets) {
+    const base = BASES[card.targetSlot];
+    assert.ok(Math.hypot(card.spawn.x - base.x, card.spawn.y - base.y) >= 310);
+  }
+  const player = state.players[0];
+  const [card] = targets;
+  const old = card.spawn;
+  assert.equal(deliver(state, player, card.word).points, 100);
+  run(state, RESPAWN_MS);
+  assert.notDeepEqual(card.spawn, old);
+  assert.ok(Math.hypot(card.spawn.x - player.position.x, card.spawn.y - player.position.y) >= 310);
 });

@@ -5,7 +5,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { BASES, WORLD, type BaseSlot, type Point } from "@/lib/zihin-arenasi/neon-city";
 import type { ArenaFrame } from "@/lib/zihin-arenasi/network";
 import { DEFAULT_ARENA_SETTINGS, viewMemoryTask, type ArenaSettings, type TaskView } from "@/lib/zihin-arenasi/modes";
-import { COUNTDOWN_MS, TICK_MS, createArena, startArena, stepArena, type ArenaEvent, type ArenaInput, type ArenaPhase, type ArenaPlayer } from "@/lib/zihin-arenasi/simulation";
+import { COUNTDOWN_MS, TICK_MS, createArena, findPickupCard, startArena, stepArena, type ArenaEvent, type ArenaInput, type ArenaPhase, type ArenaPlayer } from "@/lib/zihin-arenasi/simulation";
 import { createNetworkMotion, type NetworkGame } from "./network-motion";
 import { paintCard, paintCity, paintFeedback, paintPlayer, paintVehicle } from "./visuals";
 import styles from "./arena.module.css";
@@ -26,9 +26,10 @@ export type MatchView = {
   completedTasks: number;
   longestTask: number;
   loaded: boolean;
+  pickupWord?: string;
 };
 
-export type ArenaControls = { start: () => void; restart: () => void };
+export type ArenaControls = { start: () => void; restart: () => void; pickup: () => void };
 
 type Props = {
   controls: RefObject<ArenaControls | null>;
@@ -64,8 +65,10 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
     const events: ArenaEvent[] = [];
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let wasRevealing = false;
+    let pickupPending = false;
     const resetInput = () => {
       pressed.clear();
+      pickupPending = false;
       touch.current = { x: 0, y: 0 };
     };
 
@@ -76,8 +79,12 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
 
     function keyDown(event: KeyboardEvent) {
       if (spectator || (network ? network.feed.current.current?.phase : state.phase) !== "playing"
-        || revealing() || event.ctrlKey || event.metaKey || event.altKey || !MOVEMENT_KEYS.has(event.code)) return;
+        || revealing() || event.ctrlKey || event.metaKey || event.altKey || (!MOVEMENT_KEYS.has(event.code) && event.code !== "KeyE")) return;
       event.preventDefault();
+      if (event.code === "KeyE") {
+        if (!event.repeat) pickupPending = true;
+        return;
+      }
       pressed.add(event.code);
     }
     function keyUp(event: KeyboardEvent) {
@@ -103,10 +110,12 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
         countdown: Math.ceil((COUNTDOWN_MS - frame.phaseMs) / 1000),
         target: task || spectator ? "" : self.target ?? state.target,
         score, correct, wrong, completedTasks, longestTask, task, settings: frame.settings, loaded: true,
+        pickupWord: !spectator && frame.phase === "playing" && !task?.revealSeconds
+          ? findPickupCard(frame.cards, self, frame.elapsedMs)?.word : undefined,
       };
       if (previousView && view.phase === previousView.phase && view.seconds === previousView.seconds
         && view.countdown === previousView.countdown && view.target === previousView.target
-        && view.score === previousView.score && view.correct === previousView.correct && view.wrong === previousView.wrong
+        && view.pickupWord === previousView.pickupWord && view.score === previousView.score && view.correct === previousView.correct && view.wrong === previousView.wrong
         && view.completedTasks === previousView.completedTasks && view.longestTask === previousView.longestTask
         && view.task?.id === previousView.task?.id && view.task?.done === previousView.task?.done
         && view.task?.revealSeconds === previousView.task?.revealSeconds) return;
@@ -120,6 +129,7 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
         name?: Phaser.GameObjects.Text;
         stride: number; position?: Point; effect?: { event: ArenaEvent; time: number };
       }>();
+      private pickupGlow!: Phaser.GameObjects.Graphics;
       private baseGlow!: Phaser.GameObjects.Graphics;
       private floatingScore!: Phaser.GameObjects.Text;
       private effect?: { event: ArenaEvent; time: number };
@@ -134,6 +144,7 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
           fontFamily: "Arial, sans-serif", fontSize: "15px", fontStyle: "bold", color: "#a5ebff",
           stroke: "#13223b", strokeThickness: 4,
         }).setOrigin(0.5).setDepth(BASES[slot].y).setVisible(!spectator);
+        this.pickupGlow = this.add.graphics().setDepth(751);
         this.baseGlow = this.add.graphics().setDepth(-90);
         this.floatingScore = this.add.text(0, 0, "", {
           fontFamily: "Segoe UI, Arial, sans-serif", fontSize: "27px", fontStyle: "bold",
@@ -141,9 +152,11 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
         }).setOrigin(0.5).setDepth(1001);
         this.cars = state.vehicles.map(() => this.add.graphics());
         this.cameras.main.setBounds(0, 0, WORLD.width, WORLD.height);
-        if (!network) controls.current = {
-          start: () => { startArena(state); syncHud(state); },
+        controls.current = {
+          pickup: () => { if (!spectator) pickupPending = true; },
+          start: () => { if (network) return; startArena(state); syncHud(state); },
           restart: () => {
+            if (network) return;
             state = createArena([SLOT], Math.random, settings);
             accumulator = 0;
             this.resetVisuals();
@@ -233,6 +246,9 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
         }
         frame.players.forEach((entry) => this.drawActor(entry, frame, time));
         this.cards.slice(frame.cards.length).forEach((card) => card.node.setVisible(false));
+        this.pickupGlow.clear();
+        const pickup = !spectator && frame.phase === "playing" && !revealing()
+          ? findPickupCard(frame.cards, player, frame.elapsedMs) : undefined;
         for (const card of frame.cards) {
           const visual = this.cardVisual(card.id);
           const { node, label, plate } = visual;
@@ -276,6 +292,10 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
               left + camera.width / camera.zoom - label.width / 2 - 21) : point.x;
             const labelY = carried ? Math.max(carrier?.slot === slot ? top + 22 : 0, point.y - 61 + hover) : point.y;
             node.setPosition(labelX, labelY).setDepth(carried ? 1000 : 750);
+            if (card === pickup) {
+              const width = label.width + 44;
+              this.pickupGlow.lineStyle(2, 0xffe58d, 1).strokeRoundedRect(labelX - width / 2, labelY - 24, width, 48, 11);
+            }
           }
         }
         this.drawFeedback(time);
@@ -307,7 +327,8 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
         const vector = keyboard.x || keyboard.y ? keyboard : touch.current;
         let frame: ArenaFrame = state;
         if (networkMotion) {
-          const result = networkMotion.read(vector, performance.now(), delta);
+          const result = networkMotion.read({ ...vector, pickup: pickupPending }, performance.now(), delta);
+          pickupPending = false;
           if (!result) return;
           if (result.changedMatch) this.resetVisuals();
           frame = result.frame;
@@ -316,7 +337,8 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
           // Phaser pauses in hidden tabs. Bound catch-up after suspension.
           accumulator += Math.min(delta, 100);
           while (accumulator >= TICK_MS) {
-            stepArena(state, { [SLOT]: vector }, events);
+            stepArena(state, { [SLOT]: { ...vector, pickup: pickupPending } }, events);
+            pickupPending = false;
             accumulator -= TICK_MS;
           }
         }

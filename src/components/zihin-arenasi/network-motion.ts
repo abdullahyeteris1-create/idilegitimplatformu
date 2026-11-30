@@ -35,6 +35,7 @@ export function createNetworkMotion(network: NetworkGame) {
   let predicted: ArenaPlayer | undefined;
   let lastSent = -Infinity;
   let sequence = 0;
+  let pickupQueued = false;
   let pending: { seq: number; input: ArenaInput; ms: number }[] = [];
 
   return {
@@ -46,6 +47,7 @@ export function createNetworkMotion(network: NetworkGame) {
       const playing = connected && network.slot !== null && current.phase === "playing" && !current.task?.revealSeconds;
       const changed = lastSnapshot !== current;
       const changedMatch = changed && lastSnapshot?.match !== current.match;
+      pickupQueued = playing && ((pickupQueued && !changedMatch) || input.pickup === true);
       const events = (feed.batches ?? []).flatMap((batch) => wallTime - batch.receivedAt < 700 ? batch.events : []);
       feed.batches = [];
       if (changed) {
@@ -58,7 +60,8 @@ export function createNetworkMotion(network: NetworkGame) {
       }
       if (playing && wallTime - lastSent >= INPUT_MS) {
         lastSent = wallTime;
-        const packet = { ...input, seq: ++sequence };
+        const packet = { x: input.x, y: input.y, seq: ++sequence, ...(pickupQueued ? { pickup: true } : {}) };
+        pickupQueued = false;
         network.send(packet);
         pending.push({ seq: packet.seq, input, ms: 0 });
         if (pending.length > 10) pending.shift();

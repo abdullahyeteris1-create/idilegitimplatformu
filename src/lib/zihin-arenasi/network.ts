@@ -15,7 +15,7 @@ export type LobbyView = { code: string; capacity: number; seconds: number; owner
 export type ArenaFrame = Pick<ArenaState, "players" | "cards" | "vehicles" | "phase" | "phaseMs" | "elapsedMs" | "durationMs" | "settings">
   & { names?: Partial<Record<BaseSlot, string>> };
 export type MatchSnapshot = ArenaFrame & { revision: number; match: number; ack: number; events: ArenaEvent[]; task?: TaskView };
-export type MovementPacket = { x: number; y: number; seq: number };
+export type MovementPacket = { x: number; y: number; seq: number; pickup?: boolean };
 export type ArenaResult = {
   slot: BaseSlot; name: string; score: number; correct: number; wrong: number; rank: number;
   accuracy: number; completedTasks: number; longestTask: number;
@@ -39,10 +39,11 @@ export function makeMatchFrame(state: ArenaState, viewer: BaseSlot | null): Aren
 
 export function parseMovement(value: unknown, after: number): MovementPacket | undefined {
   if (!value || typeof value !== "object") return;
-  const { x, y, seq } = value as Partial<MovementPacket>;
+  const { x, y, seq, pickup } = value as Partial<MovementPacket>;
   if (typeof x !== "number" || typeof y !== "number" || !Number.isFinite(x) || !Number.isFinite(y)
     || Math.abs(x) > 1 || Math.abs(y) > 1 || typeof seq !== "number" || !Number.isSafeInteger(seq) || seq <= after) return;
-  return { x, y, seq };
+  if (pickup !== undefined && typeof pickup !== "boolean") return;
+  return pickup ? { x, y, seq, pickup } : { x, y, seq };
 }
 
 export function rankArena(frame: ArenaFrame, members: readonly ArenaMember[]): ArenaResult[] {

@@ -75,10 +75,12 @@ test("one owner per card and one carried card per player across six slots", () =
   first.position = card.spawn;
   second.position = card.spawn;
   stepArena(state);
+  assert.equal(card.location.kind, "ground");
+  stepArena(state, { [first.slot]: { x: 0, y: 0, pickup: true }, [second.slot]: { x: 0, y: 0, pickup: true } });
   assert.deepEqual(card.location, { kind: "carried", slot: first.slot });
   assert.equal(second.carryId, null);
   first.position = other.spawn;
-  stepArena(state);
+  stepArena(state, { [first.slot]: { x: 0, y: 0, pickup: true } });
   assert.equal(first.carryId, card.id);
   assert.equal(other.location.kind, "ground");
 });
@@ -90,7 +92,7 @@ test("delivery only at the player's base, scoring, penalty and respawn", () => {
   const [wrong, anotherWrong] = state.cards.filter(({ word }) => word !== state.target);
   function collect(card) {
     player.position = card.spawn;
-    stepArena(state);
+    stepArena(state, { [player.slot]: { x: 0, y: 0, pickup: true } });
     assert.equal(player.carryId, card.id);
   }
   function deliver(card) {
@@ -127,7 +129,7 @@ test("moving traffic drops the card and movement returns after recovery", () => 
   const player = state.players[0];
   const card = state.cards[0];
   player.position = card.spawn;
-  stepArena(state);
+  stepArena(state, { [player.slot]: { x: 0, y: 0, pickup: true } });
   const spot = { x: state.vehicles[0].position.x, y: TRAFFIC[0].y };
   player.position = spot;
   const [event] = advance(state, TICK_MS);
@@ -139,13 +141,13 @@ test("moving traffic drops the card and movement returns after recovery", () => 
   assert.ok(curb.y < ROAD.top);
   assert.ok(!BASES.some((base) => base.x === curb.x && base.y === curb.y));
   assert.notEqual(state.vehicles[0].position.x, TRAFFIC[0].start);
-  advance(state, RECOVERY_MS - TICK_MS, { 1: { x: 0, y: -1 } });
+  advance(state, Math.floor((RECOVERY_MS - 1) / TICK_MS) * TICK_MS, { 1: { x: 0, y: -1 } });
   assert.deepEqual(player.position, spot);
   stepArena(state, { 1: { x: 0, y: -1 } });
   assert.ok(player.position.y < spot.y);
   assert.equal(card.location.kind, "ground");
   player.position = curb;
-  stepArena(state);
+  stepArena(state, { [player.slot]: { x: 0, y: 0, pickup: true } });
   assert.equal(card.location.kind, "carried");
   assert.equal(player.carryId, card.id);
 });
@@ -155,7 +157,7 @@ test("an unclaimed collision drop returns to its original card spawn", () => {
   const player = state.players[0];
   const card = state.cards.find(({ word }) => word === state.target);
   player.position = card.spawn;
-  stepArena(state);
+  stepArena(state, { [player.slot]: { x: 0, y: 0, pickup: true } });
   player.position = { x: state.vehicles[0].position.x, y: TRAFFIC[0].y };
   stepArena(state);
   assert.notDeepEqual(card.location.position, card.spawn);
@@ -171,7 +173,7 @@ test("idle cards refresh gradually without changing the target or a carried word
   const player = state.players[0];
   const card = state.cards.find(({ word }) => word !== state.target);
   player.position = card.spawn;
-  stepArena(state);
+  stepArena(state, { [player.slot]: { x: 0, y: 0, pickup: true } });
   const carriedWord = card.word;
   const target = state.target;
   const initialWords = state.cards.map(({ word }) => word);
@@ -193,7 +195,7 @@ test("correct deliveries rotate to new targets and repopulate a unique board", (
     visited.add(state.target);
     const target = state.cards.find(({ word }) => word === state.target);
     player.position = target.spawn;
-    stepArena(state);
+    stepArena(state, { [player.slot]: { x: 0, y: 0, pickup: true } });
     player.position = BASES[1];
     const [event] = advance(state, TICK_MS);
     assert.equal(event.points, 100);

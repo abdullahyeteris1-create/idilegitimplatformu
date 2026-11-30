@@ -47,9 +47,13 @@ export const CARD_SPAWNS: readonly Point[] = [
   { x: 274, y: 507 }, { x: 487, y: 463 }, { x: 632, y: 463 }, { x: 845, y: 507 },
 ];
 
+export const ATTENTION_TARGET_SPAWNS: readonly Point[] = [270, 412].flatMap((y) =>
+  [76, 252, 430, 610, 800, 1044].map((x) => ({ x, y })));
+
 export const TRAFFIC = [
   { y: 318, start: 100, speed: 134, direction: 1, color: 0xff7d75 },
-  { y: 318, start: 675, speed: 134, direction: 1, color: 0xcc90ff },
+  { y: 318, start: 510, speed: 134, direction: 1, color: 0xcc90ff },
+  { y: 318, start: 920, speed: 134, direction: 1, color: 0x8bcbff },
   { y: 362, start: 415, speed: 151, direction: -1, color: 0x5ae4da },
   { y: 362, start: 999, speed: 151, direction: -1, color: 0xffcc66 },
 ] as const;

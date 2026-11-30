@@ -236,6 +236,7 @@ export default function ArenaPrototype({ network, onRoom, initialSettings = DEFA
             </div>
           )}
           {view.phase === "playing" && !reveal && !spectator && (
+            <>
             <div className={styles.joystick} aria-hidden="true"
               onPointerDown={(event) => {
                 if (joystickPointer.current !== null) return;
@@ -247,6 +248,10 @@ export default function ArenaPrototype({ network, onRoom, initialSettings = DEFA
               onPointerCancel={releaseJoystick} onLostPointerCapture={releaseJoystick}>
               <span style={{ transform: `translate(${knob.x * 65}%, ${knob.y * 65}%)` }} />
             </div>
+            <button type="button" className={styles.pickupButton} disabled={!view.pickupWord}
+              aria-label={view.pickupWord ? `${view.pickupWord} kartını al` : "Kart al"}
+              onClick={() => controls.current?.pickup()}>Kart Al</button>
+            </>
           )}
           <div className={styles.feedback} role="status" data-kind={view.phase === "playing" ? notice?.kind : undefined}>
             {view.phase === "playing" && notice?.message}
@@ -254,7 +259,7 @@ export default function ArenaPrototype({ network, onRoom, initialSettings = DEFA
         </section>
         {!spectator && <footer className={styles.footer}>
           <span><span className={styles.baseIndicator} aria-hidden="true" style={network ? { color: `#${base.color.toString(16)}` } : undefined}>{network ? "●" : "★"}</span> {base.name} üs</span>
-          <span className={styles.keyboardHint}><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span>veya yön tuşları</span></span>
+          <span className={styles.keyboardHint}><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span>veya yön tuşları · <kbd>E</kbd> Kart Al</span></span>
           <span className={styles.touchHint}>Hareket etmek için joystick’i sürükle</span>
         </footer>}
       </div>

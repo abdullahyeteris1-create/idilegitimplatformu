@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { BASES, ROAD, SOLIDS } from "../src/lib/zihin-arenasi/neon-city.ts";
-import { rankArena, SERVER_TICK_MS } from "../src/lib/zihin-arenasi/network.ts";
+import { parseMovement, rankArena, SERVER_TICK_MS } from "../src/lib/zihin-arenasi/network.ts";
 import { COUNTDOWN_MS, RECOVERY_MS, createNetworkArena, disconnectArenaPlayer, startArena, stepArena } from "../src/lib/zihin-arenasi/simulation.ts";
 
 function arena() {
@@ -10,6 +10,8 @@ function arena() {
   for (let i = 0; i < COUNTDOWN_MS / SERVER_TICK_MS; i++) tick(state);
   return state;
 }
+
+const pickup = { x: 0, y: 0, pickup: true };
 
 function tick(state, inputs, events = []) {
   stepArena(state, inputs, events, SERVER_TICK_MS);
@@ -41,13 +43,14 @@ test("contested public card has one owner and every other player keeps a reserve
   const [first, second, third] = state.players;
   const target = state.cards.find((card) => card.targetSlot === third.slot && !card.reserved);
   first.position = second.position = target.spawn;
-  const events = tick(state);
+  assert.equal(tick(state).length, 0);
+  const events = tick(state, { [first.slot]: pickup, [second.slot]: pickup });
   assert.equal(events.filter((event) => event.type === "pickup").length, 1);
   assert.equal(second.carryId, null);
   assert.deepEqual(target.location, { kind: "carried", slot: first.slot });
   const reserved = state.cards.find((card) => card.targetSlot === third.slot && card.reserved);
   second.position = reserved.spawn;
-  tick(state);
+  tick(state, { [second.slot]: pickup });
   assert.equal(second.carryId, null);
   assert.equal(reserved.location.kind, "ground");
 });
@@ -61,7 +64,7 @@ test("a delivery changes only its owner's target and never replaces a carried ca
   const publicCard = state.cards.find((card) => card.targetSlot === first.slot && !card.reserved);
   first.position = reserved.spawn;
   second.position = publicCard.spawn;
-  tick(state);
+  tick(state, { [first.slot]: pickup, [second.slot]: pickup });
   first.position = BASES[first.slot];
   assert.equal(tick(state)[0].points, 100);
   assert.notEqual(first.target, oldTarget);
@@ -83,7 +86,7 @@ test("car impact is processed once per recovery, then a disconnect drops safely 
   const [player] = state.players;
   const card = state.cards.find((entry) => entry.targetSlot === player.slot && entry.reserved);
   player.position = card.spawn;
-  tick(state);
+  tick(state, { [player.slot]: pickup });
   player.position = { ...state.vehicles[0].position };
   const impact = tick(state);
   assert.equal(impact[0].type, "drop");
@@ -91,7 +94,7 @@ test("car impact is processed once per recovery, then a disconnect drops safely 
   assert.ok(card.location.position.y <= ROAD.top || card.location.position.y >= ROAD.bottom);
   for (let i = 0; i < RECOVERY_MS / SERVER_TICK_MS - 1; i++) assert.equal(tick(state).length, 0);
   player.position = card.location.position;
-  tick(state);
+  tick(state, { [player.slot]: pickup });
   assert.equal(player.carryId, card.id);
   const events = [];
   disconnectArenaPlayer(state, player.slot, events);
@@ -115,4 +118,11 @@ test("the server clock ends gameplay and ranks ties by wrong deliveries", () => 
   assert.equal(state.elapsedMs, 60_000);
   assert.deepEqual(first.position, position);
   assert.deepEqual(rankArena(state, []).slice(0, 4).map(({ slot, rank }) => [slot, rank]), [[2, 1], [0, 2], [1, 2], [3, 4]]);
+});
+
+test("only an explicit valid pickup action survives movement parsing", () => {
+  assert.deepEqual(parseMovement({ x: 0, y: 0, seq: 4 }, 3), { x: 0, y: 0, seq: 4 });
+  assert.deepEqual(parseMovement({ x: 0, y: 0, seq: 4, pickup: true }, 3), { x: 0, y: 0, seq: 4, pickup: true });
+  assert.equal(parseMovement({ x: 0, y: 0, seq: 4, pickup: "true" }, 3), undefined);
+  assert.equal(parseMovement({ x: 0, y: 0, seq: 4, pickup: true }, 4), undefined);
 });
