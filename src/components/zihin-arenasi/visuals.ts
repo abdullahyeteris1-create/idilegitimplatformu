@@ -207,11 +207,15 @@ export function paintPlayer(g: Graphics, shadow: Graphics, player: ArenaPlayer, 
   const tint = BASES[player.slot].color;
   const carrying = player.carryId !== null;
   const strideOffset = player.moving && !reduceMotion ? Math.sin(stride) : 0;
-  const bob = -Math.abs(strideOffset) * 4;
+  const idleBreath = !player.moving && !reduceMotion ? Math.sin(elapsedMs / 680) : 0;
+  const bob = player.moving ? -Math.abs(strideOffset) * 4 : -idleBreath * 1.3;
   const remaining = Math.max(0, player.recoverUntil - elapsedMs);
   const squash = reduceMotion || !remaining ? 0 : Math.max(0, (remaining - 650) / 250);
-  const turn = (player.facing.x * strideOffset * 0.055) + (remaining && !reduceMotion ? Math.sin(remaining / 42) * 0.15 * squash : 0);
-  g.clear().setPosition(x, y).setDepth(y + 1).setScale(1 + squash * 0.26, 1 - squash * 0.31).setRotation(turn);
+  const turn = (player.facing.x * strideOffset * 0.055)
+    + (!player.moving && !reduceMotion ? Math.sin(elapsedMs / 1250) * 0.025 : 0)
+    + (remaining && !reduceMotion ? Math.sin(remaining / 42) * 0.15 * squash : 0);
+  g.clear().setPosition(x, y).setDepth(y + 1)
+    .setScale(1 + squash * 0.26 + idleBreath * 0.004, 1 - squash * 0.31 + idleBreath * 0.003).setRotation(turn);
   shadow.clear().setPosition(x, y).setDepth(y + 0.5);
   shadow.fillStyle(INK, 0.62).fillEllipse(3, 10, 43, 18);
   shadow.fillStyle(tint, 0.14).fillEllipse(0, 8, 51, 21);
@@ -221,6 +225,10 @@ export function paintPlayer(g: Graphics, shadow: Graphics, player: ArenaPlayer, 
   box(g, -12, -4 + bob, 24, 19, 7, outline);
   box(g, -9, -2 + bob, 18, 13, 5, 0x243650);
   box(g, -7, 0 + bob, 14, 4, 2, tint);
+  if (carrying) {
+    box(g, -5, -1 + bob, 10, 6, 2, 0xffe9ad);
+    disk(g, 0, 2 + bob, 2, 0xfff8d6);
+  }
   for (const side of [-1, 1]) {
     const footY = 4 + side * strideOffset * 7;
     box(g, side * 8 - 6, footY, 12, 14, 5, outline);
@@ -288,16 +296,34 @@ export function paintPickupProgress(graphics: Graphics, progress: number) {
 
 export function paintFeedback(g: Graphics, kind: "pickup" | "drop" | "hit" | "correct" | "wrong", progress: number, reduced: boolean) {
   const colors = { pickup: 0x83e9ff, drop: 0xffb371, hit: 0xffb371, correct: 0x86f3b9, wrong: 0xff91a5 };
-  const radius = reduced ? 30 : 17 + progress * (kind === "correct" ? 64 : 43);
+  const impact = kind === "hit" || kind === "drop";
+  const radius = reduced ? 30 : 16 + progress * (kind === "correct" ? 68 : impact ? 52 : 43);
   const opacity = 1 - progress;
   const color = colors[kind];
-  g.clear().lineStyle(3, color, opacity * 0.9).strokeCircle(0, 0, radius);
-  g.lineStyle(1, color, opacity * 0.6).strokeCircle(0, 0, radius + 6);
+  g.clear().lineStyle(kind === "correct" ? 3 : 2, color, opacity * 0.9).strokeCircle(0, 0, radius);
+  g.lineStyle(1, color, opacity * 0.58).strokeCircle(0, 0, radius + 7);
+  if (kind === "correct" && !reduced) g.lineStyle(1.5, 0xc5ffe0, opacity * 0.65).strokeCircle(0, 0, radius * 0.68);
   if (reduced) return;
-  for (let index = 0; index < 8; index++) {
-    const angle = index * Math.PI / 4 + progress * 0.28;
-    const x = Math.cos(angle) * radius;
-    const y = Math.sin(angle) * radius;
-    disk(g, x, y, 3 * opacity + 1, color, opacity);
+  const particleCount = impact ? 10 : kind === "correct" ? 8 : 6;
+  for (let index = 0; index < particleCount; index++) {
+    const angle = index * Math.PI * 2 / particleCount + progress * (impact ? -0.72 : 0.18);
+    const travel = radius * (0.62 + (index % 3) * 0.13);
+    const x = Math.cos(angle) * travel;
+    const y = Math.sin(angle) * travel;
+    if (impact && index % 2 === 0) {
+      polygon(g, x, y, [[0,-5],[1.4,-1.4],[5,0],[1.4,1.4],[0,5],[-1.4,1.4],[-5,0],[-1.4,-1.4]], 0xffe29c, 0.65 + opacity * 0.35);
+    } else {
+      disk(g, x, y, (kind === "correct" ? 2.4 : 2) * opacity + 0.6, color, opacity);
+    }
+  }
+}
+
+export function paintGuidance(g: Graphics, time: number, reduced: boolean) {
+  const pulse = reduced ? 0.72 : 0.45 + (Math.sin(time / 260) + 1) * 0.18;
+  g.clear().lineStyle(2.2, 0xffe18b, pulse).strokeRoundedRect(-7, -25, 14, 13, 5);
+  disk(g, 0, -19, 2.2, 0xffe18b, pulse);
+  if (!reduced) {
+    line(g, -4, -11, 0, -6, 0xffe18b, 1.6, pulse);
+    line(g, 4, -11, 0, -6, 0xffe18b, 1.6, pulse);
   }
 }

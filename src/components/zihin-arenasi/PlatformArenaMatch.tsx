@@ -118,7 +118,7 @@ export default function PlatformArenaMatch({ room }: { room: PlatformRoomView })
       {retryable && <button type="button" onClick={() => { setRetryable(false); setRetry((value) => value + 1); }}>Yeniden bağlan</button>}
     </div>
     {frame && <div className={styles.live}>
-      <ArenaPrototype network={network} initialSettings={room.settings} />
+      <ArenaPrototype network={network} initialSettings={room.settings} results={results} />
       <section className={styles.panel}>
         <h2>{frame.phase === "finished" ? "Maç sıralaması" : "Canlı sıralama"}</h2>
         <PlatformScoreTable results={results} online={members.filter(({ connected }) => connected).map(({ slot }) => slot)} live />

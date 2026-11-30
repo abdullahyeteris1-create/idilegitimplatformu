@@ -209,7 +209,7 @@ export default function ArenaMultiplayer() {
       </div>
       {inGame && network && match ? (
         <div className={styles.gameGrid}>
-          <ArenaPrototype network={network} initialSettings={lobby.settings} onRoom={() => setLobbyMatch(match.match)} />
+          <ArenaPrototype network={network} initialSettings={lobby.settings} onRoom={() => setLobbyMatch(match.match)} results={results} />
           <section className={styles.ranking} aria-label={match.phase === "finished" ? "Maç sıralaması" : "Canlı sıralama"}>
             <h2>{match.phase === "finished" ? "Maç sıralaması" : "Canlı sıralama"}</h2>
             <table><thead><tr><th>Derece</th><th>Oyuncu</th><th>Puan</th><th>Doğru</th><th>Yanlış</th></tr></thead>

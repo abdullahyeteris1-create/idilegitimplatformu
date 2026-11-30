@@ -8,7 +8,7 @@ import type { ArenaFrame } from "@/lib/zihin-arenasi/network";
 import { DEFAULT_ARENA_SETTINGS, viewMemoryTask, type ArenaSettings, type TaskView } from "@/lib/zihin-arenasi/modes";
 import { COUNTDOWN_MS, PICKUP_HOLD_MS, TICK_MS, createArena, startArena, stepArena, type ArenaEvent, type ArenaInput, type ArenaPhase, type ArenaPlayer } from "@/lib/zihin-arenasi/simulation";
 import { createNetworkMotion, type NetworkGame } from "./network-motion";
-import { paintCard, paintCity, paintFeedback, paintPickupProgress, paintPlayer, paintVehicle } from "./visuals";
+import { paintCard, paintCity, paintFeedback, paintGuidance, paintPickupProgress, paintPlayer, paintVehicle } from "./visuals";
 import styles from "./arena.module.css";
 
 const SLOT = 1;
@@ -38,6 +38,7 @@ type Props = {
   onEvent: (event: ArenaEvent) => void;
   network?: NetworkGame;
   settings?: ArenaSettings;
+  reducedMotion: RefObject<boolean>;
 };
 
 type CardView = {
@@ -45,14 +46,18 @@ type CardView = {
   label: Phaser.GameObjects.Text;
   plate: Phaser.GameObjects.Graphics;
   progress: Phaser.GameObjects.Graphics;
+  hint: Phaser.GameObjects.Graphics;
   width: number;
   zoom: number;
   viewportWidth: number;
   carried: boolean;
   revealedAt: number;
+  lastPosition?: Point;
+  pickupFrom?: Point;
+  pickupAt?: number;
 };
 
-export default function ArenaCanvas({ controls, touch, onView, onEvent, network, settings = DEFAULT_ARENA_SETTINGS }: Props) {
+export default function ArenaCanvas({ controls, touch, onView, onEvent, network, settings = DEFAULT_ARENA_SETTINGS, reducedMotion }: Props) {
   const parentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -68,6 +73,7 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
     const pressed = new Set<string>();
     const events: ArenaEvent[] = [];
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reduceEffects = () => motion.matches || reducedMotion.current;
     let wasRevealing = false;
     const resetInput = () => {
       pressed.clear();
@@ -176,13 +182,14 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
         if (this.cards[id]) return this.cards[id];
         const plate = this.add.graphics();
         const progress = this.add.graphics();
+        const hint = this.add.graphics();
         const mode = network?.feed.current.current?.settings.mode ?? settings.mode;
         const label = this.add.text(0, -4, "", {
           fontFamily: mode === "attention" ? "Consolas, monospace" : "Segoe UI, Arial, sans-serif", fontSize: `${ARENA_CARD_BASE_FONT_PX}px`, fontStyle: "bold",
           color: "#112842", resolution: 2,
         }).setOrigin(0.5);
         return this.cards[id] = {
-          node: this.add.container(0, 0, [plate, progress, label]), label, plate, progress,
+          node: this.add.container(0, 0, [plate, hint, progress, label]), label, plate, progress, hint,
           width: 104, zoom: 0, viewportWidth: 0, carried: false, revealedAt: 0,
         };
       }
@@ -205,13 +212,13 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
         }
         if (actor.position && active) actor.stride += Math.min(30, Math.hypot(player.position.x - actor.position.x, player.position.y - actor.position.y)) / 9;
         actor.position = player.position;
-        if (active) paintPlayer(actor.sprite, actor.shadow, player, frame.elapsedMs, actor.stride, motion.matches);
+        if (active) paintPlayer(actor.sprite, actor.shadow, player, frame.elapsedMs, actor.stride, reduceEffects());
         const effect = actor.effect;
         const progress = effect ? (time - effect.time) / 700 : 1;
         actor.burst.setVisible(progress < 1);
         if (effect && progress < 1) {
           actor.burst.setPosition(effect.event.position.x, effect.event.position.y);
-          paintFeedback(actor.burst, effect.event.type, progress, motion.matches);
+          paintFeedback(actor.burst, effect.event.type, progress, reduceEffects());
         }
       }
 
@@ -226,7 +233,7 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
         const carrying = !spectator && frame.phase === "playing" && player.carryId !== null;
         this.home.setAlpha(carrying ? 1 : 0.82);
         const base = BASES[slot];
-        const pulse = motion.matches ? 0.5 : (Math.sin(time / 150) + 1) / 2;
+        const pulse = reduceEffects() ? 0.5 : (Math.sin(time / 150) + 1) / 2;
         this.baseGlow.clear();
         if (carrying) {
           this.baseGlow.lineStyle(3, 0xffd476, 0.52 + pulse * 0.35).strokeCircle(base.x, base.y, 43 + pulse * 6);
@@ -241,6 +248,17 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
           }
         }
         frame.players.forEach((entry) => this.drawActor(entry, frame, time));
+        const ownPlayer = spectator ? undefined : frame.players.find((entry) => entry.slot === slot);
+        const visibleTarget = ownPlayer?.target ?? (!network ? (state.players[0].target ?? state.target) : undefined);
+        const hintCard = !spectator && ownPlayer?.carryId === null && visibleTarget
+          && (frame.settings.mode === "word" || frame.settings.mode === "attention")
+          ? frame.cards.filter((entry) => entry.word === visibleTarget && entry.location.kind === "ground"
+            && (!entry.reserved || entry.targetSlot === slot))
+            .map((entry) => ({ id: entry.id, distance: entry.location.kind === "ground"
+              ? Math.hypot(entry.location.position.x - ownPlayer.position.x, entry.location.position.y - ownPlayer.position.y) : Infinity }))
+            .filter((entry) => entry.distance <= 190)
+            .sort((left, right) => left.distance - right.distance)[0]?.id
+          : undefined;
         this.cards.slice(frame.cards.length).forEach((card) => card.node.setVisible(false));
         for (const card of frame.cards) {
           const visual = this.cardVisual(card.id);
@@ -254,7 +272,8 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
           const carried = location.kind === "carried";
           const point = location.kind === "carried" ? carrier?.position : location.position;
           if (!point) { node.setVisible(false); continue; }
-          const hover = carried && !motion.matches ? Math.sin(time / 115) * 2 : 0;
+          const reduced = reduceEffects();
+          const hover = carried && !reduced ? Math.sin(time / 115) * 2 : 0;
           if (label.text !== card.word || !node.visible) visual.revealedAt = time;
           const zoom = Math.max(camera.zoom, 0.1);
           const needsLayout = label.text !== card.word || visual.zoom !== zoom || visual.viewportWidth !== camera.width;
@@ -269,7 +288,15 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
           } else if (visual.carried !== carried) {
             paintCard(plate, visual.width, carried);
           }
+          if (carried && !visual.carried) {
+            visual.pickupFrom = visual.lastPosition;
+            visual.pickupAt = time;
+          }
           visual.carried = carried;
+          const guided = hintCard === card.id && !carried;
+          visual.hint.setVisible(guided);
+          if (guided) paintGuidance(visual.hint, time, reduced);
+          else visual.hint.clear();
           const progressPlayer = spectator
             ? frame.players.reduce((best, entry) => entry.pickupCardId === card.id && entry.pickupProgressMs > (best?.pickupProgressMs ?? 0) ? entry : best, undefined as typeof frame.players[number] | undefined)
             : frame.players.find((entry) => entry.slot === slot && entry.pickupCardId === card.id);
@@ -278,13 +305,22 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
           progress.setVisible(pickupProgress > 0);
           paintPickupProgress(progress, pickupProgress);
           const age = time - visual.revealedAt;
-          const arrived = motion.matches || carried || age > 220;
+          const arrived = reduced || carried || age > 220;
           const inaccessible = !spectator && !carried && card.reserved && card.targetSlot !== slot;
           node.setVisible(true).setAlpha((arrived ? 1 : 0.4 + age / 370) * (inaccessible ? 0.55 : 1)).setScale(arrived ? 1 : 0.94 + age / 3650);
           const drop = this.drops.get(card.id);
-          const dropping = !motion.matches && drop?.event.cardId === card.id && drop.event.cardPosition
+          const dropping = !reduced && drop?.event.cardId === card.id && drop.event.cardPosition
             && location.kind === "ground" && location.returnAt !== undefined && time - drop.time < 340;
-          if (dropping) {
+          const pickupFlight = carried && visual.pickupAt !== undefined ? Math.min(1, (time - visual.pickupAt) / 250) : 1;
+          if (carried && visual.pickupAt !== undefined && pickupFlight < 1 && visual.pickupFrom && carrier) {
+            const eased = 1 - (1 - pickupFlight) ** 3;
+            const targetX = carrier.slot === slot ? Phaser.Math.Clamp(point.x, camera.midPoint.x - camera.width / (2 * camera.zoom) + label.width / 2 + 21,
+              camera.midPoint.x + camera.width / (2 * camera.zoom) - label.width / 2 - 21) : point.x;
+            const targetY = Math.max(carrier.slot === slot ? camera.midPoint.y - camera.height / (2 * camera.zoom) + 22 : 0, point.y - 61 + hover);
+            const from = visual.pickupFrom;
+            node.setPosition(Phaser.Math.Linear(from.x, targetX, eased), Phaser.Math.Linear(from.y, targetY, eased) - Math.sin(pickupFlight * Math.PI) * 18)
+              .setDepth(1000).setScale(1 + Math.sin(pickupFlight * Math.PI) * 0.12);
+          } else if (dropping) {
             const progress = (time - drop.time) / 340;
             const eased = 1 - (1 - progress) ** 2;
             const from = drop.event.position;
@@ -297,8 +333,10 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
             const labelX = !spectator && carrier?.slot === slot ? Phaser.Math.Clamp(point.x, left + label.width / 2 + 21,
               left + camera.width / camera.zoom - label.width / 2 - 21) : point.x;
             const labelY = carried ? Math.max(carrier?.slot === slot ? top + 22 : 0, point.y - 61 + hover) : point.y;
-            node.setPosition(labelX, labelY).setDepth(carried ? 1000 : 750);
+            node.setPosition(labelX, labelY).setDepth(carried ? 1000 : 750).setScale(1);
           }
+          if (location.kind === "ground") visual.lastPosition = location.position;
+          else if (carried && carrier) visual.lastPosition = carrier.position;
         }
         this.drawFeedback(time);
       }
@@ -348,6 +386,7 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
           if (event.type === "drop" && event.cardId !== undefined) this.drops.set(event.cardId, { event, time });
           if (!spectator && event.slot === slot) {
             this.effect = { event, time };
+            if ((event.type === "hit" || event.type === "drop") && !reduceEffects()) this.cameras.main.shake(105, 0.0021);
             onEvent(event);
           }
         }
@@ -376,7 +415,7 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
       resetInput();
       game.destroy(true);
     };
-  }, [controls, onEvent, onView, touch, network, settings]);
+  }, [controls, onEvent, onView, touch, network, settings, reducedMotion]);
 
   return <div ref={parentRef} className={styles.canvas} aria-hidden="true" />;
 }
