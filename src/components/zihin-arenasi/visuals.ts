@@ -1,4 +1,4 @@
-import Phaser from "phaser";
+import * as Phaser from "phaser";
 import { BASES, BUILDINGS, PLANTERS, ROAD, WORLD } from "@/lib/zihin-arenasi/neon-city";
 import type { ArenaPlayer, ArenaVehicle } from "@/lib/zihin-arenasi/simulation";
 
@@ -276,6 +276,14 @@ export function paintCard(plate: Graphics, width: number, carried: boolean) {
     polygon(plate, 0, 15, [[-7,0],[7,0],[0,9]], 0xf4b94f);
     polygon(plate, 0, 12, [[-4,0],[4,0],[0,5]], 0xffedb2);
   }
+}
+
+export function paintPickupProgress(graphics: Graphics, progress: number) {
+  const amount = Math.max(0, Math.min(1, progress));
+  graphics.clear();
+  if (amount <= 0) return;
+  graphics.fillStyle(0x14263d, 0.92).fillRoundedRect(-23, 25, 46, 7, 3.5);
+  graphics.fillStyle(0x39c6ed, 1).fillRoundedRect(-21, 26.5, 42 * amount, 4, 2);
 }
 
 export function paintFeedback(g: Graphics, kind: "pickup" | "drop" | "hit" | "correct" | "wrong", progress: number, reduced: boolean) {

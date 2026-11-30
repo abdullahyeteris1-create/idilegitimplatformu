@@ -26,8 +26,8 @@ export function makeMatchFrame(state: ArenaState, viewer: BaseSlot | null): Aren
   const ownTask = players.find((player) => player.slot === viewer)?.task;
   return {
     phase, phaseMs, elapsedMs, durationMs, settings, vehicles,
-    players: players.map(({ slot, position, facing, moving, carryId, recoverUntil, score, correct, wrong, online, target, completedTasks, longestTask }) => ({
-      slot, position, facing, moving, carryId, recoverUntil, score, correct, wrong, online, completedTasks, longestTask,
+    players: players.map(({ slot, position, facing, moving, carryId, pickupCardId, pickupProgressMs, recoverUntil, score, correct, wrong, online, target, completedTasks, longestTask }) => ({
+      slot, position, facing, moving, carryId, pickupCardId, pickupProgressMs, recoverUntil, score, correct, wrong, online, completedTasks, longestTask,
       ...(slot === viewer && target ? { target } : {}),
     })),
     cards: cards.map(({ id, word, spawn, refreshAt, location, targetSlot, reserved }) => ({
