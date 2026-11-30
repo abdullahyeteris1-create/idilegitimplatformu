@@ -9,6 +9,7 @@ import { BASES } from "@/lib/zihin-arenasi/neon-city";
 import { ARENA_MODES, DEFAULT_ARENA_SETTINGS, deliveryAccuracy, isMemoryMode, type ArenaSettings } from "@/lib/zihin-arenasi/modes";
 import type { ArenaResult } from "@/lib/zihin-arenasi/network";
 import { ARENA_SOUND_STORAGE_KEY, DEFAULT_ARENA_SOUND_PREFERENCES, parseArenaSoundPreferences, type ArenaSoundPreferences } from "@/lib/zihin-arenasi/sound-preferences";
+import { normalizeJoystickInput, type JoystickCorner } from "@/lib/zihin-arenasi/touch-controls";
 import { ArenaAudio } from "./audio";
 import ModePicker from "./ModePicker";
 import styles from "./arena.module.css";
@@ -57,7 +58,8 @@ export default function ArenaPrototype({ network, onRoom, initialSettings = DEFA
   const controls = useRef<ArenaControls | null>(null);
   const touch = useRef<ArenaInput>({ x: 0, y: 0 });
   const joystickPointer = useRef<number | null>(null);
-  const [knob, setKnob] = useState<ArenaInput>({ x: 0, y: 0 });
+  const joystickKnob = useRef<HTMLSpanElement>(null);
+  const [joystickCorner, setJoystickCorner] = useState<JoystickCorner>("bottom-left");
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -144,6 +146,11 @@ export default function ArenaPrototype({ network, onRoom, initialSettings = DEFA
     setAudioPrefs((current) => ({ ...current, [key]: value }));
   }
 
+  const onJoystickCorner = useCallback((corner: JoystickCorner) => {
+    if (joystickPointer.current !== null) return;
+    setJoystickCorner((current) => current === corner ? current : corner);
+  }, []);
+
   async function toggleFullscreen() {
     if (fallbackFullscreen) {
       setFallbackFullscreen(false);
@@ -162,20 +169,18 @@ export default function ArenaPrototype({ network, onRoom, initialSettings = DEFA
   function moveJoystick(event: PointerEvent<HTMLDivElement>) {
     if (joystickPointer.current !== event.pointerId) return;
     const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
-    const x = (event.clientX - left - width / 2) / (width * 0.32);
-    const y = (event.clientY - top - height / 2) / (height * 0.32);
-    const length = Math.hypot(x, y);
-    const limit = Math.max(length, 1);
-    const normalized = length < 0.13 ? { x: 0, y: 0 } : { x: x / limit, y: y / limit };
+    const normalized = normalizeJoystickInput(event.clientX - left, event.clientY - top, width, height);
     touch.current = normalized;
-    setKnob(normalized);
+    if (joystickKnob.current) {
+      joystickKnob.current.style.transform = `translate(${normalized.x * 65}%, ${normalized.y * 65}%)`;
+    }
   }
 
   function releaseJoystick(event: PointerEvent<HTMLDivElement>) {
     if (joystickPointer.current !== event.pointerId) return;
     joystickPointer.current = null;
     touch.current = { x: 0, y: 0 };
-    setKnob(touch.current);
+    if (joystickKnob.current) joystickKnob.current.style.transform = "";
   }
 
   const clock = `${Math.floor(view.seconds / 60)}:${String(view.seconds % 60).padStart(2, "0")}`;
@@ -230,7 +235,7 @@ export default function ArenaPrototype({ network, onRoom, initialSettings = DEFA
           </>}
         </dl>
         <section className={styles.stage} aria-label="Neon Şehir oyun alanı">
-          <ArenaCanvas controls={controls} touch={touch} onView={onView} onEvent={onEvent} network={network} settings={settings} reducedMotion={reducedMotion} />
+          <ArenaCanvas controls={controls} touch={touch} onView={onView} onEvent={onEvent} network={network} settings={settings} reducedMotion={reducedMotion} onJoystickCorner={onJoystickCorner} />
           {view.phase === "ready" && !network && (
             <div className={styles.overlay}>
               <div className={`${styles.dialog} ${styles.setup}`}>
@@ -288,7 +293,7 @@ export default function ArenaPrototype({ network, onRoom, initialSettings = DEFA
             </div>
           )}
           {view.phase === "playing" && !reveal && !spectator && (
-            <div className={styles.joystick} aria-hidden="true"
+            <div className={styles.joystick} data-corner={joystickCorner} aria-label="Sanal hareket joystick’i"
               onPointerDown={(event) => {
                 if (joystickPointer.current !== null) return;
                 joystickPointer.current = event.pointerId;
@@ -297,7 +302,7 @@ export default function ArenaPrototype({ network, onRoom, initialSettings = DEFA
               }}
               onPointerMove={moveJoystick} onPointerUp={releaseJoystick}
               onPointerCancel={releaseJoystick} onLostPointerCapture={releaseJoystick}>
-              <span style={{ transform: `translate(${knob.x * 65}%, ${knob.y * 65}%)` }} />
+              <span ref={joystickKnob} />
             </div>
           )}
           <div className={styles.feedback} role="status" data-kind={view.phase === "playing" ? notice?.kind : undefined}>

@@ -204,7 +204,7 @@ export default function ArenaMultiplayer() {
     <div className={styles.online}>
       <div className={styles.connection}>
         <span>Oda <strong data-testid="arena-code">{lobby.code}</strong></span>
-        <span role="status">{status === "reconnecting" ? `Yeniden bağlanıyor · ${RECONNECT_SECONDS} sn` : latency === undefined ? "Bağlı" : `Bağlı · ${latency} ms`}</span>
+        <span role="status">{status === "reconnecting" ? "Yeniden bağlanıyor · en fazla " + RECONNECT_SECONDS + " sn" : latency === undefined ? "Bağlı" : "Bağlı · Gecikme " + latency + " ms"}</span>
         <button type="button" onClick={leave}>Odadan ayrıl</button>
       </div>
       {inGame && network && match ? (

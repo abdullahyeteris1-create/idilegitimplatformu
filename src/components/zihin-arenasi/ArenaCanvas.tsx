@@ -7,6 +7,8 @@ import { ARENA_CARD_BASE_FONT_PX, layoutArenaCard } from "@/lib/zihin-arenasi/ca
 import type { ArenaFrame } from "@/lib/zihin-arenasi/network";
 import { DEFAULT_ARENA_SETTINGS, viewMemoryTask, type ArenaSettings, type TaskView } from "@/lib/zihin-arenasi/modes";
 import { COUNTDOWN_MS, PICKUP_HOLD_MS, TICK_MS, createArena, startArena, stepArena, type ArenaEvent, type ArenaInput, type ArenaPhase, type ArenaPlayer } from "@/lib/zihin-arenasi/simulation";
+import { followCameraCoordinate } from "@/lib/zihin-arenasi/camera-follow";
+import { chooseJoystickCorner, type JoystickCorner } from "@/lib/zihin-arenasi/touch-controls";
 import { createNetworkMotion, type NetworkGame } from "./network-motion";
 import { paintCard, paintCity, paintFeedback, paintGuidance, paintPickupProgress, paintPlayer, paintVehicle } from "./visuals";
 import styles from "./arena.module.css";
@@ -39,6 +41,7 @@ type Props = {
   network?: NetworkGame;
   settings?: ArenaSettings;
   reducedMotion: RefObject<boolean>;
+  onJoystickCorner: (corner: JoystickCorner) => void;
 };
 
 type CardView = {
@@ -57,7 +60,7 @@ type CardView = {
   pickupAt?: number;
 };
 
-export default function ArenaCanvas({ controls, touch, onView, onEvent, network, settings = DEFAULT_ARENA_SETTINGS, reducedMotion }: Props) {
+export default function ArenaCanvas({ controls, touch, onView, onEvent, network, settings = DEFAULT_ARENA_SETTINGS, reducedMotion, onJoystickCorner }: Props) {
   const parentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -73,6 +76,7 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
     const pressed = new Set<string>();
     const events: ArenaEvent[] = [];
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const touchDevice = window.matchMedia("(any-pointer: coarse)").matches || navigator.maxTouchPoints > 0;
     const reduceEffects = () => motion.matches || reducedMotion.current;
     let wasRevealing = false;
     const resetInput = () => {
@@ -138,6 +142,8 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
       private cars: Phaser.GameObjects.Graphics[] = [];
       private cards: CardView[] = [];
       private home!: Phaser.GameObjects.Text;
+      private cameraFocused = false;
+      private lastJoystickCheckAt = -Infinity;
 
       create() {
         paintCity(this);
@@ -164,7 +170,7 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
           },
         };
         const first = network?.feed.current.current ?? state;
-        this.draw(first, 0);
+        this.draw(first, 0, 0);
         syncHud(first);
       }
 
@@ -222,14 +228,37 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
         }
       }
 
-      private draw(frame: ArenaFrame, time: number) {
+      private draw(frame: ArenaFrame, time: number, delta: number) {
         const player = spectator ? frame.players[0] : frame.players.find((entry) => entry.slot === slot);
         if (!player) return;
         const camera = this.cameras.main;
         const zoom = spectator ? Math.min(camera.width / WORLD.width, camera.height / WORLD.height)
           : Math.max(camera.width / WORLD.width, camera.height / WORLD.height);
         if (camera.zoom !== zoom) camera.setZoom(zoom);
-        camera.centerOn(spectator ? WORLD.width / 2 : player.position.x, spectator ? WORLD.height / 2 : player.position.y);
+        if (spectator) {
+          camera.centerOn(WORLD.width / 2, WORLD.height / 2);
+        } else if (!this.cameraFocused) {
+          camera.centerOn(player.position.x, player.position.y);
+          this.cameraFocused = true;
+        } else {
+          const center = camera.midPoint;
+          camera.centerOn(
+            followCameraCoordinate(center.x, player.position.x, delta),
+            followCameraCoordinate(center.y, player.position.y, delta),
+          );
+        }
+        if (touchDevice && !spectator && time - this.lastJoystickCheckAt >= 120) {
+          this.lastJoystickCheckAt = time;
+          const controlSize = Math.min(98, Math.max(78, camera.width * 0.22));
+          const visibleCards = frame.cards.flatMap((card) => {
+            if (card.location.kind !== "ground") return [];
+            return [{
+              x: (card.location.position.x - camera.scrollX) * camera.zoom,
+              y: (card.location.position.y - camera.scrollY) * camera.zoom,
+            }];
+          });
+          onJoystickCorner(chooseJoystickCorner(visibleCards, camera.width, camera.height, controlSize));
+        }
         const carrying = !spectator && frame.phase === "playing" && player.carryId !== null;
         this.home.setAlpha(carrying ? 1 : 0.82);
         const base = BASES[slot];
@@ -391,7 +420,7 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
           }
         }
         events.length = 0;
-        this.draw(frame, time);
+        this.draw(frame, time, delta);
         syncHud(frame);
       }
     }
@@ -415,7 +444,7 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
       resetInput();
       game.destroy(true);
     };
-  }, [controls, onEvent, onView, touch, network, settings, reducedMotion]);
+  }, [controls, onEvent, onView, onJoystickCorner, touch, network, settings, reducedMotion]);
 
   return <div ref={parentRef} className={styles.canvas} aria-hidden="true" />;
 }

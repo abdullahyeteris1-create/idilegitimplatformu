@@ -75,7 +75,7 @@ export default function PlatformArenaMatch({ room }: { room: PlatformRoomView })
             ? value : old);
         });
         connection.onMessage("pong", (stamp: number) => {
-          if (active === connection) setStatus(`Bağlı · ${Math.round(performance.now() - stamp)} ms`);
+          if (active === connection) setStatus("Bağlı · Gecikme " + Math.round(performance.now() - stamp) + " ms");
         });
         function disconnected() {
           if (active !== connection || controller.signal.aborted) return;

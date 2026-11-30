@@ -36,6 +36,18 @@
 .tableWrap tbody tr:first-child {background:linear-gradient(90deg,#e7b84d20,transparent 88%);}
 .tableWrap tbody tr:first-child th[scope="row"] {color:#9b6811;}
 .tableWrap tbody td:nth-child(3) {font-weight:900; font-variant-numeric:tabular-nums;}
+.playerName {display:inline-flex; align-items:center; min-width:0; max-width:100%; gap:5px;}
+.playerLabel {display:inline-block; min-width:0; max-width:calc(100% - 20px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle;}
+.liveTableWrap {min-width:0;}
+.liveTable {table-layout:fixed; white-space:normal !important; font-size:.76rem !important;}
+.liveTable th,.liveTable td {padding:6px 3px !important; overflow-wrap:anywhere;}
+.liveTable th:nth-child(1),.liveTable td:nth-child(1) {width:12%; text-align:center;}
+.liveTable th:nth-child(2),.liveTable td:nth-child(2) {width:36%;}
+.liveTable th:nth-child(3),.liveTable td:nth-child(3) {width:20%; text-align:right;}
+.liveTable th:nth-child(4),.liveTable td:nth-child(4),.liveTable th:nth-child(5),.liveTable td:nth-child(5) {width:16%; text-align:right;}
+.tableWrap .liveTable small {margin-top:3px; color:#a33a32; font-size:.65rem; font-weight:800; white-space:nowrap;}
+.tableWrap .liveTable tr[data-online="false"] {background:#cc5b4a12;}
+.tableWrap .liveTable tr[data-online="false"] .dot {filter:grayscale(1); opacity:.65;}
 .dot {vertical-align:middle; width:13px; height:13px; border:2px solid #ffffffb8; box-shadow:0 1px 4px #14233855;}
 @media(min-width:1280px) {
   .live { grid-template-columns:minmax(0,1fr) 250px; }

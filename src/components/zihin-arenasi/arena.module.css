@@ -1,5 +1,7 @@
 .shell {
   min-height: 100dvh;
+  overflow-x: clip;
+  overscroll-behavior-y: contain;
   padding: 22px clamp(12px, 4vw, 58px);
   background: radial-gradient(ellipse at 50% -12%, #34496d 0%, #19253e 43%, #121b2e 78%);
   color: #f4f7ff;
@@ -60,11 +62,12 @@
 .wrong dd, .urgent dd { color: #ffb3b6; }
 .stage {
   position: relative; isolation: isolate; width: 100%; aspect-ratio: 1120 / 680; overflow: hidden;
+  overscroll-behavior: contain;
   border: 2px solid #8496a9; border-radius: 21px; background-color: #26374d;
   box-shadow: 0 14px 38px #080e2099, 0 0 0 5px #a7bbc012, 0 0 26px #69c6df24;
 }
-.canvas { position: absolute; inset: 0; }
-.canvas canvas { display: block; }
+.canvas { position: absolute; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+.canvas canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .overlay {
   position: absolute; z-index: 2; inset: 0; display: grid; place-items: center;
   padding: 16px; background: linear-gradient(90deg, #10182b66, #131b327e, #10182b66); backdrop-filter: blur(2px);
@@ -165,11 +168,15 @@
 .keyboardHint kbd { border: 1px solid #4b5c7c; border-radius: 4px; padding: 0 4px; color: #e0edff; }
 .joystick, .touchHint { display: none; }
 .joystick {
-  position: absolute; z-index: 1; bottom: max(13px, env(safe-area-inset-bottom)); left: max(13px, env(safe-area-inset-left));
-  width: 103px; aspect-ratio: 1; place-items: center; border-radius: 50%; touch-action: none; user-select: none;
+  position: absolute; z-index: 3; width: clamp(78px, 22%, 98px); aspect-ratio: 1; place-items: center; border-radius: 50%;
+  touch-action: none; user-select: none; -webkit-user-select: none; overscroll-behavior: contain;
   background: radial-gradient(circle at 35% 28%, #52657ebd, #1c3048e8 68%); border: 2px solid #c1deedcc; box-shadow: inset 0 0 0 7px #d2e9ff1c, 0 5px 0 #14233a, 0 12px 25px #09132370;
 }
-.joystick span { width: 42px; height: 42px; border: 1px solid #e7fbff; border-radius: 50%; background: linear-gradient(145deg, #e1faff, #78c9dc); box-shadow: inset 0 -5px #4b9fb2, 0 3px 8px #08152680; pointer-events: none; }
+.joystick[data-corner="bottom-left"] { left: 12px; bottom: 12px; }
+.joystick[data-corner="bottom-right"] { right: 12px; bottom: 12px; }
+.joystick[data-corner="top-left"] { left: 12px; top: 12px; }
+.joystick[data-corner="top-right"] { right: 12px; top: 12px; }
+.joystick span { width: 42%; height: 42%; border: 1px solid #e7fbff; border-radius: 50%; background: linear-gradient(145deg, #e1faff, #78c9dc); box-shadow: inset 0 -5px #4b9fb2, 0 3px 8px #08152680; pointer-events: none; will-change: transform; }
 .expanded { height: 100dvh; padding: 10px; overflow: auto; }
 .expanded .layout { width: min(100%, max(380px, (100dvh - 148px) * 1.647)); }
 .viewport { position: fixed; z-index: 100; inset: 0; }
@@ -197,7 +204,7 @@
   .hud { margin-bottom: 5px; }
   .hud > div { padding-block: 4px; }
   .stage { height: max(210px, calc(100dvh - 122px)); aspect-ratio: auto; }
-  .joystick { width: 87px; }
+  .joystick { width: clamp(72px, 16vh, 88px); }
 }
 @media (prefers-reduced-motion: reduce) { .play:hover { transform: none; } }
 .reducedMotion .completedBadge, .reducedMotion .hud .gain dd, .reducedMotion .hud .loss dd { animation: none; }
