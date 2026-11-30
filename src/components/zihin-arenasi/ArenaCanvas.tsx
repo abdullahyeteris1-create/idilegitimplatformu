@@ -1,13 +1,14 @@
 "use client";
 
-import Phaser from "phaser";
+import * as Phaser from "phaser";
 import { useEffect, useRef, type RefObject } from "react";
 import { BASES, WORLD, type BaseSlot, type Point } from "@/lib/zihin-arenasi/neon-city";
+import { ARENA_CARD_BASE_FONT_PX, layoutArenaCard } from "@/lib/zihin-arenasi/card-layout";
 import type { ArenaFrame } from "@/lib/zihin-arenasi/network";
 import { DEFAULT_ARENA_SETTINGS, viewMemoryTask, type ArenaSettings, type TaskView } from "@/lib/zihin-arenasi/modes";
-import { COUNTDOWN_MS, TICK_MS, createArena, startArena, stepArena, type ArenaEvent, type ArenaInput, type ArenaPhase, type ArenaPlayer } from "@/lib/zihin-arenasi/simulation";
+import { COUNTDOWN_MS, PICKUP_HOLD_MS, TICK_MS, createArena, startArena, stepArena, type ArenaEvent, type ArenaInput, type ArenaPhase, type ArenaPlayer } from "@/lib/zihin-arenasi/simulation";
 import { createNetworkMotion, type NetworkGame } from "./network-motion";
-import { paintCard, paintCity, paintFeedback, paintPlayer, paintVehicle } from "./visuals";
+import { paintCard, paintCity, paintFeedback, paintPickupProgress, paintPlayer, paintVehicle } from "./visuals";
 import styles from "./arena.module.css";
 
 const SLOT = 1;
@@ -43,6 +44,10 @@ type CardView = {
   node: Phaser.GameObjects.Container;
   label: Phaser.GameObjects.Text;
   plate: Phaser.GameObjects.Graphics;
+  progress: Phaser.GameObjects.Graphics;
+  width: number;
+  zoom: number;
+  viewportWidth: number;
   carried: boolean;
   revealedAt: number;
 };
@@ -170,12 +175,16 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
       private cardVisual(id: number): CardView {
         if (this.cards[id]) return this.cards[id];
         const plate = this.add.graphics();
+        const progress = this.add.graphics();
         const mode = network?.feed.current.current?.settings.mode ?? settings.mode;
-        const label = this.add.text(5, 0, "", {
-          fontFamily: mode === "attention" ? "Consolas, monospace" : "Segoe UI, Arial, sans-serif", fontSize: "21px", fontStyle: "bold",
+        const label = this.add.text(0, -4, "", {
+          fontFamily: mode === "attention" ? "Consolas, monospace" : "Segoe UI, Arial, sans-serif", fontSize: `${ARENA_CARD_BASE_FONT_PX}px`, fontStyle: "bold",
           color: "#112842", resolution: 2,
         }).setOrigin(0.5);
-        return this.cards[id] = { node: this.add.container(0, 0, [plate, label]), label, plate, carried: false, revealedAt: 0 };
+        return this.cards[id] = {
+          node: this.add.container(0, 0, [plate, progress, label]), label, plate, progress,
+          width: 104, zoom: 0, viewportWidth: 0, carried: false, revealedAt: 0,
+        };
       }
 
       private drawActor(player: ArenaPlayer, frame: ArenaFrame, time: number) {
@@ -235,7 +244,7 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
         this.cards.slice(frame.cards.length).forEach((card) => card.node.setVisible(false));
         for (const card of frame.cards) {
           const visual = this.cardVisual(card.id);
-          const { node, label, plate } = visual;
+          const { node, label, plate, progress } = visual;
           const location = card.location;
           if (location.kind === "respawning") {
             node.setVisible(false);
@@ -247,14 +256,27 @@ export default function ArenaCanvas({ controls, touch, onView, onEvent, network,
           if (!point) { node.setVisible(false); continue; }
           const hover = carried && !motion.matches ? Math.sin(time / 115) * 2 : 0;
           if (label.text !== card.word || !node.visible) visual.revealedAt = time;
-          if (label.text !== card.word) {
-            label.setFontSize(21).setText(card.word);
-            if (label.width > 110) label.setFontSize(Math.floor(21 * 110 / label.width));
-            paintCard(plate, label.width + 32, carried);
+          const zoom = Math.max(camera.zoom, 0.1);
+          const needsLayout = label.text !== card.word || visual.zoom !== zoom || visual.viewportWidth !== camera.width;
+          if (needsLayout) {
+            label.setFontSize(ARENA_CARD_BASE_FONT_PX / zoom).setText(card.word);
+            const layout = layoutArenaCard(label.width, zoom, camera.width);
+            label.setFontSize(layout.fontSize).setPosition(0, -4);
+            visual.width = layout.width;
+            visual.zoom = zoom;
+            visual.viewportWidth = camera.width;
+            paintCard(plate, visual.width, carried);
           } else if (visual.carried !== carried) {
-            paintCard(plate, label.width + 32, carried);
+            paintCard(plate, visual.width, carried);
           }
           visual.carried = carried;
+          const progressPlayer = spectator
+            ? frame.players.reduce((best, entry) => entry.pickupCardId === card.id && entry.pickupProgressMs > (best?.pickupProgressMs ?? 0) ? entry : best, undefined as typeof frame.players[number] | undefined)
+            : frame.players.find((entry) => entry.slot === slot && entry.pickupCardId === card.id);
+          const pickupProgress = location.kind === "ground" && frame.phase === "playing" && progressPlayer
+            ? progressPlayer.pickupProgressMs / PICKUP_HOLD_MS : 0;
+          progress.setVisible(pickupProgress > 0);
+          paintPickupProgress(progress, pickupProgress);
           const age = time - visual.revealedAt;
           const arrived = motion.matches || carried || age > 220;
           const inaccessible = !spectator && !carried && card.reserved && card.targetSlot !== slot;

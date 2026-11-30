@@ -8,6 +8,7 @@ export const COUNTDOWN_MS = 3000;
 export const MATCH_MS = 120_000;
 export const RECOVERY_MS = 900;
 export const RESPAWN_MS = 1600;
+export const PICKUP_HOLD_MS = 500;
 const ROUND_PAUSE_MS = 900;
 const DROP_PICKUP_DELAY_MS = 620;
 export const DROP_RETURN_MS = 10_000;
@@ -34,6 +35,8 @@ export type ArenaPlayer = {
   facing: Point;
   moving: boolean;
   carryId: number | null;
+  pickupCardId: number | null;
+  pickupProgressMs: number;
   recoverUntil: number;
   score: number;
   correct: number;
@@ -82,7 +85,8 @@ export function createArena(slots: readonly BaseSlot[] = [1], random = Math.rand
     randomSeed: Math.floor(random() * 0x100000000),
     players: [...new Set(slots)].sort((a, b) => a - b).map((slot) => ({
       slot, position: { x: BASES[slot].x, y: BASES[slot].y },
-      facing: { x: 0, y: 1 }, moving: false, carryId: null, recoverUntil: 0, score: 0, correct: 0, wrong: 0,
+      facing: { x: 0, y: 1 }, moving: false, carryId: null, pickupCardId: null, pickupProgressMs: 0,
+      recoverUntil: 0, score: 0, correct: 0, wrong: 0,
     })),
     cards: words.map((word, id) => makeCard(id, word, CARD_SPAWNS[id])),
     vehicles: TRAFFIC.map((vehicle) => ({ position: { x: vehicle.start, y: vehicle.y }, color: vehicle.color, direction: vehicle.direction })),
@@ -270,6 +274,7 @@ function updateCards(state: ArenaState) {
       state.remainingTargets = shuffle(ARENA_WORDS.filter((word) => word !== previousTarget), () => roll(state));
     }
     state.target = state.remainingTargets.shift()!;
+    state.players.forEach((player) => { player.pickupCardId = null; player.pickupProgressMs = 0; });
     const closeDecoys = DIFFICULTY_RULES[state.settings.difficulty].closeDecoys;
     const random = () => roll(state);
     const words = WORD_GROUPS.some((group) => group.target === state.target)
@@ -324,6 +329,8 @@ function dropCard(state: ArenaState, player: ArenaPlayer, card: ArenaCard, event
   const position = safeDropPosition(state, card, player.position);
   card.location = { kind: "ground", position, availableAt: state.elapsedMs + DROP_PICKUP_DELAY_MS, returnAt: state.elapsedMs + DROP_RETURN_MS };
   player.carryId = null;
+  player.pickupCardId = null;
+  player.pickupProgressMs = 0;
   events.push({ type: "drop", slot: player.slot, position: player.position, cardId: card.id, cardPosition: position });
 }
 
@@ -332,18 +339,25 @@ export function disconnectArenaPlayer(state: ArenaState, slot: BaseSlot, events:
   if (!player) return;
   player.online = false;
   player.moving = false;
+  player.pickupCardId = null;
+  player.pickupProgressMs = 0;
   if (state.phase === "playing" && player.carryId !== null) dropCard(state, player, state.cards[player.carryId], events);
 }
 
 function updatePlayer(state: ArenaState, player: ArenaPlayer, input: ArenaInput | undefined, events: ArenaEvent[], tickMs: number) {
   player.moving = false;
-  if (player.online === false || player.recoverUntil > state.elapsedMs || (player.task && player.task.revealUntil > state.elapsedMs)) return;
+  const resetPickup = () => { player.pickupCardId = null; player.pickupProgressMs = 0; };
+  if (player.online === false || player.recoverUntil > state.elapsedMs || (player.task && player.task.revealUntil > state.elapsedMs)) {
+    resetPickup();
+    return;
+  }
   applyArenaMovement(player, input, tickMs);
   const carHit = state.vehicles.some(({ position }) => circleTouchesRect(player.position, PLAYER_RADIUS, {
     x: position.x - VEHICLE_SIZE.width / 2, y: position.y - VEHICLE_SIZE.height / 2, ...VEHICLE_SIZE,
   }));
   const carried = player.carryId === null ? undefined : state.cards[player.carryId];
   if (carHit) {
+    resetPickup();
     player.recoverUntil = state.elapsedMs + RECOVERY_MS;
     player.moving = false;
     if (carried) dropCard(state, player, carried, events);
@@ -351,6 +365,7 @@ function updatePlayer(state: ArenaState, player: ArenaPlayer, input: ArenaInput 
     return;
   }
   if (carried) {
+    resetPickup();
     if (distanceSquared(player.position, BASES[player.slot]) > BASE_RADIUS ** 2) return;
     const correct = player.task ? acceptsMemoryDelivery(state.settings.mode, player.task, carried.word)
       : carried.word === (player.target ?? state.target);
@@ -398,9 +413,16 @@ function updatePlayer(state: ArenaState, player: ArenaPlayer, input: ArenaInput 
     nearby = card;
     bestDistance = distance;
   }
-  if (!nearby) return;
+  if (!nearby) { resetPickup(); return; }
+  if (player.pickupCardId !== nearby.id) {
+    player.pickupCardId = nearby.id;
+    player.pickupProgressMs = 0;
+  }
+  player.pickupProgressMs = Math.min(PICKUP_HOLD_MS, player.pickupProgressMs + tickMs);
+  if (player.pickupProgressMs < PICKUP_HOLD_MS) return;
   nearby.location = { kind: "carried", slot: player.slot };
   player.carryId = nearby.id;
+  resetPickup();
   events.push({ type: "pickup", slot: player.slot, position: player.position });
 }
 
@@ -418,7 +440,11 @@ export function stepArena(state: ArenaState, inputs: ArenaInputs = {}, events: A
   state.elapsedMs = Math.min(state.durationMs, state.elapsedMs + tickMs);
   if (state.elapsedMs === state.durationMs) {
     state.phase = "finished";
-    state.players.forEach((player) => { player.moving = false; });
+    state.players.forEach((player) => {
+      player.moving = false;
+      player.pickupCardId = null;
+      player.pickupProgressMs = 0;
+    });
     return;
   }
   updateTraffic(state);

@@ -4,7 +4,7 @@ import { BASES, ROAD } from "../src/lib/zihin-arenasi/neon-city.ts";
 import { ARENA_WORDS } from "../src/lib/zihin-arenasi/word-content.ts";
 import { DIFFICULTY_RULES, attentionDecoys, deliveryAccuracy, validArenaSettings } from "../src/lib/zihin-arenasi/modes.ts";
 import { makeMatchFrame, rankArena, SERVER_TICK_MS } from "../src/lib/zihin-arenasi/network.ts";
-import { CARD_REFRESH_MS, COUNTDOWN_MS, RECOVERY_MS, RESPAWN_MS, createArena, createNetworkArena, disconnectArenaPlayer, startArena, stepArena } from "../src/lib/zihin-arenasi/simulation.ts";
+import { CARD_REFRESH_MS, COUNTDOWN_MS, PICKUP_HOLD_MS, RECOVERY_MS, RESPAWN_MS, createArena, createNetworkArena, disconnectArenaPlayer, startArena, stepArena } from "../src/lib/zihin-arenasi/simulation.ts";
 
 function run(state, elapsed, inputs = {}) {
   const events = [];
@@ -27,7 +27,7 @@ function deliver(state, player, word) {
     && (!entry.reserved || entry.targetSlot === player.slot));
   assert.ok(card, `Available card for ${word}`);
   player.position = card.location.position;
-  run(state, SERVER_TICK_MS);
+  run(state, PICKUP_HOLD_MS);
   assert.equal(player.carryId, card.id);
   player.position = BASES[player.slot];
   return run(state, SERVER_TICK_MS).find((event) => event.slot === player.slot);
@@ -103,7 +103,7 @@ test("Memory Hunt scores unordered words once, then advances only that player's 
   const otherCard = state.cards.find((entry) => entry.word === other.words[0] && !original.words.includes(entry.word));
   if (otherCard) {
     opponent.position = otherCard.spawn;
-    run(state, SERVER_TICK_MS);
+    run(state, PICKUP_HOLD_MS);
     assert.equal(opponent.carryId, otherCard.id);
   }
   assert.equal(deliver(state, player, first).points, 100);
@@ -173,7 +173,7 @@ test("collision after reveal drops memory cargo without clearing progress or the
   deliver(state, player, first);
   const card = state.cards.find((entry) => entry.word === second);
   player.position = card.spawn;
-  run(state, SERVER_TICK_MS);
+  run(state, PICKUP_HOLD_MS);
   player.position = { ...state.vehicles[0].position };
   const [event] = run(state, SERVER_TICK_MS);
   assert.equal(event.type, "drop");

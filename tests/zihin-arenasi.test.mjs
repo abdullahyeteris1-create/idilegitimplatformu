@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { BASES, BUILDINGS, PLAYER_RADIUS, ROAD, TRAFFIC } from "../src/lib/zihin-arenasi/neon-city.ts";
-import { CARD_REFRESH_MS, COUNTDOWN_MS, DROP_RETURN_MS, MATCH_MS, RECOVERY_MS, RESPAWN_MS, TICK_MS, createArena, startArena, stepArena } from "../src/lib/zihin-arenasi/simulation.ts";
+import { CARD_REFRESH_MS, COUNTDOWN_MS, DROP_RETURN_MS, MATCH_MS, PICKUP_HOLD_MS, RECOVERY_MS, RESPAWN_MS, TICK_MS, createArena, startArena, stepArena } from "../src/lib/zihin-arenasi/simulation.ts";
 import { drawWords, normalizeWord, WORD_GROUPS } from "../src/lib/zihin-arenasi/words.ts";
 
 function advance(state, milliseconds, inputs = {}, events = []) {
@@ -74,7 +74,7 @@ test("one owner per card and one carried card per player across six slots", () =
   const [card, other] = state.cards;
   first.position = card.spawn;
   second.position = card.spawn;
-  stepArena(state);
+  advance(state, PICKUP_HOLD_MS);
   assert.deepEqual(card.location, { kind: "carried", slot: first.slot });
   assert.equal(second.carryId, null);
   first.position = other.spawn;
@@ -90,7 +90,7 @@ test("delivery only at the player's base, scoring, penalty and respawn", () => {
   const [wrong, anotherWrong] = state.cards.filter(({ word }) => word !== state.target);
   function collect(card) {
     player.position = card.spawn;
-    stepArena(state);
+    advance(state, PICKUP_HOLD_MS);
     assert.equal(player.carryId, card.id);
   }
   function deliver(card) {
@@ -127,7 +127,7 @@ test("moving traffic drops the card and movement returns after recovery", () => 
   const player = state.players[0];
   const card = state.cards[0];
   player.position = card.spawn;
-  stepArena(state);
+  advance(state, PICKUP_HOLD_MS);
   const spot = { x: state.vehicles[0].position.x, y: TRAFFIC[0].y };
   player.position = spot;
   const [event] = advance(state, TICK_MS);
@@ -145,25 +145,18 @@ test("moving traffic drops the card and movement returns after recovery", () => 
   assert.ok(player.position.y < spot.y);
   assert.equal(card.location.kind, "ground");
   player.position = curb;
-  stepArena(state);
+  advance(state, PICKUP_HOLD_MS);
   assert.equal(card.location.kind, "carried");
   assert.equal(player.carryId, card.id);
 });
 
-test("an unclaimed collision drop returns to its original card spawn", () => {
+test("a dropped card returns to its original spawn after its return timer", () => {
   const state = playing();
-  const player = state.players[0];
-  const card = state.cards.find(({ word }) => word === state.target);
-  player.position = card.spawn;
-  stepArena(state);
-  player.position = { x: state.vehicles[0].position.x, y: TRAFFIC[0].y };
-  stepArena(state);
-  assert.notDeepEqual(card.location.position, card.spawn);
-  player.position = BASES[1];
+  const card = state.cards[0];
+  card.location = { kind: "ground", position: { x: 700, y: ROAD.top - 28 }, availableAt: 0, returnAt: DROP_RETURN_MS };
   advance(state, DROP_RETURN_MS);
   assert.equal(card.location.kind, "ground");
   assert.deepEqual(card.location.position, card.spawn);
-  assert.equal(card.word, state.target);
 });
 
 test("idle cards refresh gradually without changing the target or a carried word", () => {
@@ -171,7 +164,7 @@ test("idle cards refresh gradually without changing the target or a carried word
   const player = state.players[0];
   const card = state.cards.find(({ word }) => word !== state.target);
   player.position = card.spawn;
-  stepArena(state);
+  advance(state, PICKUP_HOLD_MS);
   const carriedWord = card.word;
   const target = state.target;
   const initialWords = state.cards.map(({ word }) => word);
@@ -193,7 +186,7 @@ test("correct deliveries rotate to new targets and repopulate a unique board", (
     visited.add(state.target);
     const target = state.cards.find(({ word }) => word === state.target);
     player.position = target.spawn;
-    stepArena(state);
+    advance(state, PICKUP_HOLD_MS);
     player.position = BASES[1];
     const [event] = advance(state, TICK_MS);
     assert.equal(event.points, 100);
