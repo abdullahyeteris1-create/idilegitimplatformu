@@ -2,13 +2,13 @@ import { BASES, type BaseSlot } from "@/lib/zihin-arenasi/neon-city";
 import type { SavedScore } from "@/lib/zihin-arenasi/platform";
 import styles from "./platform.module.css";
 
-export default function PlatformScoreTable({ results, online = [], live = false }: {
-  results: SavedScore[]; online?: BaseSlot[]; live?: boolean;
+export default function PlatformScoreTable({ results, online = [], live = false, showDetails = true }: {
+  results: SavedScore[]; online?: BaseSlot[]; live?: boolean; showDetails?: boolean;
 }) {
   return <div className={styles.tableWrap}><table>
     <thead><tr><th scope="col">Sıra</th><th scope="col">Öğrenci</th><th scope="col">Puan</th>
       <th scope="col">Doğru</th><th scope="col">Yanlış</th>
-      {!live && <><th scope="col">Doğruluk</th><th scope="col">Görev</th><th scope="col">En uzun</th></>}
+      {!live && showDetails && <><th scope="col">Doğruluk</th><th scope="col">Görev</th><th scope="col">En uzun</th></>}
     </tr></thead>
     <tbody>{results.map((score) => <tr key={score.slot}>
       <td>{score.rank}</td><th scope="row">
@@ -16,7 +16,7 @@ export default function PlatformScoreTable({ results, online = [], live = false 
         {live && !online.includes(score.slot) && <small>Bağlı değil</small>}
       </th>
       <td>{score.score}</td><td>{score.correct}</td><td>{score.wrong}</td>
-      {!live && <><td>%{score.accuracy}</td><td>{score.completedTasks}</td><td>{score.longestTask || "—"}</td></>}
+      {!live && showDetails && <><td>%{score.accuracy}</td><td>{score.completedTasks}</td><td>{score.longestTask || "—"}</td></>}
     </tr>)}</tbody>
   </table></div>;
 }

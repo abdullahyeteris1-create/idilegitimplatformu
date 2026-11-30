@@ -1,4 +1,4 @@
-:root {
+.shell {
   --mr-bg1: #0f0c29;
   --mr-bg2: #302b63;
   --mr-bg3: #24243e;
@@ -6,9 +6,8 @@
   --mr-purple: #7209b7;
   --mr-blue: #4cc9f0;
   --mr-gold: #ffd60a;
+  position: relative; min-height: 100vh; overflow: hidden; padding: 1rem; color: #fff; font-family: Poppins, system-ui, sans-serif; background: linear-gradient(135deg, var(--mr-bg1), var(--mr-bg2), var(--mr-bg3));
 }
-
-.shell { position: relative; min-height: 100vh; overflow: hidden; padding: 1rem; color: #fff; font-family: Poppins, system-ui, sans-serif; background: linear-gradient(135deg, var(--mr-bg1), var(--mr-bg2), var(--mr-bg3)); }
 .shell::before, .shell::after { content: ""; position: fixed; width: 18rem; height: 18rem; border-radius: 50%; pointer-events: none; filter: blur(55px); opacity: .22; }
 .shell::before { top: -6rem; left: -5rem; background: var(--mr-pink); }
 .shell::after { right: -5rem; bottom: -6rem; background: var(--mr-blue); }

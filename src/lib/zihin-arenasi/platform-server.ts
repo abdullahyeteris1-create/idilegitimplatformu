@@ -125,15 +125,18 @@ export async function readArenaRoom(actor: GameRoomActor, id: string, requestedM
   if (requestedMatch && !selected) throw new GameRoomError(404, "Bu odaya ait sonuç bulunamadı.");
   let results: PlatformRoomView["results"] = [];
   if (selected?.status === "completed") {
-    let query = db().from("arena_match_results")
+    const query = db().from("arena_match_results")
       .select("display_name,slot,score,correct,wrong,accuracy,completed_tasks,longest_task,rank")
       .eq("match_id", selected.id).order("rank").order("slot");
-    if (actor.role === "student") query = query.eq("student_id", actor.studentId);
     const response = await query;
     if (response.error) fail(response.error);
     results = (response.data ?? []).map((row) => ({
       name: row.display_name, slot: row.slot, score: row.score, correct: row.correct, wrong: row.wrong,
-      accuracy: row.accuracy, completedTasks: row.completed_tasks, longestTask: row.longest_task, rank: row.rank,
+      // Match members see the live-board fields; detailed learning statistics remain teacher-only.
+      accuracy: actor.role === "teacher" ? row.accuracy : 0,
+      completedTasks: actor.role === "teacher" ? row.completed_tasks : 0,
+      longestTask: actor.role === "teacher" ? row.longest_task : 0,
+      rank: row.rank,
     }));
   }
   return {

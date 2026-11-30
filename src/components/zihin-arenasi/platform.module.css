@@ -33,6 +33,10 @@
 .tableWrap table {width:100%; border-collapse:collapse; text-align:left; font-size:.87rem; white-space:nowrap;}
 .tableWrap th,.tableWrap td {padding:7px; border-bottom:1px solid var(--idil-border);}
 .tableWrap small {display:block; font-weight:500;}
+.tableWrap tbody tr:first-child {background:linear-gradient(90deg,#e7b84d20,transparent 88%);}
+.tableWrap tbody tr:first-child th[scope="row"] {color:#9b6811;}
+.tableWrap tbody td:nth-child(3) {font-weight:900; font-variant-numeric:tabular-nums;}
+.dot {vertical-align:middle; width:13px; height:13px; border:2px solid #ffffffb8; box-shadow:0 1px 4px #14233855;}
 @media(min-width:1280px) {
   .live { grid-template-columns:minmax(0,1fr) 250px; }
   .live .panel { padding:12px; }

@@ -123,7 +123,7 @@ export default function PlatformArenaRoomClient({ roomId, role }: { roomId: stri
         {match?.status === "cancelled" && <p>Maç iptal edildi. Başarı sonucu kaydedilmedi.</p>}
         {match?.status === "active" && <p>Bu maç devam ediyor.</p>}
         {match?.finishedAt && <p>{new Date(match.finishedAt).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" })} · {room.seconds} sn</p>}
-        {room.results.length > 0 && <PlatformScoreTable results={room.results} />}
+        {room.results.length > 0 && <PlatformScoreTable results={room.results} showDetails={teacher} />}
       </section>
     )}
   </div>;
