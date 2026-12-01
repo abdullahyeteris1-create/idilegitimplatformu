@@ -2,6 +2,7 @@ import { BASE_RADIUS, BASES, CARD_SPAWNS, PLAYER_RADIUS, ROAD, SOLIDS, TRAFFIC, 
 import { drawReplacement, drawWords, shuffle, WORD_GROUPS } from "./words";
 import { DEFAULT_ARENA_SETTINGS, DIFFICULTY_RULES, acceptsMemoryDelivery, attentionDecoys, isMemoryMode, makeAttentionTarget, makeMemoryTask, type ArenaSettings, type MemoryTask } from "./modes";
 import { ARENA_WORDS, drawVocabularyBoard, selectVocabularyDecoy } from "./word-content";
+import { arenaCardFootprint, findArenaCardPosition, placeArenaCards } from "./card-placement";
 
 export const TICK_MS = 20;
 export const COUNTDOWN_MS = 3000;
@@ -93,6 +94,7 @@ export function createArena(slots: readonly BaseSlot[] = [1], random = Math.rand
   };
   if (isMemoryMode(settings.mode)) prepareMemoryBoard(state);
   if (settings.mode === "attention") prepareAttentionBoard(state);
+  relayoutSpawnCards(state);
   return state;
 }
 
@@ -159,6 +161,7 @@ export function createNetworkArena(slots: readonly BaseSlot[], durationMs: numbe
     }
   }
   state.cards.forEach((card) => { if (card.targetSlot === undefined) renewDecoy(state, card); });
+  relayoutSpawnCards(state);
   return state;
 }
 
@@ -237,6 +240,27 @@ function returnToSpawn(state: ArenaState, card: ArenaCard) {
   card.refreshAt = state.elapsedMs + CARD_REFRESH_MS;
 }
 
+function relayoutSpawnCards(state: ArenaState) {
+  const fixed = state.cards.flatMap((card) => card.location.kind === "ground" && card.location.returnAt !== undefined
+    ? [{ point: card.location.position, footprint: arenaCardFootprint(card.word) }] : []);
+  const positions = placeArenaCards(state.cards.map((card) => {
+    const slot = card.targetSlot ?? card.decoySlot;
+    return { id: card.id, text: card.word, preferred: card.spawn,
+      ...(slot === undefined ? {} : { priority: 1, maxDistance: 150, limitPoint: BASES[slot],
+        ...(state.settings.mode === "word" ? { rankPoint: BASES[slot] } : {}) }) };
+  }), fixed);
+  for (const card of state.cards) {
+    const previous = card.spawn;
+    const next = positions.get(card.id);
+    if (!next) continue;
+    card.spawn = next;
+    if (card.location.kind === "ground" && card.location.returnAt === undefined
+      && card.location.position.x === previous.x && card.location.position.y === previous.y) {
+      card.location = { ...card.location, position: next };
+    }
+  }
+}
+
 function renewDecoy(state: ArenaState, card: ArenaCard) {
   const targets = state.players.flatMap((player) => player.target ? [player.target] : []);
   if (!targets.length && card.word === state.target) return;
@@ -287,17 +311,22 @@ function updateCards(state: ArenaState) {
       returnToSpawn(state, card);
       card.refreshAt += card.id * 1150;
     });
+    relayoutSpawnCards(state);
     return;
   }
 
+  let boardChanged = false;
   for (const card of state.cards) {
     const location = card.location;
     if (location.kind === "respawning" && location.readyAt <= state.elapsedMs) {
       if (card.targetSlot !== undefined) {
-        card.word = state.players.find((player) => player.slot === card.targetSlot)!.target!;
+        const nextWord = state.players.find((player) => player.slot === card.targetSlot)!.target!;
+        boardChanged ||= card.word !== nextWord;
+        card.word = nextWord;
       } else {
         if (card.word === state.target && state.nextRoundAt !== null) continue;
         renewDecoy(state, card);
+        boardChanged = true;
       }
       returnToSpawn(state, card);
     } else if (location.kind === "ground") {
@@ -308,21 +337,21 @@ function updateCards(state: ArenaState) {
         }
       } else if (card.targetSlot === undefined && !card.memoryWord && card.refreshAt <= state.elapsedMs && !isCardNearPlayer(state, location.position, 66)) {
         renewDecoy(state, card);
+        boardChanged = true;
         card.refreshAt = state.elapsedMs + CARD_REFRESH_MS;
       }
     }
   }
+  if (boardChanged) relayoutSpawnCards(state);
 }
 
 function safeDropPosition(state: ArenaState, card: ArenaCard, impact: Point): Point {
   const bank = impact.y < ROAD.center ? ROAD.top - 28 : ROAD.bottom + 28;
-  for (const offset of [0, -40, 40, -80, 80]) {
-    const point = { x: Math.max(56, Math.min(WORLD.width - 56, impact.x + offset)), y: bank };
-    const blockedByCard = state.cards.some(({ location }) => location.kind === "ground"
-      && Math.abs(location.position.x - point.x) < 100 && Math.abs(location.position.y - point.y) < 44);
-    if (!blockedByCard && !SOLIDS.some((solid) => circleTouchesRect(point, 22, solid))) return point;
-  }
-  return card.spawn;
+  const occupied = state.cards.filter((entry) => entry.id !== card.id && entry.location.kind === "ground")
+    .map((entry) => ({ point: entry.location.kind === "ground" ? entry.location.position : entry.spawn, footprint: arenaCardFootprint(entry.word) }));
+  const offRoad = (point: Point) => point.y < ROAD.top || point.y > ROAD.bottom;
+  return findArenaCardPosition({ x: impact.x, y: bank }, card.word, occupied, offRoad)
+    ?? findArenaCardPosition(card.spawn, card.word, occupied, offRoad) ?? card.spawn;
 }
 
 function dropCard(state: ArenaState, player: ArenaPlayer, card: ArenaCard, events: ArenaEvent[]) {
@@ -388,6 +417,7 @@ function updatePlayer(state: ArenaState, player: ArenaPlayer, input: ArenaInput 
           if (card.targetSlot === player.slot && card.location.kind === "ground") card.word = player.target!;
           if (card.decoySlot === player.slot) card.refreshAt = state.elapsedMs;
         });
+        relayoutSpawnCards(state);
       } else {
         taskCompleted = true;
         state.nextRoundAt = state.elapsedMs + ROUND_PAUSE_MS;
