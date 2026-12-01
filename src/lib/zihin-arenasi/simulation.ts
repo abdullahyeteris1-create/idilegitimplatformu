@@ -1,4 +1,4 @@
-import { BASE_RADIUS, BASES, CARD_SPAWNS, PLAYER_RADIUS, ROAD, SOLIDS, TRAFFIC, VEHICLE_SIZE, WORLD, type BaseSlot, type Point, type Rect } from "./neon-city";
+import { BASE_RADIUS, BASES, CARD_SPAWNS, PLAYER_RADIUS, ROAD, SOLIDS, trafficForDifficulty, VEHICLE_SIZE, WORLD, type BaseSlot, type Point, type Rect, type TrafficRoute } from "./neon-city";
 import { drawReplacement, drawWords, shuffle, WORD_GROUPS } from "./words";
 import { DEFAULT_ARENA_SETTINGS, DIFFICULTY_RULES, acceptsMemoryDelivery, attentionDecoys, isMemoryMode, makeAttentionTarget, makeMemoryTask, type ArenaSettings, type MemoryTask } from "./modes";
 import { ARENA_WORDS, drawVocabularyBoard, selectVocabularyDecoy } from "./word-content";
@@ -69,6 +69,7 @@ export type ArenaState = {
   remainingTargets: string[];
   recentDecoys: string[];
   randomSeed: number;
+  trafficRoutes: readonly TrafficRoute[];
   players: ArenaPlayer[];
   cards: ArenaCard[];
   vehicles: ArenaVehicle[];
@@ -78,19 +79,22 @@ export function createArena(slots: readonly BaseSlot[] = [1], random = Math.rand
   const { target, words } = settings.mode === "word"
     ? drawWords(CARD_SPAWNS.length, random, undefined, DIFFICULTY_RULES[settings.difficulty].closeDecoys)
     : { target: "", words: CARD_SPAWNS.map(() => "") };
+  const randomSeed = Math.floor(random() * 0x100000000);
+  const trafficRoutes = trafficForDifficulty(settings.difficulty, randomSeed);
   const state: ArenaState = {
     phase: "ready", phaseMs: 0, elapsedMs: 0, durationMs: MATCH_MS, target, settings: { ...settings },
     nextRoundAt: null,
     remainingTargets: settings.mode === "word" ? shuffle(ARENA_WORDS.filter((word) => word !== target), random) : [],
     recentDecoys: [],
-    randomSeed: Math.floor(random() * 0x100000000),
+    randomSeed,
+    trafficRoutes,
     players: [...new Set(slots)].sort((a, b) => a - b).map((slot) => ({
       slot, position: { x: BASES[slot].x, y: BASES[slot].y },
       facing: { x: 0, y: 1 }, moving: false, carryId: null, pickupCardId: null, pickupProgressMs: 0,
       recoverUntil: 0, score: 0, correct: 0, wrong: 0,
     })),
     cards: words.map((word, id) => makeCard(id, word, CARD_SPAWNS[id])),
-    vehicles: TRAFFIC.map((vehicle) => ({ position: { x: vehicle.start, y: vehicle.y }, color: vehicle.color, direction: vehicle.direction })),
+    vehicles: trafficRoutes.map((vehicle) => ({ position: { x: vehicle.start, y: vehicle.y }, color: vehicle.color, direction: vehicle.direction })),
   };
   if (isMemoryMode(settings.mode)) prepareMemoryBoard(state);
   if (settings.mode === "attention") prepareAttentionBoard(state);
@@ -203,7 +207,7 @@ function clampToWorld(value: number, limit: number): number {
 function updateTraffic(state: ArenaState) {
   const span = WORLD.width + 2 * TRAFFIC_PADDING;
   state.vehicles.forEach((vehicle, index) => {
-    const route = TRAFFIC[index];
+    const route = state.trafficRoutes[index];
     const offset = route.start + TRAFFIC_PADDING + route.speed * route.direction * state.elapsedMs / 1000;
     vehicle.position.x = ((offset % span) + span) % span - TRAFFIC_PADDING;
   });

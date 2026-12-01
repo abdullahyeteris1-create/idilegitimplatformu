@@ -54,4 +54,20 @@ export const TRAFFIC = [
   { y: 362, start: 999, speed: 151, direction: -1, color: 0xffcc66 },
 ] as const;
 
+const EASY_EXTRA_TRAFFIC = { y: 318, start: 1003, speed: 134, direction: 1, color: 0xff9ba5 } as const;
+const MEDIUM_EXTRA_TRAFFIC = { y: 362, start: 92, speed: 151, direction: -1, color: 0x82cfff } as const;
+
+/** Integer totals nearest the requested density increase from the four-car map baseline. */
+export const TRAFFIC_COUNTS = { easy: 5, medium: 5, hard: 6 } as const;
+export type TrafficDifficulty = keyof typeof TRAFFIC_COUNTS;
+export type TrafficRoute = typeof TRAFFIC[number] | typeof EASY_EXTRA_TRAFFIC | typeof MEDIUM_EXTRA_TRAFFIC;
+
+/** Extra lane assignment alternates per match so five-car rounds do not favor one road. */
+export function trafficForDifficulty(difficulty: TrafficDifficulty, roadVariant = 0): readonly TrafficRoute[] {
+  const extra = roadVariant % 2 === 0 ? EASY_EXTRA_TRAFFIC : MEDIUM_EXTRA_TRAFFIC;
+  return difficulty === "hard"
+    ? [...TRAFFIC, EASY_EXTRA_TRAFFIC, MEDIUM_EXTRA_TRAFFIC]
+    : [...TRAFFIC, extra];
+}
+
 export const VEHICLE_SIZE = { width: 73, height: 32 };

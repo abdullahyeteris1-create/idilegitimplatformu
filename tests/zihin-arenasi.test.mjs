@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BASES, BUILDINGS, PLAYER_RADIUS, ROAD, TRAFFIC } from "../src/lib/zihin-arenasi/neon-city.ts";
+import { BASES, BUILDINGS, PLAYER_RADIUS, ROAD, TRAFFIC, TRAFFIC_COUNTS, VEHICLE_SIZE, WORLD, trafficForDifficulty } from "../src/lib/zihin-arenasi/neon-city.ts";
 import { CARD_REFRESH_MS, COUNTDOWN_MS, DROP_RETURN_MS, MATCH_MS, PICKUP_HOLD_MS, RECOVERY_MS, RESPAWN_MS, TICK_MS, createArena, startArena, stepArena } from "../src/lib/zihin-arenasi/simulation.ts";
+import { ARENA_MODES, ARENA_DIFFICULTIES } from "../src/lib/zihin-arenasi/modes.ts";
+import { makeMatchFrame } from "../src/lib/zihin-arenasi/network.ts";
 import { drawWords, normalizeWord, WORD_GROUPS } from "../src/lib/zihin-arenasi/words.ts";
 
 function advance(state, milliseconds, inputs = {}, events = []) {
@@ -15,6 +17,39 @@ function playing(slots = [1]) {
   advance(state, COUNTDOWN_MS);
   return state;
 }
+
+test("difficulty traffic counts are shared by all modes and cars stay spaced on unchanged-speed lanes", () => {
+  assert.deepEqual(TRAFFIC_COUNTS, { easy: 5, medium: 5, hard: 6 });
+
+  for (const difficulty of Object.keys(ARENA_DIFFICULTIES)) {
+    for (const roadVariant of [0, 1]) {
+      const routes = trafficForDifficulty(difficulty, roadVariant);
+      assert.equal(routes.length, TRAFFIC_COUNTS[difficulty]);
+      assert.deepEqual(routes.slice(0, TRAFFIC.length), TRAFFIC, `${difficulty} keeps the original routes`);
+      for (const laneY of new Set(routes.map(({ y }) => y))) {
+        const lane = routes.filter(({ y }) => y === laneY);
+        const positions = lane.map(({ start }) => ((start + WORLD.width + 110) % (WORLD.width + 110))).sort((a, b) => a - b);
+        const gaps = positions.map((position, index) => {
+          const next = positions[(index + 1) % positions.length] + (index === positions.length - 1 ? WORLD.width + 110 : 0);
+          return next - position;
+        });
+        assert.ok(Math.min(...gaps) >= VEHICLE_SIZE.width + 100, `${difficulty} lane ${laneY} keeps safe headway`);
+        assert.equal(new Set(lane.map(({ speed }) => speed)).size, 1, `${difficulty} lane ${laneY} keeps vehicle speed`);
+      }
+    }
+
+    for (const mode of Object.keys(ARENA_MODES)) {
+      const state = createArena([0, 1, 2, 3, 4, 5], () => 0.42, { mode, difficulty });
+      const solo = createArena([0], () => 0.42, { mode, difficulty });
+      assert.equal(state.vehicles.length, TRAFFIC_COUNTS[difficulty], `${mode}/${difficulty} uses the shared traffic count`);
+      assert.deepEqual(state.vehicles.map(({ position }) => position.y), state.trafficRoutes.map(({ y }) => y));
+      assert.deepEqual(solo.vehicles, state.vehicles, `${mode}/${difficulty} matches solo and multiplayer traffic`);
+      assert.equal("trafficRoutes" in makeMatchFrame(state, null), false, "internal route data is not added to network snapshots");
+    }
+  }
+  assert.deepEqual(trafficForDifficulty("easy", 0).map(({ y }) => y).slice(4), [318]);
+  assert.deepEqual(trafficForDifficulty("easy", 1).map(({ y }) => y).slice(4), [362]);
+});
 
 test("one fixed countdown, 120 seconds of play and a clean new match", () => {
   const state = createArena([1], () => 0);
