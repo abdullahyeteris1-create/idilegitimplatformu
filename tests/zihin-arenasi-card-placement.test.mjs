@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { COUNTDOWN_MS, PICKUP_HOLD_MS, RESPAWN_MS, createArena, createNetworkArena, startArena, stepArena } from "../src/lib/zihin-arenasi/simulation.ts";
 import { ARENA_CARD_BASE_FONT_PX, layoutArenaCard } from "../src/lib/zihin-arenasi/card-layout.ts";
-import { arenaCardFootprint, isArenaCardPositionClear } from "../src/lib/zihin-arenasi/card-placement.ts";
-import { BASES, PLAYER_RADIUS, SOLIDS, WORLD } from "../src/lib/zihin-arenasi/neon-city.ts";
+import { arenaCardFootprint, arenaRoundTripDistance, arenaWalkDistance, BASE_CARD_CLEARANCE, cardPlacementRegion, isArenaCardPositionClear } from "../src/lib/zihin-arenasi/card-placement.ts";
+import { BASE_RADIUS, BASES, CARD_REGION_ANCHORS, PLAYER_RADIUS, SOLIDS, WORLD } from "../src/lib/zihin-arenasi/neon-city.ts";
 import { ARENA_WORDS } from "../src/lib/zihin-arenasi/word-content.ts";
 
 const slots = [0, 1, 2, 3, 4, 5];
@@ -31,12 +31,44 @@ function assertBoardSafe(state, mode, expectedCount) {
   }
 }
 
-function assertPersonalCardsStayReachable(state) {
-  for (const player of state.players) {
-    for (const card of state.cards.filter((entry) => entry.targetSlot === player.slot || entry.decoySlot === player.slot)) {
-      assert.ok(Math.hypot(card.spawn.x - BASES[player.slot].x, card.spawn.y - BASES[player.slot].y) <= 150,
-        `slot ${player.slot} personal card remains nearby`);
+function expectedSoloCards(mode, playerCount) {
+  if (mode === "attention") return 8 + 2 * playerCount;
+  return mode === "word" ? 8 : 20;
+}
+
+function rectDistance(point, base, footprint) {
+  const dx = Math.max(Math.abs(base.x - point.x) - footprint.width / 2, 0);
+  const dy = Math.max(Math.abs(base.y - point.y) - footprint.height / 2, 0);
+  return Math.hypot(dx, dy);
+}
+
+function assertCardsStayOutsideBaseSafety(state) {
+  for (const card of state.cards) {
+    const footprint = arenaCardFootprint(card.word);
+    for (const base of BASES) {
+      assert.ok(rectDistance(card.spawn, base, footprint) >= BASE_RADIUS + BASE_CARD_CLEARANCE,
+        `${card.word} clears base at ${base.x},${base.y}`);
     }
+  }
+}
+
+function assertTargetDistanceBand(state) {
+  const range = { easy: [170, 520], medium: [235, 640], hard: [300, 850] }[state.settings.difficulty];
+  for (const player of state.players) {
+    const base = BASES[player.slot];
+    const target = state.cards.find((card) => card.targetSlot === player.slot && card.reserved);
+    assert.ok(target, `slot ${player.slot} has a reserved objective`);
+    const distance = arenaWalkDistance(base, target.spawn);
+    assert.ok(distance !== undefined && distance >= range[0] && distance <= range[1],
+      `${state.settings.difficulty} slot ${player.slot} objective walk distance ${distance?.toFixed(1)}`);
+    const returnDistance = arenaWalkDistance(target.spawn, base);
+    const roundTrip = arenaRoundTripDistance(base, target.spawn);
+    assert.ok(returnDistance !== undefined && roundTrip !== undefined);
+    assert.ok(returnDistance !== undefined && returnDistance >= range[0] - 32 && returnDistance <= range[1] + 32,
+      `${state.settings.difficulty} slot ${player.slot} return distance ${returnDistance?.toFixed(1)}`);
+    assert.equal(roundTrip, distance + returnDistance);
+    assert.ok(roundTrip >= range[0] * 2 - 32 && roundTrip <= range[1] * 2 + 32,
+      `${state.settings.difficulty} slot ${player.slot} full mission distance ${roundTrip?.toFixed(1)}`);
   }
 }
 
@@ -89,15 +121,61 @@ test("card placement keeps every mode and difficulty collision-free without chan
         const settings = { mode, difficulty };
         const solo = createArena(slots, random, settings);
         assertBoardSafe(solo, mode, mode === "word" ? 8 : 20);
+        assertCardsStayOutsideBaseSafety(solo);
         if (mode === "attention") assertAttentionKeepsNearAndFarChoices(solo);
         const network = createNetworkArena(slots, 120_000, random, settings);
         assertBoardSafe(network, mode, 20);
-        assertPersonalCardsStayReachable(network);
+        assertCardsStayOutsideBaseSafety(network);
+        if (mode === "word") assertTargetDistanceBand(network);
         if (mode === "attention") assertAttentionKeepsNearAndFarChoices(network);
       }
     }
   }
   assert.equal(ARENA_CARD_BASE_FONT_PX, 18);
+});
+
+test("city objective distribution remains base-safe across 200 seeds, solo and 2–6 players", () => {
+  const missionRoutes = { easy: [], medium: [], hard: [] };
+  const playerSpreads = { easy: [], medium: [], hard: [] };
+  for (let seed = 1; seed <= 200; seed++) {
+    const playerCount = 2 + ((seed - 1) % 5);
+    const lobby = slots.slice(0, playerCount);
+    for (const mode of modes) for (const difficulty of difficulties) {
+      let value = seed;
+      const random = () => ((value = (Math.imul(value, 1664525) + 1013904223) >>> 0) / 0x100000000);
+      const settings = { mode, difficulty };
+      const solo = createArena(lobby, random, settings);
+      assertBoardSafe(solo, mode, expectedSoloCards(mode, playerCount));
+      assertCardsStayOutsideBaseSafety(solo);
+      const state = createNetworkArena(lobby, 120_000, random, settings);
+      assertBoardSafe(state, mode, mode === "word" ? 8 + 2 * playerCount : expectedSoloCards(mode, playerCount));
+      assertCardsStayOutsideBaseSafety(state);
+      if (mode === "word") {
+        assertTargetDistanceBand(state);
+        const routes = state.players.map((player) => {
+          const target = state.cards.find((card) => card.targetSlot === player.slot && card.reserved);
+          return arenaRoundTripDistance(BASES[player.slot], target.spawn);
+        });
+        assert.ok(routes.every((route) => route !== undefined));
+        missionRoutes[difficulty].push(...routes);
+        playerSpreads[difficulty].push(Math.max(...routes) - Math.min(...routes));
+        const regions = new Set(state.cards.filter((card) => card.targetSlot !== undefined)
+          .map((card) => cardPlacementRegion(card.spawn)));
+        assert.ok(regions.size >= Math.ceil(Math.min(playerCount * 2, CARD_REGION_ANCHORS.length) * 0.65),
+          `${playerCount} player targets span ${regions.size} city regions (seed ${seed}/${difficulty})`);
+      }
+      if (mode === "attention") assertAttentionKeepsNearAndFarChoices(state);
+    }
+  }
+  for (const [difficulty, maxAverageSpread] of Object.entries({ easy: 220, medium: 250, hard: 225 })) {
+    const spreads = playerSpreads[difficulty];
+    const averageSpread = spreads.reduce((sum, value) => sum + value, 0) / spreads.length;
+    assert.ok(averageSpread <= maxAverageSpread, `${difficulty} average team route spread ${averageSpread.toFixed(1)}`);
+  }
+  const averageRoute = (difficulty) => missionRoutes[difficulty].reduce((sum, value) => sum + value, 0)
+    / missionRoutes[difficulty].length;
+  assert.ok(averageRoute("easy") < averageRoute("medium") && averageRoute("medium") < averageRoute("hard"),
+    "round-trip mission distances increase with difficulty");
 });
 
 test("long Turkish labels and numeric attention codes receive larger safe footprints", () => {
@@ -145,4 +223,36 @@ test("a refreshed personal target receives a fresh collision-safe spawn", () => 
   assert.equal(player.target, longest);
   for (let elapsed = 0; elapsed < RESPAWN_MS; elapsed += 20) stepArena(state);
   assertBoardSafe(state, "word", 20);
+});
+
+test("consecutive correct deliveries rotate each player's target away from recent regions over 200 seeds", () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    const playerCount = 2 + ((seed - 1) % 5);
+    let value = seed;
+    const random = () => ((value = (Math.imul(value, 1664525) + 1013904223) >>> 0) / 0x100000000);
+    const state = createNetworkArena(slots.slice(0, playerCount), 120_000, random,
+      { mode: "word", difficulty: difficulties[seed % difficulties.length] });
+    state.vehicles = [];
+    const player = state.players[(seed - 1) % playerCount];
+    startArena(state);
+    for (let elapsed = 0; elapsed < COUNTDOWN_MS; elapsed += 20) stepArena(state);
+    for (let round = 0; round < 3; round++) {
+      const oldRegions = new Set(state.cards.filter((card) => card.targetSlot === player.slot)
+        .map((card) => cardPlacementRegion(card.spawn)));
+      const target = state.cards.find((card) => card.targetSlot === player.slot && card.reserved);
+      assert.ok(target);
+      player.position = { ...target.spawn };
+      for (let elapsed = 0; elapsed < PICKUP_HOLD_MS; elapsed += 20) stepArena(state);
+      assert.equal(player.carryId, target.id);
+      player.position = { ...BASES[player.slot] };
+      stepArena(state);
+      assert.ok(player.targetRegionHistory?.length);
+      for (let elapsed = 0; elapsed < RESPAWN_MS; elapsed += 20) stepArena(state);
+      const newRegions = state.cards.filter((card) => card.targetSlot === player.slot)
+        .map((card) => cardPlacementRegion(card.spawn));
+      assert.ok(newRegions.every((region) => !oldRegions.has(region)),
+        `seed ${seed} round ${round} repeats a recent target region`);
+      assertCardsStayOutsideBaseSafety(state);
+    }
+  }
 });

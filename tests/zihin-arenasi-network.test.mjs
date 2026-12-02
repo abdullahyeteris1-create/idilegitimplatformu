@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BASES, ROAD, SOLIDS } from "../src/lib/zihin-arenasi/neon-city.ts";
+import { BASES, ROAD } from "../src/lib/zihin-arenasi/neon-city.ts";
+import { arenaCardFootprint, arenaWalkDistance, isArenaCardPositionClear } from "../src/lib/zihin-arenasi/card-placement.ts";
 import { makeMatchFrame, rankArena, SERVER_TICK_MS } from "../src/lib/zihin-arenasi/network.ts";
 import { COUNTDOWN_MS, PICKUP_HOLD_MS, RECOVERY_MS, createNetworkArena, disconnectArenaPlayer, startArena, stepArena } from "../src/lib/zihin-arenasi/simulation.ts";
 
@@ -81,28 +82,29 @@ function runFor(state, duration) {
   for (let ms = 0; ms < duration; ms += SERVER_TICK_MS) tick(state);
 }
 
-test("each of six unique targets has two navigable nearby spawn points", () => {
+test("each of six unique targets has two navigable city spawn points away from bases", () => {
   const state = arena();
   assert.equal(new Set(state.players.map((player) => player.target)).size, 6);
   for (const player of state.players) {
     const assigned = state.cards.filter((card) => card.targetSlot === player.slot);
     assert.equal(assigned.length, 2);
     for (const card of assigned) {
-      const { x, y } = card.spawn;
       const base = BASES[player.slot];
       assert.equal(card.word, player.target);
-      assert.ok(Math.hypot(x - base.x, y - base.y) < 100);
-      assert.ok(SOLIDS.every((rect) => {
-        const dx = Math.max(rect.x - x, 0, x - rect.x - rect.width);
-        const dy = Math.max(rect.y - y, 0, y - rect.y - rect.height);
-        return Math.hypot(dx, dy) >= 14;
-      }));
+      const distance = arenaWalkDistance(base, card.spawn);
+      assert.ok(distance !== undefined && distance >= 170);
+      assert.ok(isArenaCardPositionClear(card.spawn, arenaCardFootprint(card.word)));
+      if (card.reserved) {
+        const maxDistance = { easy: 520, medium: 640, hard: 850 }[state.settings.difficulty];
+        assert.ok(distance <= maxDistance, `${state.settings.difficulty} target distance ${distance} <= ${maxDistance}`);
+      }
     }
   }
 });
 
 test("contested public card has one owner and every other player keeps a reserved target", () => {
   const state = arena();
+  state.vehicles = [];
   const [first, second, third] = state.players;
   const target = state.cards.find((card) => card.targetSlot === third.slot && !card.reserved);
   first.position = second.position = target.spawn;

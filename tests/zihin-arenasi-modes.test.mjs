@@ -27,7 +27,10 @@ function deliver(state, player, word) {
     && (!entry.reserved || entry.targetSlot === player.slot));
   assert.ok(card, `Available card for ${word}`);
   player.position = card.location.position;
+  const vehicles = state.vehicles;
+  state.vehicles = [];
   run(state, PICKUP_HOLD_MS);
+  state.vehicles = vehicles;
   assert.equal(player.carryId, card.id);
   player.position = BASES[player.slot];
   return run(state, SERVER_TICK_MS).find((event) => event.slot === player.slot);

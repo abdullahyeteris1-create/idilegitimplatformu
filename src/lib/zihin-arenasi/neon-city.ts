@@ -47,6 +47,14 @@ export const CARD_SPAWNS: readonly Point[] = [
   { x: 274, y: 507 }, { x: 487, y: 463 }, { x: 632, y: 463 }, { x: 845, y: 507 },
 ];
 
+/** Sixteen safe city regions, spaced between buildings and away from the moving lanes. */
+export const CARD_REGION_ANCHORS: readonly Point[] = [
+  { x: 330, y: 210 }, { x: 510, y: 210 }, { x: 690, y: 210 }, { x: 870, y: 210 },
+  { x: 330, y: 260 }, { x: 510, y: 260 }, { x: 690, y: 260 }, { x: 870, y: 260 },
+  { x: 330, y: 420 }, { x: 510, y: 420 }, { x: 690, y: 420 }, { x: 870, y: 420 },
+  { x: 330, y: 470 }, { x: 510, y: 470 }, { x: 690, y: 470 }, { x: 870, y: 470 },
+];
+
 export const TRAFFIC = [
   { y: 318, start: 100, speed: 134, direction: 1, color: 0xff7d75 },
   { y: 318, start: 675, speed: 134, direction: 1, color: 0xcc90ff },

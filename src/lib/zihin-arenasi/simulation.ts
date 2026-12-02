@@ -1,8 +1,8 @@
-import { BASE_RADIUS, BASES, CARD_SPAWNS, PLAYER_RADIUS, ROAD, SOLIDS, trafficForDifficulty, VEHICLE_SIZE, WORLD, type BaseSlot, type Point, type Rect, type TrafficRoute } from "./neon-city";
+import { BASE_RADIUS, BASES, CARD_REGION_ANCHORS, CARD_SPAWNS, PLAYER_RADIUS, ROAD, SOLIDS, trafficForDifficulty, VEHICLE_SIZE, WORLD, type BaseSlot, type Point, type Rect, type TrafficRoute } from "./neon-city";
 import { drawReplacement, drawWords, shuffle, WORD_GROUPS } from "./words";
 import { DEFAULT_ARENA_SETTINGS, DIFFICULTY_RULES, acceptsMemoryDelivery, attentionDecoys, isMemoryMode, makeAttentionTarget, makeMemoryTask, type ArenaSettings, type MemoryTask } from "./modes";
 import { ARENA_WORDS, drawVocabularyBoard, selectVocabularyDecoy } from "./word-content";
-import { arenaCardFootprint, findArenaCardPosition, placeArenaCards } from "./card-placement";
+import { arenaCardFootprint, arenaRoundTripDistance, cardPlacementRegion, findArenaCardPosition, placeArenaCards } from "./card-placement";
 
 export const TICK_MS = 20;
 export const COUNTDOWN_MS = 3000;
@@ -46,6 +46,9 @@ export type ArenaPlayer = {
   online?: boolean;
   task?: MemoryTask;
   targetHistory?: string[];
+  targetSpawnEpoch?: number;
+  targetRegionHistory?: number[];
+  targetRegionStart?: number;
   completedTasks?: number;
   longestTask?: number;
 };
@@ -92,6 +95,7 @@ export function createArena(slots: readonly BaseSlot[] = [1], random = Math.rand
       slot, position: { x: BASES[slot].x, y: BASES[slot].y },
       facing: { x: 0, y: 1 }, moving: false, carryId: null, pickupCardId: null, pickupProgressMs: 0,
       recoverUntil: 0, score: 0, correct: 0, wrong: 0,
+      targetSpawnEpoch: 0, targetRegionHistory: [],
     })),
     cards: words.map((word, id) => makeCard(id, word, CARD_SPAWNS[id])),
     vehicles: trafficRoutes.map((vehicle) => ({ position: { x: vehicle.start, y: vehicle.y }, color: vehicle.color, direction: vehicle.direction })),
@@ -119,7 +123,8 @@ function prepareMemoryBoard(state: ArenaState) {
   const random = () => roll(state);
   const words = shuffle(ARENA_WORDS, random).slice(0, 16);
   const spawns = shuffle([...CARD_SPAWNS, ...BASES.flatMap((_, index) => [
-    baseCardPosition(index as BaseSlot, true, true), baseCardPosition(index as BaseSlot, false, true),
+    CARD_REGION_ANCHORS[(index * 2) % CARD_REGION_ANCHORS.length],
+    CARD_REGION_ANCHORS[(index * 2 + 1) % CARD_REGION_ANCHORS.length],
   ])], random);
   const used = new Set(words);
   const catalogue = spawns.map((spawn, id) => {
@@ -157,11 +162,14 @@ export function createNetworkArena(slots: readonly BaseSlot[], durationMs: numbe
   state.players.forEach((player) => { player.online = true; });
   if (settings.mode !== "word") return state;
   state.remainingTargets = shuffle(ARENA_WORDS, random);
+  state.players.forEach((player) => { player.target = nextTarget(state); });
+  assignBalancedInitialTargetRegions(state);
   for (const player of state.players) {
-    player.target = nextTarget(state);
+    const target = player.target;
+    if (!target) throw new Error(`Player target was not initialized for slot ${player.slot}.`);
     for (const reserved of [true, false]) {
       const id = state.cards.length;
-      state.cards.push({ ...makeCard(id, player.target, baseCardPosition(player.slot, reserved)), targetSlot: player.slot, reserved });
+      state.cards.push({ ...makeCard(id, target, baseCardPosition(player.slot, reserved)), targetSlot: player.slot, reserved });
     }
   }
   state.cards.forEach((card) => { if (card.targetSlot === undefined) renewDecoy(state, card); });
@@ -235,6 +243,92 @@ function nextAttentionTarget(state: ArenaState, player: ArenaPlayer) {
   return target;
 }
 
+const TARGET_DISTANCE_BY_DIFFICULTY = {
+  easy: { min: 170, max: 520 },
+  medium: { min: 235, max: 640 },
+  hard: { min: 300, max: 850 },
+} as const;
+
+function targetRegion(player: ArenaPlayer, card: ArenaCard): number {
+  return ((player.targetRegionStart ?? 0) + (card.reserved ? 0 : 1)) % CARD_REGION_ANCHORS.length;
+}
+
+type TargetRegionOption = { first: number; regions: number[]; route: number; preference: number; jitter: number };
+
+function targetRegionOptions(state: ArenaState, player: ArenaPlayer): TargetRegionOption[] {
+  const pairCount = CARD_REGION_ANCHORS.length / 2;
+  const recent = new Set(player.targetRegionHistory ?? []);
+  const distanceBand = TARGET_DISTANCE_BY_DIFFICULTY[state.settings.difficulty];
+  const idealRoute = distanceBand.min + distanceBand.max;
+  const options = Array.from({ length: pairCount }, (_, pair) => pair * 2).map((first) => {
+    const firstRoute = arenaRoundTripDistance(BASES[player.slot], CARD_REGION_ANCHORS[first]);
+    const secondRoute = arenaRoundTripDistance(BASES[player.slot], CARD_REGION_ANCHORS[first + 1]);
+    const route = firstRoute === undefined || secondRoute === undefined
+      ? Number.POSITIVE_INFINITY : (firstRoute + secondRoute) / 2;
+    return { first, regions: [first, first + 1], route,
+      preference: Math.abs(route - idealRoute), jitter: roll(state) * 12 };
+  }).filter((option) => Number.isFinite(option.route));
+  const fresh = options.filter(({ first }) => !recent.has(first) && !recent.has(first + 1));
+  return (fresh.length ? fresh : options).sort((a, b) => a.preference + a.jitter - b.preference - b.jitter || a.first - b.first).slice(0, 5);
+}
+
+function chooseTargetRegion(state: ArenaState, player: ArenaPlayer) {
+  const options = targetRegionOptions(state, player);
+  const peers = state.players.filter((entry) => entry.slot !== player.slot).flatMap((peer) => {
+    const card = state.cards.find((entry) => entry.targetSlot === peer.slot && entry.reserved);
+    if (!card) return [];
+    const route = arenaRoundTripDistance(BASES[peer.slot], card.spawn);
+    return route === undefined ? [] : [{ route, regions: state.cards.filter((entry) => entry.targetSlot === peer.slot)
+      .map((entry) => cardPlacementRegion(entry.spawn)) }];
+  });
+  const idealRoute = TARGET_DISTANCE_BY_DIFFICULTY[state.settings.difficulty].min
+    + TARGET_DISTANCE_BY_DIFFICULTY[state.settings.difficulty].max;
+  const ranked = options.map((option) => {
+    const routes = [...peers.map((peer) => peer.route), option.route];
+    const spread = Math.max(...routes) - Math.min(...routes);
+    const mean = routes.reduce((sum, route) => sum + route, 0) / routes.length;
+    const regionOverlap = option.regions.reduce((count, region) => count
+      + (peers.some((peer) => peer.regions.includes(region)) ? 1 : 0), 0);
+    return { ...option, score: spread + Math.abs(mean - idealRoute) * 0.35 + regionOverlap * 180 + option.jitter };
+  }).sort((a, b) => a.score - b.score || a.first - b.first);
+  return ranked[0]?.first ?? 0;
+}
+
+function assignBalancedInitialTargetRegions(state: ArenaState) {
+  const options = state.players.map((player) => targetRegionOptions(state, player));
+  const band = TARGET_DISTANCE_BY_DIFFICULTY[state.settings.difficulty];
+  const idealRoute = band.min + band.max;
+  const selected: TargetRegionOption[] = [];
+  let bestScore = Number.POSITIVE_INFINITY;
+  let best: TargetRegionOption[] = [];
+  const visit = (index: number) => {
+    if (index === state.players.length) {
+      const routes = selected.map((option) => option.route);
+      const mean = routes.reduce((sum, route) => sum + route, 0) / routes.length;
+      let overlaps = 0;
+      for (let i = 0; i < selected.length; i++) for (let j = 0; j < i; j++) {
+        if (selected[i].regions.some((region) => selected[j].regions.includes(region))) overlaps++;
+      }
+      const score = Math.max(...routes) - Math.min(...routes)
+        + Math.abs(mean - idealRoute) * 0.35 + overlaps * 180
+        + selected.reduce((sum, option) => sum + option.preference * 0.1 + option.jitter, 0);
+      if (score < bestScore) { bestScore = score; best = [...selected]; }
+      return;
+    }
+    for (const option of options[index]) { selected.push(option); visit(index + 1); selected.pop(); }
+  };
+  visit(0);
+  state.players.forEach((player, index) => { player.targetRegionStart = best[index]?.first ?? 0; });
+}
+
+function rememberTargetRegions(state: ArenaState, player: ArenaPlayer) {
+  const oldRegions = state.cards.filter((card) => card.targetSlot === player.slot)
+    .map((card) => cardPlacementRegion(card.spawn));
+  player.targetRegionHistory = [...player.targetRegionHistory ?? [], ...oldRegions].slice(-4);
+  player.targetSpawnEpoch = (player.targetSpawnEpoch ?? 0) + 1;
+  player.targetRegionStart = chooseTargetRegion(state, player);
+}
+
 function isCardNearPlayer(state: ArenaState, position: Point, distance: number) {
   return state.players.some((player) => distanceSquared(player.position, position) < distance ** 2);
 }
@@ -249,9 +343,21 @@ function relayoutSpawnCards(state: ArenaState) {
     ? [{ point: card.location.position, footprint: arenaCardFootprint(card.word) }] : []);
   const positions = placeArenaCards(state.cards.map((card) => {
     const slot = card.targetSlot ?? card.decoySlot;
-    return { id: card.id, text: card.word, preferred: card.spawn,
-      ...(slot === undefined ? {} : { priority: 1, maxDistance: 150, limitPoint: BASES[slot],
-        ...(state.settings.mode === "word" ? { rankPoint: BASES[slot] } : {}) }) };
+    const wordTarget = state.settings.mode === "word" && card.targetSlot !== undefined;
+    const attentionCard = state.settings.mode === "attention" && slot !== undefined;
+    const region = wordTarget
+      ? targetRegion(state.players.find((player) => player.slot === card.targetSlot)!, card)
+      : (card.id * 5 + Math.floor(state.randomSeed % CARD_REGION_ANCHORS.length)) % CARD_REGION_ANCHORS.length;
+    const rankPoint = attentionCard ? card.spawn : CARD_REGION_ANCHORS[region];
+    if (!wordTarget) return { id: card.id, text: card.word, preferred: rankPoint, rankPoint,
+      ...(attentionCard ? { priority: 1 } : {}) };
+    const player = state.players.find((entry) => entry.slot === card.targetSlot)!;
+    const distance = TARGET_DISTANCE_BY_DIFFICULTY[state.settings.difficulty];
+    return { id: card.id, text: card.word, preferred: rankPoint, rankPoint, priority: 2,
+      limitPoint: player.position, minPathDistance: distance.min,
+      preferredRegion: region, idealRoundTripDistance: distance.min + distance.max,
+      ...(card.reserved ? { maxPathDistance: distance.max } : {}),
+      avoidRegions: player.targetRegionHistory };
   }), fixed);
   for (const card of state.cards) {
     const previous = card.spawn;
@@ -416,6 +522,7 @@ function updatePlayer(state: ArenaState, player: ArenaPlayer, input: ArenaInput 
         }
       } else if (player.target) {
         taskCompleted = true;
+        if (state.settings.mode === "word") rememberTargetRegions(state, player);
         player.target = state.settings.mode === "attention" ? nextAttentionTarget(state, player) : nextTarget(state);
         state.cards.forEach((card) => {
           if (card.targetSlot === player.slot && card.location.kind === "ground") card.word = player.target!;
