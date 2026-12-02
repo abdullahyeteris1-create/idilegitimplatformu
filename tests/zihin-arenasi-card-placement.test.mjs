@@ -3,6 +3,7 @@ import test from "node:test";
 import { COUNTDOWN_MS, PICKUP_HOLD_MS, RESPAWN_MS, createArena, createNetworkArena, startArena, stepArena } from "../src/lib/zihin-arenasi/simulation.ts";
 import { ARENA_CARD_BASE_FONT_PX, layoutArenaCard } from "../src/lib/zihin-arenasi/card-layout.ts";
 import { arenaCardFootprint, arenaRoundTripDistance, arenaWalkDistance, BASE_CARD_CLEARANCE, cardPlacementRegion, isArenaCardPositionClear } from "../src/lib/zihin-arenasi/card-placement.ts";
+import { makeMatchFrame } from "../src/lib/zihin-arenasi/network.ts";
 import { BASE_RADIUS, BASES, CARD_REGION_ANCHORS, PLAYER_RADIUS, SOLIDS, WORLD } from "../src/lib/zihin-arenasi/neon-city.ts";
 import { ARENA_WORDS } from "../src/lib/zihin-arenasi/word-content.ts";
 
@@ -248,11 +249,109 @@ test("consecutive correct deliveries rotate each player's target away from recen
       stepArena(state);
       assert.ok(player.targetRegionHistory?.length);
       for (let elapsed = 0; elapsed < RESPAWN_MS; elapsed += 20) stepArena(state);
-      const newRegions = state.cards.filter((card) => card.targetSlot === player.slot)
-        .map((card) => cardPlacementRegion(card.spawn));
-      assert.ok(newRegions.every((region) => !oldRegions.has(region)),
-        `seed ${seed} round ${round} repeats a recent target region`);
+      const newTarget = state.cards.find((card) => card.targetSlot === player.slot && card.reserved);
+      assert.ok(newTarget, `seed ${seed} round ${round} retains a reserved objective`);
+      assert.ok(!oldRegions.has(cardPlacementRegion(newTarget.spawn)),
+        `seed ${seed} round ${round} repeats the last target region`);
       assertCardsStayOutsideBaseSafety(state);
     }
   }
+});
+
+function spawnSnapshot(state) {
+  return state.cards.map(({ id, spawn }) => ({ id, x: spawn.x, y: spawn.y }));
+}
+
+function finishCountdown(state) {
+  startArena(state);
+  for (let elapsed = 0; elapsed < COUNTDOWN_MS; elapsed += 20) stepArena(state);
+}
+
+function deliverPersonalTarget(state, player) {
+  const card = state.cards.find((entry) => entry.targetSlot === player.slot && entry.reserved);
+  assert.ok(card);
+  player.position = { ...card.spawn };
+  for (let elapsed = 0; elapsed < PICKUP_HOLD_MS; elapsed += 20) stepArena(state);
+  assert.equal(player.carryId, card.id);
+  player.position = { ...BASES[player.slot] };
+  stepArena(state);
+  assert.equal(player.correct > 0, true);
+}
+
+test("map card spawns stay fixed during movement, waiting, and timed decoy renewal in every mode", () => {
+  for (const mode of modes) {
+    const state = createNetworkArena([0, 1], 120_000, () => 0.413, { mode, difficulty: "medium" });
+    state.vehicles = [];
+    finishCountdown(state);
+    const before = spawnSnapshot(state);
+    if (mode === "word") {
+      const player = state.players[0];
+      for (let elapsed = 0; elapsed < 100; elapsed += 20) stepArena(state, { [player.slot]: { x: 1, y: 0 } });
+      assert.notDeepEqual(player.position, BASES[player.slot], "movement was simulated");
+    }
+    for (let elapsed = 0; elapsed < 24_000; elapsed += 20) stepArena(state);
+    assert.deepEqual(spawnSnapshot(state), before, `${mode} keeps every map card spawn immutable`);
+    const snapshot = makeMatchFrame(state, state.players[0].slot);
+    assert.deepEqual(snapshot.cards.map(({ id, spawn, location }) => ({ id,
+      x: location.kind === "ground" ? location.position.x : spawn.x,
+      y: location.kind === "ground" ? location.position.y : spawn.y })), before,
+      `${mode} publishes the same card positions to clients`);
+  }
+});
+
+test("one player's completed target relocates only that player's cards into fresh regions", () => {
+  const state = createNetworkArena([0, 1, 2], 120_000, () => 0.527,
+    { mode: "word", difficulty: "medium" });
+  state.vehicles = [];
+  finishCountdown(state);
+  const first = state.players[0];
+  const oldFirst = new Map(state.cards.filter((card) => card.targetSlot === first.slot)
+    .map((card) => [card.id, cardPlacementRegion(card.spawn)]));
+  const before = spawnSnapshot(state);
+  deliverPersonalTarget(state, first);
+  const firstIds = new Set(state.cards.filter((card) => card.targetSlot === first.slot).map((card) => card.id));
+  for (const card of state.cards.filter((entry) => !firstIds.has(entry.id))) {
+    const previous = before.find((entry) => entry.id === card.id);
+    assert.deepEqual(card.spawn, { x: previous.x, y: previous.y }, `unrelated card ${card.id} remains fixed`);
+  }
+  for (const card of state.cards.filter((entry) => entry.targetSlot === first.slot)) {
+    assert.notEqual(cardPlacementRegion(card.spawn), oldFirst.get(card.id), `target ${card.id} changes region`);
+  }
+  assertBoardSafe(state, "word", 14);
+  assertCardsStayOutsideBaseSafety(state);
+  assertTargetDistanceBand(state);
+
+  const afterFirst = spawnSnapshot(state);
+  const second = state.players[1];
+  deliverPersonalTarget(state, second);
+  const secondIds = new Set(state.cards.filter((entry) => entry.targetSlot === second.slot).map((entry) => entry.id));
+  for (const card of state.cards.filter((entry) => !secondIds.has(entry.id))) {
+    const previous = afterFirst.find((entry) => entry.id === card.id);
+    assert.deepEqual(card.spawn, { x: previous.x, y: previous.y }, `player 1 score leaves card ${card.id} fixed`);
+  }
+  assertBoardSafe(state, "word", 14);
+  assertCardsStayOutsideBaseSafety(state);
+});
+
+test("single-player target refresh changes target region without moving the map", () => {
+  const state = createArena([1], () => 0.381, { mode: "word", difficulty: "easy" });
+  state.vehicles = [];
+  finishCountdown(state);
+  const previousTarget = state.target;
+  const previousCard = state.cards.find((card) => card.word === previousTarget);
+  assert.ok(previousCard);
+  const oldRegion = cardPlacementRegion(previousCard.spawn);
+  const before = spawnSnapshot(state);
+  const player = state.players[0];
+  player.position = { ...previousCard.spawn };
+  for (let elapsed = 0; elapsed < PICKUP_HOLD_MS; elapsed += 20) stepArena(state);
+  player.position = { ...BASES[player.slot] };
+  stepArena(state);
+  for (let elapsed = 0; elapsed < 1_000; elapsed += 20) stepArena(state);
+  const nextCard = state.cards.find((card) => card.word === state.target);
+  assert.ok(nextCard);
+  assert.notEqual(cardPlacementRegion(nextCard.spawn), oldRegion);
+  assert.deepEqual(spawnSnapshot(state), before);
+  assertBoardSafe(state, "word", 8);
+  assertCardsStayOutsideBaseSafety(state);
 });
