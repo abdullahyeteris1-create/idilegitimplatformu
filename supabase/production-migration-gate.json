@@ -1,0 +1,13 @@
+{
+  "status": "blocked",
+  "reason": "Production migration history is not fully reconciled with this checkout.",
+  "requiredEvidence": [
+    "Complete production-versus-repository migration inventory",
+    "Approved reconciliation plan for every missing or unapplied migration",
+    "Read-only production schema compatibility check",
+    "Explicit release approval recorded in change control"
+  ],
+  "approvalReference": null,
+  "historyDigest": null,
+  "verifiedAt": null
+}

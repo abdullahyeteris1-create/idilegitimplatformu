@@ -43,3 +43,22 @@ Uygulama doğrulaması: anon `SELECT/INSERT/UPDATE/DELETE` reddedilir; sentetik 
 ## Doğrulanamayan bağımlılıklar
 
 Kaynak ağacında tarayıcıdan hassas tabloya `.from()` sorgusu bulunmadı. Ancak production’da saklanmış eski bundle’lar, dış uygulamalar/entegrasyonlar ve başka Supabase publishable-key kullanıcıları bu kod deposundan doğrulanamaz. Kapanıştan önce Vercel/CDN bundle envanteri, Data API erişim logları ve dış istemci sahipleri doğrulanmalıdır. Realtime kullanımı oyun odalarında broadcast’tir; bu tablo ACL değişikliğinden ayrı olarak kanal yetkileri gerçek oturumlarla smoke test edilmelidir.
+
+## Release gates and stop conditions
+
+The server API release may precede ACL restriction SQL. Its server-side session and ownership checks work while existing anonymous grants remain in place, so older clients retain access during the compatibility window. Each ACL phase needs a separate approval and evidence gate.
+
+| Phase | Success condition | Stop condition | Safe rollback |
+|---|---|---|---|
+| API code | Login, read, write, ownership, and idempotency checks pass for old and new UI sessions. | Session or ownership validation fails, or error rates rise. | Revert to the prior compatible Vercel deployment; do not change SQL grants. |
+| A — content | Content APIs work for student/teacher flows; anonymous content reads are denied. | Reading/content modules fail or an external client is found. | Fix/revert API code; do not automatically restore anonymous grants. |
+| B — school operations | Assignment, lesson, measurement, report, and schedule flows pass. | Any panel/report data becomes unavailable. | Fix/revert application code; do not restore broad grants. |
+| C — student/results | Student isolation, teacher scope, and result writes pass; anonymous CRUD is denied. | Cross-student access or result loss occurs. | Stop SQL rollout; fix API without reopening anonymous student access. |
+| D — RPC | Required server RPCs work and anonymous execute is denied. | A required RPC fails or unauthorized execution remains. | Fix server RPC path; do not reopen student table grants. |
+| E — future defaults | Verified migration owner and expected default ACL diff. | Owner is unknown or ACL diff is unexpected. | Do not apply; inspect owner/default ACL read-only. |
+
+Capture read-only table, column, policy, and function ACL snapshots before and after each SQL phase. Stop subsequent phases on any failed check. The repository command `npm run supabase:db-push` remains fail-closed until production migration history is fully reconciled; raw CLI commands are not authorized by this runbook.
+
+Do not force-refresh existing tabs or invalidate sessions. A running puzzle or pending result save can be lost. Existing tabs remain usable; new navigation receives the current bundle. Do not run ACL SQL until old-client traffic and external dependencies have been checked.
+
+The former one-shot file is retained only at `supabase/archive/migrations/20261217140000_harden_public_schema_access.sql`; it is absent from the Supabase CLI migration directory and must not be applied together with the staged SQL above.

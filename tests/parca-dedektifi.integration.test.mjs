@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
@@ -120,15 +120,28 @@ test("result logging is server-authenticated and records puzzle metrics", async 
 
 test("teachers can assign the supported puzzle mode, category and piece levels", async () => {
   const catalog = await readFile(join(root, "src/lib/assignments/assignmentExerciseCatalog.ts"), "utf8");
-  const whitelist = await readFile(join(root, "supabase/migrations/20261217120000_add_parca_dedektifi_to_exercise_whitelist.sql"), "utf8");
+  const whitelist = await readFile(join(root, "supabase/migrations/20261217173203_parca_dedektifi_template_whitelist.sql"), "utf8");
   assert.match(catalog, /exerciseSlug: "parca-dedektifi"/);
   assert.match(catalog, /\["swap", "rotate", "slide"\]/);
   assert.match(catalog, /225, 400/);
   assert.match(whitelist, /'parca-dedektifi'/);
-  assert.match(whitelist, /create or replace function public\.assign_education_program_template_v1/);
+  assert.match(whitelist, /create or replace function public\.assign_education_program_template_v1/i);
   assert.match(whitelist, /security definer/i);
   assert.match(whitelist, /set search_path to 'public', 'pg_temp'/i);
-  const rollback = await readFile(join(root, "supabase/rollbacks/20261217120000_rollback_parca_dedektifi_whitelist.sql"), "utf8");
+  const rollback = await readFile(join(root, "supabase/rollbacks/20261217173203_rollback_parca_dedektifi_template_whitelist.sql"), "utf8");
   assert.doesNotMatch(rollback, /'parca-dedektifi'/);
-  assert.match(rollback, /'anlik-goruntu'/);
+  assert.doesNotMatch(rollback, /'saray-dedektifi'|'anlik-goruntu'/);
+});
+
+test("only the targeted Parça Dedektifi migration remains in the automatic migration path", async () => {
+  const targeted = join(root, "supabase/migrations/20261217173203_parca_dedektifi_template_whitelist.sql");
+  const broad = join(root, "supabase/migrations/20261217120000_add_parca_dedektifi_to_exercise_whitelist.sql");
+  const archived = join(root, "supabase/archive/migrations/20261217120000_add_parca_dedektifi_to_exercise_whitelist.sql");
+  const targetedRollback = join(root, "supabase/rollbacks/20261217173203_rollback_parca_dedektifi_template_whitelist.sql");
+  const archivedRollback = join(root, "supabase/archive/rollbacks/20261217120000_rollback_parca_dedektifi_whitelist.sql");
+  await access(targeted);
+  await access(targetedRollback);
+  await access(archived);
+  await access(archivedRollback);
+  await assert.rejects(access(broad), { code: "ENOENT" });
 });
