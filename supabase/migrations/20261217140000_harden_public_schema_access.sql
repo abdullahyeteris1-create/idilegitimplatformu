@@ -6,6 +6,22 @@ revoke all privileges on all sequences in schema public from anon;
 revoke all privileges on all tables in schema public from public;
 revoke all privileges on all sequences in schema public from public;
 
+-- Table-level REVOKE does not remove column-level grants. Remove those too.
+do $$
+declare
+  column_row record;
+begin
+  for column_row in
+    select distinct table_schema, table_name, column_name
+    from information_schema.column_privileges
+    where table_schema = 'public'
+      and grantee in ('anon', 'PUBLIC')
+  loop
+    execute format('revoke all privileges (%I) on table %I.%I from anon, public',
+      column_row.column_name, column_row.table_schema, column_row.table_name);
+  end loop;
+end $$;
+
 -- Remove policies that explicitly grant anon or PUBLIC access. Server routes use
 -- the service role after checking the platform's signed session cookies.
 do $$
