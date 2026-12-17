@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { isEducationLevel } from "@/lib/assignments/educationLevels";
@@ -87,19 +87,6 @@ function mapStudentResponse(row: Record<string, unknown>) {
     notes: optionalString(row.notes) ?? undefined,
     paragraphExercisesEnabled: row.paragraph_exercises_enabled === true,
   };
-}
-
-function getSupabaseClient(): SupabaseClient | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
-
-  if (!url || !key) {
-    return null;
-  }
-
-  return createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
 }
 
 function parseStudentId(rawStudentId: string): string | null {
@@ -411,7 +398,7 @@ export async function DELETE(
     return errorResponse("Gecersiz ogrenci kimligi.", 400);
   }
 
-  const supabase = getSupabaseClient();
+  const supabase = getSupabaseServerClient();
   if (!supabase) {
     return errorResponse("Sunucu yapilandirmasi eksik.", 500);
   }

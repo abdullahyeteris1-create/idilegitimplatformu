@@ -1,7 +1,4 @@
-import { supabase } from "@/lib/supabase/client";
-
 const QUESTION_LIBRARY_STORAGE_KEY = "idil_question_library";
-const QUESTION_LIBRARY_TABLE = process.env.NEXT_PUBLIC_SUPABASE_QUESTION_LIBRARY_TABLE ?? "question_library";
 
 export type ComprehensionQuestion = {
   id: string;
@@ -227,77 +224,37 @@ function syncQuestionInLocalCache(question: ComprehensionQuestion): void {
 }
 
 async function fetchQuestionsFromSupabase(): Promise<ComprehensionQuestion[] | null> {
-  if (!supabase) {
-    return null;
-  }
-
-  const { data, error } = await supabase.from(QUESTION_LIBRARY_TABLE).select("*").order("created_at", { ascending: true });
-
-  if (error || !Array.isArray(data)) {
-    return null;
-  }
-
-  return normalizeQuestionLibrary(data.map((row) => mapSupabaseRowToQuestion(row as Record<string, unknown>)));
+  try {
+    const response=await fetch("/api/content-library?table=questions&all=true",{credentials:"same-origin",cache:"no-store"});
+    if(!response.ok)return null; const payload=await response.json() as {rows?:Record<string,unknown>[]};
+    return Array.isArray(payload.rows)?normalizeQuestionLibrary(payload.rows.map(mapSupabaseRowToQuestion)):null;
+  } catch { return null; }
 }
 
 export async function loadActiveQuestionLibraryItems(): Promise<QuestionLibraryLoadResult> {
-  if (!supabase) {
-    return { items: [], error: "Sorular yüklenemedi. Supabase istemcisi kullanılamıyor." };
-  }
-
-  const { data, error } = await supabase
-    .from(QUESTION_LIBRARY_TABLE)
-    .select("*")
-    .eq("is_active", true)
-    .order("created_at", { ascending: true });
-
-  if (error || !Array.isArray(data)) {
-    return { items: [], error: "Sorular yüklenemedi. Lütfen tekrar deneyin." };
-  }
-
-  return {
-    items: normalizeQuestionLibrary(data.map((row) => mapSupabaseRowToQuestion(row as Record<string, unknown>))),
-    error: null,
-  };
+  try {
+    const response=await fetch("/api/content-library?table=questions&active=true",{credentials:"same-origin",cache:"no-store"});
+    if(!response.ok)return {items:[],error:"Sorular y?klenemedi. L?tfen tekrar deneyin."};
+    const payload=await response.json() as {rows?:Record<string,unknown>[]};
+    return Array.isArray(payload.rows)?{items:normalizeQuestionLibrary(payload.rows.map(mapSupabaseRowToQuestion)),error:null}:{items:[],error:"Sorular y?klenemedi. L?tfen tekrar deneyin."};
+  } catch { return {items:[],error:"Sorular y?klenemedi. L?tfen tekrar deneyin."}; }
 }
 
 async function upsertQuestionToSupabase(question: ComprehensionQuestion): Promise<void> {
-  if (!supabase) {
-    return;
-  }
-
-  const payload = mapQuestionToSupabaseRow(question);
-  const { data, error } = await supabase.from(QUESTION_LIBRARY_TABLE).upsert(payload, { onConflict: "id" }).select("*").single();
-
-  if (error || !data) {
-    if (error) {
-      console.error("Supabase question_library upsert failed", {
-        message: error.message,
-        code: error.code,
-      });
-    }
-
-    return;
-  }
-
-  syncQuestionInLocalCache(mapSupabaseRowToQuestion(data as Record<string, unknown>));
+  try {
+    const save = async (values: Record<string, unknown>) => {
+      const response=await fetch("/api/content-library",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({table:"questions",operation:"upsert",values})});
+      return {response,payload:await response.json() as {rows?:Record<string,unknown>[];code?:string}};
+    };
+    const values=mapQuestionToSupabaseRow(question);
+    let result=await save(values);
+    if(!result.response.ok&&result.payload.code==="22P02") { const withoutId={...values}; delete withoutId.id; result=await save(withoutId); }
+    if(result.response.ok&&result.payload.rows?.[0])syncQuestionInLocalCache(mapSupabaseRowToQuestion(result.payload.rows[0]));
+  } catch { /* local cache remains available */ }
 }
 
 async function deleteQuestionFromSupabase(questionId: string): Promise<void> {
-  if (!supabase) {
-    return;
-  }
-
-  const { error } = await supabase.from(QUESTION_LIBRARY_TABLE).delete().eq("id", questionId);
-  if (error) {
-    console.error("Supabase question_library delete failed", {
-      message: error.message,
-      details: error.details,
-      hint: error.hint,
-      code: error.code,
-      questionId,
-    });
-  }
+  try { await fetch("/api/content-library",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({table:"questions",operation:"delete",id:questionId,values:{}})}); } catch { /* local cache remains available */ }
 }
 
 export function getQuestions(): ComprehensionQuestion[] {
@@ -390,55 +347,24 @@ export function mapQuestionToReadingQuestion(question: ComprehensionQuestion): {
 }
 
 export async function setQuestionsActiveByTextIdAndSync(textId: string, isActive: boolean): Promise<QuestionActivationResult> {
-  const normalizedTextId = normalizeText(textId);
-  if (!supabase || !normalizedTextId) {
-    return { activated: false, error: QUESTION_ACTIVATION_ERROR };
-  }
-
-  const { data, error } = await supabase
-    .from(QUESTION_LIBRARY_TABLE)
-    .update({ is_active: isActive, updated_at: new Date().toISOString() })
-    .eq("text_id", normalizedTextId)
-    .select("*");
-
-  if (error || !Array.isArray(data)) {
-    if (error) {
-      console.error("Supabase question_library activation update failed", {
-        code: error.code,
-        message: error.message,
-      });
-    }
-    return { activated: false, error: QUESTION_ACTIVATION_ERROR };
-  }
-
-  data.forEach((row) => syncQuestionInLocalCache(mapSupabaseRowToQuestion(row as Record<string, unknown>)));
-  return { activated: data.length > 0 && isActive, error: null };
+  const normalizedTextId=normalizeText(textId); if(!normalizedTextId)return {activated:false,error:QUESTION_ACTIVATION_ERROR};
+  try {
+    const response=await fetch("/api/content-library",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({table:"questions",operation:"set-active",values:{text_id:normalizedTextId,is_active:isActive}})});
+    const payload=await response.json() as {rows?:Record<string,unknown>[]};
+    if(!response.ok||!Array.isArray(payload.rows))return {activated:false,error:QUESTION_ACTIVATION_ERROR};
+    payload.rows.forEach(row=>syncQuestionInLocalCache(mapSupabaseRowToQuestion(row)));
+    return {activated:payload.rows.length>0&&isActive,error:null};
+  } catch { return {activated:false,error:QUESTION_ACTIVATION_ERROR}; }
 }
 
 export async function activateQuestionSetIfAllInactiveAndSync(textId: string): Promise<QuestionActivationResult> {
-  const normalizedTextId = normalizeText(textId);
-  if (!supabase || !normalizedTextId) {
-    return { activated: false, error: QUESTION_ACTIVATION_ERROR };
-  }
-
-  const { data, error } = await supabase
-    .from(QUESTION_LIBRARY_TABLE)
-    .select("id,is_active")
-    .eq("text_id", normalizedTextId);
-
-  if (error || !Array.isArray(data)) {
-    if (error) {
-      console.error("Supabase question_library activation lookup failed", {
-        code: error.code,
-        message: error.message,
-      });
-    }
-    return { activated: false, error: QUESTION_ACTIVATION_ERROR };
-  }
-
-  if (data.length === 0 || data.some((question) => question.is_active === true)) {
-    return { activated: false, error: null };
-  }
-
-  return setQuestionsActiveByTextIdAndSync(normalizedTextId, true);
+  const normalizedTextId=normalizeText(textId); if(!normalizedTextId)return {activated:false,error:QUESTION_ACTIVATION_ERROR};
+  try {
+    const response=await fetch("/api/content-library?table=questions&all=true",{credentials:"same-origin",cache:"no-store"});
+    if(!response.ok)return {activated:false,error:QUESTION_ACTIVATION_ERROR};
+    const payload=await response.json() as {rows?:Record<string,unknown>[]}; if(!Array.isArray(payload.rows))return {activated:false,error:QUESTION_ACTIVATION_ERROR};
+    const rows=payload.rows.filter(row=>row.text_id===normalizedTextId);
+    if(!rows.length||rows.some(row=>row.is_active===true))return {activated:false,error:null};
+    return setQuestionsActiveByTextIdAndSync(normalizedTextId,true);
+  } catch { return {activated:false,error:QUESTION_ACTIVATION_ERROR}; }
 }

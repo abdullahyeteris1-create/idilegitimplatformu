@@ -1,14 +1,7 @@
-import { supabase } from "@/lib/supabase/client";
-import {
-  COMPREHENSION_QUESTIONS_RELATION,
-  filterReadingPracticeTextRows,
-} from "@/lib/settings/readingPracticeTextPool";
+import { filterReadingPracticeTextRows } from "@/lib/settings/readingPracticeTextPool";
 
 export const TEXT_LIBRARY_STORAGE_KEY = "idil_text_library";
 export const TEXT_CATEGORY_STORAGE_KEY = "idil_text_categories";
-const TEXT_LIBRARY_TABLE = process.env.NEXT_PUBLIC_SUPABASE_TEXT_LIBRARY_TABLE ?? "text_library";
-const QUESTION_LIBRARY_TABLE = process.env.NEXT_PUBLIC_SUPABASE_QUESTION_LIBRARY_TABLE ?? "question_library";
-const TEXT_LIBRARY_SELECT_COLUMNS = "id,title,category,content,is_active,created_at,updated_at";
 const LEGACY_TEXT_LIBRARY_STORAGE_KEYS = [
   TEXT_LIBRARY_STORAGE_KEY,
   "textLibrary",
@@ -533,7 +526,7 @@ function isInvalidSupabaseIdError(error: { message?: string; details?: string; c
 }
 
 async function upsertTextPayload(payload: Record<string, unknown>) {
-  return supabase?.from(TEXT_LIBRARY_TABLE).upsert(payload, { onConflict: "id" }).select("*").single();
+  try { const response=await fetch("/api/content-library",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({table:"texts",operation:"upsert",values:payload})}); const result=await response.json() as {rows?:Record<string,unknown>[];code?:string}; return {data:response.ok?result.rows?.[0]??null:null,error:response.ok?null:{code:result.code??"HTTP_ERROR"}}; } catch { return {data:null,error:{code:"NETWORK_ERROR"}}; }
 }
 
 function logTextLibrarySupabaseError(action: string, error: { code?: string }): void {
@@ -548,124 +541,14 @@ function logTextLibrarySupabaseError(action: string, error: { code?: string }): 
   });
 }
 
-async function fetchTextLibraryFromSupabase(
-  onlyActive: boolean,
-  excludeComprehensionTexts = false,
-): Promise<TextLibraryLoadResult | null> {
-  if (!supabase) {
-    return null;
-  }
-
-  logSafeTextLibraryDiagnostic({
-    stage: "fetch-start",
-    fetchStarted: "true",
-    fetchCompleted: "false",
-    errorCode: "null",
-    rowCount: "null",
-    categoryLength: "null",
-    renderStage: "fetch",
-  });
-
-  const selectColumns = excludeComprehensionTexts
-    ? `${TEXT_LIBRARY_SELECT_COLUMNS},${COMPREHENSION_QUESTIONS_RELATION}:${QUESTION_LIBRARY_TABLE}(id)`
-    : TEXT_LIBRARY_SELECT_COLUMNS;
-  let query = supabase.from(TEXT_LIBRARY_TABLE).select(selectColumns).order("updated_at", { ascending: false });
-
-  if (onlyActive) {
-    query = query.eq("is_active", true);
-  }
-
-  if (excludeComprehensionTexts) {
-    query = query.is(COMPREHENSION_QUESTIONS_RELATION, null);
-  }
-
-  const { data, error } = await query;
-
-  if (error || !Array.isArray(data)) {
-    if (error) {
-      logTextLibrarySupabaseError("select", error);
-    }
-
-    return {
-      items: [],
-      error: "Metinler y\u00fcklenemedi. Supabase izinlerini kontrol edin.",
-    };
-  }
-
-  const rows = excludeComprehensionTexts
-    ? filterReadingPracticeTextRows(data as unknown as Record<string, unknown>[])
-    : data;
-  const items = rows.map((row) => mapSupabaseRowToTextItem(row as Record<string, unknown>));
-  logSafeTextLibraryDiagnostic({
-    stage: "fetch-complete",
-    fetchStarted: "true",
-    fetchCompleted: "true",
-    errorCode: "null",
-    rowCount: String(items.length),
-    categoryLength: String(items[0]?.category.length ?? 0),
-    renderStage: "mapped",
-  });
-  return {
-    items,
-    error: null,
-  };
+async function fetchTextLibraryFromSupabase(onlyActive:boolean,excludeComprehensionTexts=false):Promise<TextLibraryLoadResult|null>{
+  logSafeTextLibraryDiagnostic({stage:"fetch-start",fetchStarted:"true",fetchCompleted:"false",errorCode:"null",rowCount:"null",categoryLength:"null",renderStage:"fetch"});
+  try { const params=new URLSearchParams({table:"texts",...(onlyActive?{active:"true"}:{}),...(excludeComprehensionTexts?{excludeQuestions:"true"}:{}),...(!onlyActive?{all:"true"}:{})}); const response=await fetch("/api/content-library?"+params,{credentials:"same-origin",cache:"no-store"}); if(!response.ok)return {items:[],error:"Metinler y?klenemedi. ??erik eri?imini kontrol edin."}; const payload=await response.json() as {rows?:Record<string,unknown>[]}; if(!Array.isArray(payload.rows))return {items:[],error:"Metinler y?klenemedi."}; const rows=excludeComprehensionTexts?filterReadingPracticeTextRows(payload.rows):payload.rows; const items=rows.map(mapSupabaseRowToTextItem); logSafeTextLibraryDiagnostic({stage:"fetch-complete",fetchStarted:"true",fetchCompleted:"true",errorCode:"null",rowCount:String(items.length),categoryLength:String(items[0]?.category.length??0),renderStage:"mapped"}); return {items,error:null}; } catch { return {items:[],error:"Metinler y?klenemedi. L?tfen ba?lant?n?z? kontrol edin."}; }
 }
 
-async function upsertTextToSupabase(item: TextLibraryItem): Promise<TextLibraryWriteResult> {
-  if (!supabase) {
-    console.error("Supabase text_library upsert skipped: Supabase client is not configured.");
-    return {
-      item,
-      error: TEXT_LIBRARY_WRITE_ERROR,
-    };
-  }
+async function upsertTextToSupabase(item:TextLibraryItem):Promise<TextLibraryWriteResult>{ const payload=mapTextItemToSupabaseRow(item); let result=await upsertTextPayload(payload); if(result.error&&isInvalidSupabaseIdError(result.error as {message?:string;details?:string;code?:string}))result=await upsertTextPayload(mapTextItemToSupabaseRow(item,false)); if(result.error||!result.data){if(result.error)logTextLibrarySupabaseError("upsert",result.error);return {item,error:TEXT_LIBRARY_WRITE_ERROR};} const remoteItem=mapSupabaseRowToTextItem(result.data); const current=readItemsRaw().filter(entry=>entry.id!==remoteItem.id); writeItems([remoteItem,...current]); return {item:remoteItem,error:null}; }
 
-  const payload = mapTextItemToSupabaseRow(item);
-  let result = await upsertTextPayload(payload);
-
-  if (result?.error && isInvalidSupabaseIdError(result.error)) {
-    result = await upsertTextPayload(mapTextItemToSupabaseRow(item, false));
-  }
-
-  const data = result?.data;
-  const error = result?.error;
-
-  if (error || !data) {
-    if (error) {
-      logTextLibrarySupabaseError("upsert", error);
-    }
-
-    return {
-      item,
-      error: TEXT_LIBRARY_WRITE_ERROR,
-    };
-  }
-
-  const remoteItem = mapSupabaseRowToTextItem(data as Record<string, unknown>);
-  const currentItems = readItemsRaw().filter((entry) => entry.id !== remoteItem.id);
-  writeItems([remoteItem, ...currentItems]);
-
-  return {
-    item: remoteItem,
-    error: null,
-  };
-}
-
-async function deleteTextFromSupabase(id: string): Promise<string | null> {
-  if (!supabase) {
-    console.error("Supabase text_library delete skipped: Supabase client is not configured.");
-    return TEXT_LIBRARY_WRITE_ERROR;
-  }
-
-  const { error } = await supabase.from(TEXT_LIBRARY_TABLE).delete().eq("id", id);
-
-  if (error) {
-    logTextLibrarySupabaseError("delete", error);
-    return TEXT_LIBRARY_WRITE_ERROR;
-  }
-
-  return null;
-}
+async function deleteTextFromSupabase(id:string):Promise<string|null>{ try { const response=await fetch("/api/content-library",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({table:"texts",operation:"delete",id,values:{}})}); return response.ok?null:TEXT_LIBRARY_WRITE_ERROR; } catch { return TEXT_LIBRARY_WRITE_ERROR; } }
 
 export function normalizeCategoryName(categoryName: string): string {
   const trimmed = categoryName.trim().replace(/\s+/g, " ");

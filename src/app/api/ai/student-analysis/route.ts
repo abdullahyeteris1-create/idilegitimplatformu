@@ -1,8 +1,8 @@
 import OpenAI from "openai";
-import { createClient } from "@supabase/supabase-js";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { isAdminSessionValid } from "@/lib/auth/adminSession";
+import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type { StudentAnalysis } from "@/lib/ai/studentAnalysisTypes";
 import type { ExerciseType } from "@/lib/results/types";
 
@@ -293,9 +293,8 @@ export async function POST(request: NextRequest) {
     return errorResponse("OpenAI API yapılandırması eksik.", 500);
   }
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
-  if (!supabaseUrl || !supabaseKey) {
+  const supabase = getSupabaseServerClient();
+  if (!supabase) {
     return errorResponse("Öğrenci sonuçlarına şu anda ulaşılamıyor.", 500);
   }
 
@@ -305,9 +304,6 @@ export async function POST(request: NextRequest) {
   activeRequests.add(studentId);
 
   try {
-    const supabase = createClient(supabaseUrl, supabaseKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
     const { data: studentRows, error: studentError } = await supabase
       .from(STUDENTS_TABLE)
       .select("id")

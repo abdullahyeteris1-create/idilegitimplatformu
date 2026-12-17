@@ -2,11 +2,9 @@ import { clearCurrentStudent, getCurrentStudent, getCurrentUser, setCurrentStude
 import { normalizeEducationLevel } from "@/lib/assignments/educationLevels";
 import { DEMO_STUDENT, MOCK_STUDENTS } from "@/lib/students/mockStudents";
 import { normalizeStudentStatus } from "@/lib/students/studentStatus";
-import { supabase } from "@/lib/supabase/client";
 import type { Student, WelcomeEmailStatus } from "@/lib/students/types";
 
 const STUDENTS_STORAGE_KEY = "idil-students";
-const STUDENTS_TABLE = process.env.NEXT_PUBLIC_SUPABASE_STUDENTS_TABLE ?? "students";
 
 type StudentInput = {
   name: string;
@@ -227,38 +225,6 @@ function mapSupabaseRowToStudent(row: Record<string, unknown>): Student {
   return normalizeStudentRecord(mapped, 0);
 }
 
-function mapStudentToSupabaseRow(student: Student): Record<string, unknown> {
-  const payload: Record<string, unknown> = {
-    name: student.name,
-    username: student.username,
-    class_name: student.className ?? student.classLevel ?? null,
-    parent_name: student.parentName ?? null,
-    phone: student.phone ?? student.parentPhone ?? null,
-    parent_email: student.parentEmail ?? student.email ?? null,
-    education_level: student.educationLevel ?? null,
-    assignment_mode: student.assignmentMode ?? "automatic",
-    welcome_email_sent_at: student.welcomeEmailSentAt ?? null,
-    welcome_email_status: student.welcomeEmailStatus ?? null,
-    is_active: (student.isActive ?? student.status === "active") === true,
-    notes: student.notes ?? null,
-    updated_at: new Date().toISOString(),
-  };
-
-  if (isUuid(student.id)) {
-    payload.id = student.id;
-  }
-
-  if (student.educationStartDate !== undefined) {
-    payload.education_start_date = student.educationStartDate;
-  }
-
-  if (student.accessEndDate !== undefined) {
-    payload.access_end_date = student.accessEndDate;
-  }
-
-  return payload;
-}
-
 export function syncStudentInLocalCache(syncedStudent: Student, previousUsername?: string): void {
   const normalizedSyncedUsername = normalizeLookup(syncedStudent.username);
   const normalizedPreviousUsername = normalizeLookup(previousUsername);
@@ -319,20 +285,36 @@ export function syncStudentInLocalCache(syncedStudent: Student, previousUsername
 }
 
 async function fetchStudentsFromSupabase(): Promise<Student[] | null> {
-  if (!supabase) {
+  try {
+    const response = await fetch("/api/admin/students", { credentials: "same-origin", cache: "no-store" });
+    if (!response.ok) return null;
+    const payload = await response.json() as { students?: Record<string, unknown>[] };
+    if (!Array.isArray(payload.students)) return null;
+    const rows = payload.students.map((student) => ({
+      id: student.id,
+      name: student.name,
+      username: student.username,
+      class_name: student.classLevel,
+      parent_name: student.parentName,
+      phone: student.parentPhone,
+      parent_email: student.parentEmail,
+      birth_date: student.birthDate,
+      is_active: student.isActive,
+      status: student.status,
+      education_status: student.educationStatus,
+      education_level: student.educationLevel,
+      assignment_mode: student.assignmentMode,
+      welcome_email_status: student.welcomeEmailStatus,
+      welcome_email_sent_at: student.welcomeEmailSentAt,
+      education_start_date: student.educationStartDate,
+      access_end_date: student.accessEndDate,
+      created_at: student.createdAt,
+      notes: student.notes,
+    }));
+    return normalizeStudentsWithDemo(rows.map((row) => mapSupabaseRowToStudent(row)));
+  } catch {
     return null;
   }
-
-  const { data, error } = await supabase
-    .from(STUDENTS_TABLE)
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error || !Array.isArray(data)) {
-    return null;
-  }
-
-  return normalizeStudentsWithDemo(data.map((row) => mapSupabaseRowToStudent(row as Record<string, unknown>)));
 }
 
 function logStudentSyncFailure(operation: string, code?: string): void {
@@ -343,66 +325,46 @@ function logStudentSyncFailure(operation: string, code?: string): void {
 }
 
 async function upsertStudentToSupabase(student: Student, previousUsername?: string): Promise<Student | null> {
-  if (!supabase) {
+  if (!isUuid(student.id)) {
     return null;
   }
-
-  const payload = mapStudentToSupabaseRow(student);
-  const normalizedPreviousUsername = normalizeOptional(previousUsername);
-
-  if (isUuid(student.id)) {
-    const { data, error } = await supabase
-      .from(STUDENTS_TABLE)
-      .update(payload)
-      .eq("id", student.id)
-      .select("*")
-      .maybeSingle();
-
-    if (!error && data) {
-      const syncedStudent = mapSupabaseRowToStudent(data as Record<string, unknown>);
-      syncStudentInLocalCache(syncedStudent, normalizedPreviousUsername);
-      return syncedStudent;
-    }
-
-    if (error) {
-      logStudentSyncFailure("update-by-id", error.code);
-      return null;
-    }
-  }
-
-  if (normalizedPreviousUsername && normalizeLookup(normalizedPreviousUsername) !== normalizeLookup(student.username)) {
-    const { data, error } = await supabase
-      .from(STUDENTS_TABLE)
-      .update(payload)
-      .eq("username", normalizedPreviousUsername)
-      .select("*")
-      .maybeSingle();
-
-    if (!error && data) {
-      const syncedStudent = mapSupabaseRowToStudent(data as Record<string, unknown>);
-      syncStudentInLocalCache(syncedStudent, normalizedPreviousUsername);
-      return syncedStudent;
-    }
-
-    if (error) {
-      logStudentSyncFailure("update-by-username", error.code);
-      return null;
-    }
-  }
-
-  const { data, error } = await supabase
-    .from(STUDENTS_TABLE)
-    .upsert(payload, { onConflict: "username" })
-    .select("*")
-    .single();
-
-  if (error) {
-    logStudentSyncFailure("upsert-by-username", error.code);
+  const response = await fetch(`/api/admin/students/${encodeURIComponent(student.id)}`, {
+    method: "PATCH",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: student.name,
+      username: student.username,
+      classLevel: student.classLevel ?? student.className ?? "",
+      parentName: student.parentName ?? "",
+      parentPhone: student.parentPhone ?? student.phone ?? "",
+      parentEmail: student.parentEmail ?? student.email ?? "",
+      birthDate: student.birthDate ?? "",
+      status: student.status,
+      educationStatus: student.educationStatus ?? "general",
+      educationLevel: student.educationLevel ?? "",
+      notes: student.notes ?? "",
+      ...(student.educationStartDate !== undefined ? { educationStartDate: student.educationStartDate ?? "" } : {}),
+      ...(student.accessEndDate !== undefined ? { accessEndDate: student.accessEndDate ?? "" } : {}),
+    }),
+  });
+  if (!response.ok) {
+    logStudentSyncFailure("secure-update", String(response.status));
     return null;
   }
-
-  const syncedStudent = mapSupabaseRowToStudent(data as Record<string, unknown>);
-  syncStudentInLocalCache(syncedStudent, normalizedPreviousUsername);
+  const payload = await response.json() as { student?: Record<string, unknown> };
+  const row = payload.student;
+  if (!row) return null;
+  const syncedStudent = mapSupabaseRowToStudent({
+    id: row.id, name: row.name, username: row.username, class_name: row.classLevel,
+    parent_name: row.parentName, phone: row.parentPhone, parent_email: row.parentEmail,
+    birth_date: row.birthDate, is_active: row.isActive, status: row.status,
+    education_status: row.educationStatus, education_level: row.educationLevel,
+    assignment_mode: row.assignmentMode, welcome_email_status: row.welcomeEmailStatus,
+    welcome_email_sent_at: row.welcomeEmailSentAt, education_start_date: row.educationStartDate,
+    access_end_date: row.accessEndDate, created_at: row.createdAt, notes: row.notes,
+  });
+  syncStudentInLocalCache(syncedStudent, normalizeOptional(previousUsername));
   return syncedStudent;
 }
 
@@ -492,17 +454,26 @@ export function getStudentByUsername(username: string): Student | null {
 export async function getStudentByUsernameWithRemote(username: string): Promise<Student | null> {
   const normalizedUsername = normalizeLookup(username);
 
-  if (supabase) {
-    const { data, error } = await supabase.from(STUDENTS_TABLE).select("*").eq("username", username.trim()).limit(1);
-
-    if (!error && Array.isArray(data) && data[0]) {
-      const student = mapSupabaseRowToStudent(data[0] as Record<string, unknown>);
+  try {
+    const response = await fetch(`/api/admin/students?username=${encodeURIComponent(username.trim())}`, { credentials: "same-origin", cache: "no-store" });
+    const payload = await response.json() as { students?: Record<string, unknown>[] };
+    if (response.ok && payload.students?.[0]) {
+      const row = payload.students[0];
+      const student = mapSupabaseRowToStudent({
+        id: row.id, name: row.name, username: row.username, class_name: row.classLevel,
+        parent_name: row.parentName, phone: row.parentPhone, parent_email: row.parentEmail,
+        birth_date: row.birthDate, is_active: row.isActive, status: row.status,
+        education_status: row.educationStatus, education_level: row.educationLevel,
+        assignment_mode: row.assignmentMode, welcome_email_status: row.welcomeEmailStatus,
+        welcome_email_sent_at: row.welcomeEmailSentAt, education_start_date: row.educationStartDate,
+        access_end_date: row.accessEndDate, created_at: row.createdAt, notes: row.notes,
+      });
       const mergedStudents = normalizeStudentsWithDemo([student, ...getStudents().filter((item) => item.id !== student.id)]);
       writeStudents(mergedStudents);
 
       return student;
     }
-  }
+  } catch { /* Local cache remains available when the admin API is offline. */ }
 
   return getStudents().find((student) => normalizeLookup(student.username) === normalizedUsername) ?? null;
 }
@@ -550,7 +521,6 @@ export function createStudent(studentInput: StudentInput): Student | null {
   const newStudent = buildNewStudent(studentInput);
 
   writeStudents([newStudent, ...students]);
-  void upsertStudentToSupabase(newStudent);
   return newStudent;
 }
 
@@ -562,14 +532,35 @@ export async function createStudentWithRemote(studentInput: StudentInput): Promi
     return null;
   }
 
-  const newStudent = buildNewStudent(studentInput);
-
-  if (!supabase) {
-    writeStudents([newStudent, ...students]);
-    return newStudent;
+  try {
+    const response = await fetch("/api/admin/students", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: studentInput.name, username: studentInput.username, password: studentInput.password,
+        classLevel: studentInput.classLevel ?? "", parentName: studentInput.parentName ?? "",
+        parentPhone: studentInput.parentPhone ?? "", parentEmail: studentInput.parentEmail ?? studentInput.email ?? "",
+        birthDate: studentInput.birthDate ?? "", status: studentInput.status ?? "active",
+        educationStatus: studentInput.educationStatus ?? "general", educationLevel: studentInput.educationLevel,
+        notes: studentInput.notes ?? "",
+      }),
+    });
+    const payload = await response.json() as { student?: Record<string, unknown> };
+    if (!response.ok || !payload.student) return null;
+    const row = payload.student;
+    const synced = mapSupabaseRowToStudent({
+      id: row.id, name: row.name, username: row.username, class_name: row.classLevel,
+      parent_name: row.parentName, phone: row.parentPhone, parent_email: row.parentEmail,
+      birth_date: row.birthDate, is_active: row.isActive, status: row.status,
+      education_status: row.educationStatus, education_level: row.educationLevel,
+      assignment_mode: row.assignmentMode, created_at: row.createdAt, notes: row.notes,
+    });
+    writeStudents([synced, ...students.filter((item) => item.username !== synced.username)]);
+    return synced;
+  } catch {
+    return null;
   }
-
-  return upsertStudentToSupabase(newStudent);
 }
 
 export function updateStudent(id: string, updates: Partial<Omit<Student, "id" | "createdAt">>): Student | null {
@@ -676,33 +667,15 @@ export async function updateStudentWelcomeEmailStatus(
     setCurrentStudent(updatedStudent);
   }
 
-  if (!supabase) {
-    return updatedStudent;
-  }
-
-  const statusPayload = {
-    welcome_email_sent_at: normalizedSentAt ?? null,
-    welcome_email_status: welcomeEmailStatus,
-    updated_at: new Date().toISOString(),
-  };
-  const updateQuery = supabase.from(STUDENTS_TABLE).update(statusPayload);
-  const { data, error } = isUuid(existingStudent.id)
-    ? await updateQuery.eq("id", existingStudent.id).select("*").maybeSingle()
-    : await updateQuery.eq("username", existingStudent.username).select("*").maybeSingle();
-
-  if (error) {
-    logStudentSyncFailure("update-welcome-email-status", error.code);
-    return updatedStudent;
-  }
-
-  if (!data) {
-    logStudentSyncFailure("update-welcome-email-status");
-    return updatedStudent;
-  }
-
-  const syncedStudent = mapSupabaseRowToStudent(data as Record<string, unknown>);
-  syncStudentInLocalCache(syncedStudent);
-  return syncedStudent;
+  if (!isUuid(existingStudent.id)) return updatedStudent;
+  const response = await fetch(`/api/admin/students/${encodeURIComponent(existingStudent.id)}`, {
+    method: "PATCH",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ welcomeEmailStatus, welcomeEmailSentAt: normalizedSentAt ?? "" }),
+  });
+  if (!response.ok) logStudentSyncFailure("update-welcome-email-status", String(response.status));
+  return updatedStudent;
 }
 
 export function deactivateStudent(id: string): Student | null {

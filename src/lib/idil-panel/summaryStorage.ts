@@ -1,4 +1,3 @@
-import { supabase } from "@/lib/supabase/client";
 import { isValidLessonNo, MAX_LESSON_NO } from "@/lib/idil-panel/lessonRecordValidation";
 
 type SupabaseRow = Record<string, unknown>;
@@ -100,6 +99,35 @@ const SCHEDULES_TABLE = process.env.NEXT_PUBLIC_SUPABASE_SCHEDULES_TABLE ?? "sch
 const LESSONS_TABLE = process.env.NEXT_PUBLIC_SUPABASE_LESSONS_TABLE ?? "lessons";
 const MEASUREMENTS_TABLE = process.env.NEXT_PUBLIC_SUPABASE_MEASUREMENTS_TABLE ?? "measurements";
 const REPORTS_TABLE = process.env.NEXT_PUBLIC_SUPABASE_REPORTS_TABLE ?? "reports";
+const TABLE_API_KEY = new Map<string, string>([
+  [STUDENTS_TABLE, "students"], [TEXT_LIBRARY_TABLE, "texts"], [EXERCISE_RESULTS_TABLE, "results"],
+  [READING_TESTS_TABLE, "readingTests"], [COURSES_TABLE, "courses"], [SCHEDULES_TABLE, "schedules"],
+  [LESSONS_TABLE, "lessons"], [MEASUREMENTS_TABLE, "measurements"], [REPORTS_TABLE, "reports"],
+]);
+
+async function readAdminPanelData(tableName: string, params: Record<string, string> = {}): Promise<SupabaseRow[] | null> {
+  const tableKey = TABLE_API_KEY.get(tableName);
+  if (!tableKey) return null;
+  const query = new URLSearchParams({ table: tableKey, ...params });
+  try {
+    const response = await fetch(`/api/admin/idil-panel-data?${query}`, { credentials: "same-origin", cache: "no-store" });
+    if (!response.ok) return null;
+    const payload = await response.json() as { rows?: SupabaseRow[] };
+    return Array.isArray(payload.rows) ? payload.rows : null;
+  } catch { return null; }
+}
+
+async function writeAdminPanelData(tableName: string, operation: string, values: SupabaseRow, id?: string): Promise<SupabaseRow | null> {
+  const tableKey = TABLE_API_KEY.get(tableName);
+  if (!tableKey) throw new Error("Geçersiz veri kaynağı.");
+  const response = await fetch("/api/admin/idil-panel-data", {
+    method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ table: tableKey, operation, ...(id ? { id } : {}), values }),
+  });
+  if (!response.ok) throw new Error("Kayıt güncellenemedi.");
+  const payload = await response.json() as { row?: SupabaseRow };
+  return payload.row ?? null;
+}
 
 const ACTIVE_STATUS_SET = new Set(["active", "aktif", "ongoing", "published", "open"]);
 const INACTIVE_STATUS_SET = new Set(["inactive", "passive", "pasif", "archived", "deleted", "closed"]);
@@ -309,31 +337,7 @@ function isPlannedThisWeek(row: SupabaseRow, now: Date): boolean {
 }
 
 async function listTable(tableName: string): Promise<SupabaseRow[]> {
-  if (!supabase) {
-    return [];
-  }
-
-  try {
-    const { data, error } = await supabase.from(tableName).select("*");
-
-    if (error || !Array.isArray(data)) {
-      if (error) {
-        console.error(`Supabase ${tableName} select failed`, {
-          message: error.message,
-          details: error.details,
-          hint: error.hint,
-          code: error.code,
-        });
-      }
-
-      return [];
-    }
-
-    return data as SupabaseRow[];
-  } catch (error) {
-    console.error(`Supabase ${tableName} select threw`, error);
-    return [];
-  }
+  return await readAdminPanelData(tableName) ?? [];
 }
 
 /**
@@ -349,26 +353,13 @@ async function listTable(tableName: string): Promise<SupabaseRow[]> {
  * durumundan ayrıdır ve çağıranın ikisini ayırt etmesine imkân verir.
  */
 async function countTable(tableName: string): Promise<number | null> {
-  if (!supabase) {
-    return null;
-  }
-
+  const tableKey = TABLE_API_KEY.get(tableName);
+  if (!tableKey) return null;
   try {
-    const { count, error } = await supabase
-      .from(tableName)
-      .select("*", { count: "exact", head: true });
-
-    if (error) {
-      console.error(`Supabase ${tableName} count failed`, {
-        message: error.message,
-        details: error.details,
-        hint: error.hint,
-        code: error.code,
-      });
-      return null;
-    }
-
-    return typeof count === "number" ? count : null;
+    const response = await fetch(`/api/admin/idil-panel-data?table=${encodeURIComponent(tableKey)}&count=true`, { credentials: "same-origin", cache: "no-store" });
+    if (!response.ok) return null;
+    const payload = await response.json() as { count?: number };
+    return typeof payload.count === "number" ? payload.count : null;
   } catch (error) {
     console.error(`Supabase ${tableName} count threw`, error);
     return null;
@@ -412,12 +403,6 @@ function toLessonRecord(row: SupabaseRow): LessonRecord {
   };
 }
 
-function assertSupabaseForWrite(): void {
-  if (!supabase) {
-    throw new Error("Supabase baglantisi hazir degil.");
-  }
-}
-
 function assertValidLessonNo(lessonNo: number): void {
   if (!isValidLessonNo(lessonNo)) {
     throw new Error(`Ders gunu 1 ile ${MAX_LESSON_NO} arasinda olmalidir.`);
@@ -444,71 +429,14 @@ export async function listSchedules(): Promise<SupabaseRow[]> {
 }
 
 export async function listSchedulesByDateRange(startDate: string, endDate: string): Promise<ScheduleItem[]> {
-  if (!supabase) {
-    return [];
-  }
-
   const { start, end } = buildDateRangeFilter(startDate, endDate);
-
-  try {
-    const { data, error } = await supabase
-      .from(SCHEDULES_TABLE)
-      .select("*")
-      .gte("lesson_date", start)
-      .lte("lesson_date", end)
-      .order("lesson_date", { ascending: true })
-      .order("start_time", { ascending: true });
-
-    if (error || !Array.isArray(data)) {
-      if (error) {
-        console.error("Supabase schedules date range select failed", {
-          message: error.message,
-          details: error.details,
-          hint: error.hint,
-          code: error.code,
-        });
-      }
-
-      return [];
-    }
-
-    return data.map((row) => toScheduleItem(row as SupabaseRow));
-  } catch (error) {
-    console.error("Supabase schedules date range select threw", error);
-    return [];
-  }
+  const rows = await readAdminPanelData(SCHEDULES_TABLE, { startDate: start, endDate: end });
+  return (rows ?? []).map(toScheduleItem);
 }
 
 export async function listLessons(): Promise<LessonRecord[]> {
-  if (!supabase) {
-    return [];
-  }
-
-  try {
-    const { data, error } = await supabase
-      .from(LESSONS_TABLE)
-      .select("*")
-      .order("lesson_date", { ascending: false })
-      .order("created_at", { ascending: false });
-
-    if (error || !Array.isArray(data)) {
-      if (error) {
-        console.error("Supabase lessons list failed", {
-          message: error.message,
-          details: error.details,
-          hint: error.hint,
-          code: error.code,
-        });
-      }
-
-      return [];
-    }
-
-    return data.map((row) => toLessonRecord(row as SupabaseRow));
-  } catch (error) {
-    console.error("Supabase lessons list threw", error);
-    return [];
-  }
+  const rows = await readAdminPanelData(LESSONS_TABLE);
+  return (rows ?? []).map(toLessonRecord);
 }
 
 export async function listMeasurements(): Promise<SupabaseRow[]> {
@@ -520,30 +448,9 @@ export async function listReports(): Promise<SupabaseRow[]> {
 }
 
 export async function listStudentsForSchedule(): Promise<ScheduleStudent[]> {
-  if (!supabase) {
-    return [];
-  }
-
   try {
-    const { data, error } = await supabase
-      .from(STUDENTS_TABLE)
-      .select("id, name")
-      .order("name", { ascending: true });
-
-    if (error || !Array.isArray(data)) {
-      if (error) {
-        console.error("Supabase students for schedule select failed", {
-          message: error.message,
-          details: error.details,
-          hint: error.hint,
-          code: error.code,
-        });
-      }
-
-      return [];
-    }
-
-    return data
+    const data = await readAdminPanelData(STUDENTS_TABLE);
+    return (data ?? [])
       .map((row) => {
         const record = row as SupabaseRow;
         const id = String(record.id ?? "").trim();
@@ -556,38 +463,15 @@ export async function listStudentsForSchedule(): Promise<ScheduleStudent[]> {
         return { id, name };
       })
       .filter((item): item is ScheduleStudent => item !== null);
-  } catch (error) {
-    console.error("Supabase students for schedule select threw", error);
+  } catch {
     return [];
   }
 }
 
 export async function listStudentsForLessonRecords(): Promise<LessonRecordStudent[]> {
-  if (!supabase) {
-    return [];
-  }
-
   try {
-    const { data, error } = await supabase
-      .from(STUDENTS_TABLE)
-      .select("*")
-      .eq("status", "active")
-      .eq("is_active", true);
-
-    if (error || !Array.isArray(data)) {
-      if (error) {
-        console.error("Supabase students for lessons select failed", {
-          message: error.message,
-          details: error.details,
-          hint: error.hint,
-          code: error.code,
-        });
-      }
-
-      return [];
-    }
-
-    return data
+    const data = await readAdminPanelData(STUDENTS_TABLE, { activeOnly: "true" });
+    return (data ?? [])
       .map((row) => {
         const record = row as SupabaseRow;
         const id = String(record.id ?? "").trim();
@@ -601,21 +485,13 @@ export async function listStudentsForLessonRecords(): Promise<LessonRecordStuden
       })
       .filter((item): item is LessonRecordStudent => item !== null)
       .sort((a, b) => a.name.localeCompare(b.name, "tr"));
-  } catch (error) {
-    console.error("Supabase students for lessons select threw", error);
+  } catch {
     return [];
   }
 }
 
 export async function createLesson(payload: CreateLessonPayload): Promise<LessonRecord> {
   assertValidLessonNo(payload.lessonNo);
-  assertSupabaseForWrite();
-  const client = supabase;
-
-  if (!client) {
-    throw new Error("Supabase baglantisi hazir degil.");
-  }
-
   const insertPayload = {
     schedule_id: payload.scheduleId ?? null,
     course_id: payload.courseId ?? null,
@@ -633,30 +509,15 @@ export async function createLesson(payload: CreateLessonPayload): Promise<Lesson
     teacher_note: payload.teacherNote?.trim() ? payload.teacherNote.trim() : null,
   };
 
-  const { data, error } = await client
-    .from(LESSONS_TABLE)
-    .insert(insertPayload)
-    .select("*")
-    .single();
-
-  if (error || !data) {
-    throw new Error(error?.message ?? "Ders kaydi olusturulamadi.");
-  }
-
-  return toLessonRecord(data as SupabaseRow);
+  const row = await writeAdminPanelData(LESSONS_TABLE, "insert", insertPayload);
+  if (!row) throw new Error("Ders kaydı oluşturulamadı.");
+  return toLessonRecord(row);
 }
 
 export async function updateLesson(id: string, payload: UpdateLessonPayload): Promise<LessonRecord> {
   if (payload.lessonNo !== undefined) {
     assertValidLessonNo(payload.lessonNo);
   }
-  assertSupabaseForWrite();
-  const client = supabase;
-
-  if (!client) {
-    throw new Error("Supabase baglantisi hazir degil.");
-  }
-
   const updatePayload: SupabaseRow = {
     updated_at: new Date().toISOString(),
   };
@@ -678,43 +539,16 @@ export async function updateLesson(id: string, payload: UpdateLessonPayload): Pr
     updatePayload.teacher_note = payload.teacherNote.trim() ? payload.teacherNote.trim() : null;
   }
 
-  const { data, error } = await client
-    .from(LESSONS_TABLE)
-    .update(updatePayload)
-    .eq("id", id)
-    .select("*")
-    .single();
-
-  if (error || !data) {
-    throw new Error(error?.message ?? "Ders kaydi guncellenemedi.");
-  }
-
-  return toLessonRecord(data as SupabaseRow);
+  const row = await writeAdminPanelData(LESSONS_TABLE, "update", updatePayload, id);
+  if (!row) throw new Error("Ders kaydı güncellenemedi.");
+  return toLessonRecord(row);
 }
 
 export async function deleteLesson(id: string): Promise<void> {
-  assertSupabaseForWrite();
-  const client = supabase;
-
-  if (!client) {
-    throw new Error("Supabase baglantisi hazir degil.");
-  }
-
-  const { error } = await client.from(LESSONS_TABLE).delete().eq("id", id);
-
-  if (error) {
-    throw new Error(error.message || "Ders kaydi silinemedi.");
-  }
+  await writeAdminPanelData(LESSONS_TABLE, "delete", {}, id);
 }
 
 export async function createSchedule(payload: CreateSchedulePayload): Promise<ScheduleItem> {
-  assertSupabaseForWrite();
-  const client = supabase;
-
-  if (!client) {
-    throw new Error("Supabase baglantisi hazir degil.");
-  }
-
   const insertPayload = {
     student_id: payload.studentId,
     course_id: payload.courseId ?? null,
@@ -725,50 +559,17 @@ export async function createSchedule(payload: CreateSchedulePayload): Promise<Sc
     notes: payload.notes?.trim() ? payload.notes.trim() : null,
   };
 
-  const { data, error } = await client
-    .from(SCHEDULES_TABLE)
-    .insert(insertPayload)
-    .select("*")
-    .single();
-
-  if (error || !data) {
-    throw new Error(error?.message ?? "Program kaydi olusturulamadi.");
-  }
-
-  return toScheduleItem(data as SupabaseRow);
+  const row = await writeAdminPanelData(SCHEDULES_TABLE, "insert", insertPayload);
+  if (!row) throw new Error("Program kaydı oluşturulamadı.");
+  return toScheduleItem(row);
 }
 
 export async function updateScheduleStatus(id: string, status: ScheduleStatus): Promise<void> {
-  assertSupabaseForWrite();
-  const client = supabase;
-
-  if (!client) {
-    throw new Error("Supabase baglantisi hazir degil.");
-  }
-
-  const { error } = await client
-    .from(SCHEDULES_TABLE)
-    .update({ status, updated_at: new Date().toISOString() })
-    .eq("id", id);
-
-  if (error) {
-    throw new Error(error.message || "Program durumu guncellenemedi.");
-  }
+  await writeAdminPanelData(SCHEDULES_TABLE, "update", { status }, id);
 }
 
 export async function deleteSchedule(id: string): Promise<void> {
-  assertSupabaseForWrite();
-  const client = supabase;
-
-  if (!client) {
-    throw new Error("Supabase baglantisi hazir degil.");
-  }
-
-  const { error } = await client.from(SCHEDULES_TABLE).delete().eq("id", id);
-
-  if (error) {
-    throw new Error(error.message || "Program kaydi silinemedi.");
-  }
+  await writeAdminPanelData(SCHEDULES_TABLE, "delete", {}, id);
 }
 
 export async function getIdilPanelSummary(): Promise<IdilPanelSummary> {
