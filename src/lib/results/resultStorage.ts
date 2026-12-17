@@ -1,9 +1,7 @@
 import type { ExerciseResult, ExerciseResultInput, ExerciseType } from "@/lib/results/types";
 import { getCurrentUser } from "@/lib/auth/auth";
-import { supabase } from "@/lib/supabase/client";
 
 const STORAGE_KEY = "idil-exercise-results";
-const RESULTS_TABLE = process.env.NEXT_PUBLIC_SUPABASE_RESULTS_TABLE ?? "exercise_results";
 
 type ResultIdentity = {
   studentId?: string;
@@ -133,28 +131,6 @@ function getResultIdentityDefaults(): { studentId?: string; studentName?: string
   };
 }
 
-function mapResultToSupabaseRow(result: ExerciseResult): Record<string, unknown> {
-  const completedAt = result.date;
-  const safeStudentId = isUuid(result.studentId) ? result.studentId : null;
-  const safeResultId = isUuid(result.id) ? result.id : null;
-
-  return {
-    ...(safeResultId ? { id: safeResultId } : {}),
-    student_id: safeStudentId,
-    student_name: result.studentName,
-    username: result.username ?? null,
-    exercise_type: result.exerciseType,
-    exercise_title: result.exerciseTitle,
-    correct_count: result.correctCount,
-    wrong_count: result.wrongCount,
-    score: result.score,
-    success_rate: result.successRate,
-    program_task_id: result.programTaskId ?? null,
-    details: result.details ?? null,
-    completed_at: completedAt,
-  };
-}
-
 function mapSupabaseRowToResult(row: Record<string, unknown>): ExerciseResult {
   const completedAt = String(row.completed_at ?? row.date ?? new Date().toISOString());
   const createdAt = typeof row.created_at === "string" ? row.created_at : undefined;
@@ -179,30 +155,39 @@ function mapSupabaseRowToResult(row: Record<string, unknown>): ExerciseResult {
   };
 }
 
-async function insertResultToSupabase(result: ExerciseResult): Promise<void> {
-  const payload = mapResultToSupabaseRow(result);
-
-  console.log("Supabase client exists", Boolean(supabase));
-  console.log("Supabase insert payload", payload);
-
-  if (!supabase) {
-    return;
+async function insertResultToSupabase(result: ExerciseResult): Promise<ExerciseResult | null> {
+  const body = {
+    exerciseType: result.exerciseType,
+    exerciseTitle: result.exerciseTitle,
+    score: result.score,
+    successRate: result.successRate,
+    correctCount: result.correctCount,
+    wrongCount: result.wrongCount,
+    durationSeconds: result.durationSeconds,
+    completedAt: result.date,
+    submissionKey: `legacy-${result.id}`.slice(0, 160),
+    ...(result.details ? { details: result.details } : {}),
+  };
+  try {
+    const response = await fetch("/api/student/results", {
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!response.ok) {
+      console.error("Secure exercise result save failed", { status: response.status, exerciseType: result.exerciseType });
+      return null;
+    }
+    const payload = await response.json() as { result?: Record<string, unknown> };
+    if (!payload.result) return null;
+    const persisted = mapSupabaseRowToResult(payload.result);
+    return { ...persisted, studentName: result.studentName, username: result.username };
+  } catch {
+    console.error("Secure exercise result save failed", { exerciseType: result.exerciseType });
+    return null;
   }
-
-  const { data, error } = await supabase.from(RESULTS_TABLE).insert(payload);
-
-  if (!error) {
-    console.log("Exercise result saved to Supabase", data);
-    return;
-  }
-
-  console.error("Supabase exercise_results insert failed", {
-    message: error.message,
-    details: error.details,
-    hint: error.hint,
-    code: error.code,
-  });
-  console.warn("Exercise result Supabase save failed");
 }
 
 function getAssignmentItemIdFromUrl(): string | null {
@@ -237,32 +222,28 @@ async function completeAssignmentItemIfNeeded(result: ExerciseResult): Promise<v
 }
 
 async function fetchResultsFromSupabase(identity?: ResultIdentity): Promise<ExerciseResult[] | null> {
-  if (!supabase) {
+  const currentUser = getCurrentUser();
+  const studentSession = currentUser?.role === "student";
+  const path = studentSession
+    ? "/api/student/results"
+    : identity && typeof identity.studentId === "string" && isUuid(identity.studentId)
+      ? `/api/admin/results?studentId=${encodeURIComponent(identity.studentId)}`
+      : "/api/admin/results";
+  try {
+    const response = await fetch(path, { credentials: "same-origin", cache: "no-store" });
+    if (!response.ok) return null;
+    const payload = await response.json() as { results?: Record<string, unknown>[] };
+    if (!Array.isArray(payload.results)) return null;
+    const mapped = payload.results.map((row) => mapSupabaseRowToResult(row));
+    if (studentSession) return filterResultsByIdentity(mapped, {
+      studentId: currentUser.studentId,
+      username: currentUser.username,
+      studentName: currentUser.studentName,
+    });
+    return identity ? filterResultsByIdentity(mapped, identity) : mapped;
+  } catch {
     return null;
   }
-
-  let query = supabase.from(RESULTS_TABLE).select("*");
-
-  if (identity) {
-    if (isUuid(identity.studentId)) {
-      query = query.eq("student_id", identity.studentId);
-    } else {
-      const username = identity.username?.trim();
-      if (username) {
-        query = query.eq("username", username);
-      } else if (identity.studentName?.trim()) {
-        query = query.eq("student_name", identity.studentName.trim());
-      }
-    }
-  }
-
-  const { data, error } = await query.order("completed_at", { ascending: false });
-
-  if (error || !Array.isArray(data)) {
-    return null;
-  }
-
-  return data.map((row) => mapSupabaseRowToResult(row as Record<string, unknown>));
 }
 
 export function saveExerciseResult(result: ExerciseResultInput): ExerciseResult {
@@ -288,8 +269,12 @@ export function saveExerciseResult(result: ExerciseResultInput): ExerciseResult 
   const current = readResults();
   writeResults([nextResult, ...current]);
   console.log("Exercise result saved locally");
-  void insertResultToSupabase(nextResult);
-  void completeAssignmentItemIfNeeded(nextResult);
+  void insertResultToSupabase(nextResult).then((savedResult) => {
+    if (!savedResult) return;
+    const currentResults = readResults();
+    writeResults([savedResult, ...currentResults.filter((item) => item.id !== savedResult.id && item.id !== nextResult.id)]);
+    void completeAssignmentItemIfNeeded(savedResult);
+  });
 
   return nextResult;
 }
@@ -314,7 +299,7 @@ export function getExerciseResultsByUsername(username: string): ExerciseResult[]
 export async function getExerciseResultsWithRemote(): Promise<ExerciseResult[]> {
   const remoteResults = await fetchResultsFromSupabase();
 
-  if (remoteResults && remoteResults.length > 0) {
+  if (remoteResults) {
     writeResults(remoteResults);
     return remoteResults;
   }
@@ -351,7 +336,7 @@ export async function getExerciseResultsForCurrentUserWithRemote(): Promise<Exer
 
   const remoteResults = await fetchResultsFromSupabase(identity);
 
-  if (remoteResults && remoteResults.length > 0) {
+  if (remoteResults) {
     const filteredRemoteResults = filterResultsByIdentity(remoteResults, identity);
     writeResults(filteredRemoteResults);
     return filteredRemoteResults;
@@ -380,9 +365,12 @@ export async function getResultsByStudentWithRemote(
   }
 
   const remoteResults = await fetchResultsFromSupabase(identity);
+  const isOtherStudent = getCurrentUser()?.role === "student" && getCurrentUser()?.studentId !== studentId;
   const nextResults = remoteResults
     ? filterResultsByIdentity(remoteResults, identity)
-    : getResultsByStudent(studentId, studentName, username);
+    : isOtherStudent
+      ? []
+      : getResultsByStudent(studentId, studentName, username);
 
   if (cacheKey) {
     studentResultsRemoteCache.set(cacheKey, {
