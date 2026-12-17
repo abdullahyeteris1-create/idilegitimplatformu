@@ -58,3 +58,24 @@ test("oyun bileşeninin result payload alanları API şemasıyla eşleşir", asy
     assert.match(route, new RegExp(`\\b${field}:`));
   }
 });
+
+test("Parça Dedektifi sonuçları istemci kimliği yerine imzalı oturumun öğrencisine yazılır", async () => {
+  const route = await read(ROUTE_PATH);
+  const repository = await read("src/lib/results/secureResultRepository.ts");
+
+  assert.match(route, /verifyStudentAccess\(request\)/);
+  assert.match(route, /studentId:\s*access\.studentId/);
+  assert.match(route, /const FORBIDDEN_BODY_KEYS = new Set\(\[[^\]]*"studentid"[^\]]*"student_id"/s);
+  assert.match(route, /keys\.some\(\(key\) => FORBIDDEN_BODY_KEYS\.has\(key\.trim\(\)\.toLowerCase\(\)\)\)/);
+  assert.match(route, /\.eq\("student_id", access\.studentId\)/);
+  assert.match(repository, /\.insert\(\{/);
+  assert.doesNotMatch(repository, /\.update\(|\.upsert\(|\.delete\(/);
+});
+
+test("öğrenci sonuç API'si yazma/güncelleme kimliğini URL veya istemci gövdesinden kabul etmez", async () => {
+  const route = await read(ROUTE_PATH);
+  assert.match(route, /export async function POST\(/);
+  assert.match(route, /export async function GET\(/);
+  assert.doesNotMatch(route, /export async function (PUT|PATCH|DELETE)\(/);
+  assert.doesNotMatch(route, /body\.studentId|body\.student_id|payload\.studentId|payload\.student_id/);
+});
