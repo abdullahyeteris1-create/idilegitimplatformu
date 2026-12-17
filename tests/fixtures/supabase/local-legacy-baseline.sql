@@ -29,7 +29,8 @@ create table public.exercise_results (
   score numeric,
   success_rate numeric,
   details jsonb not null default '{}'::jsonb,
-  completed_at timestamptz not null default now()
+  completed_at timestamptz not null default now(),
+  created_at timestamptz not null default now()
 );
 
 create table public.text_library (
