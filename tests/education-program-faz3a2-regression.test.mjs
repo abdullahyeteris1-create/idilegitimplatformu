@@ -78,7 +78,7 @@ test("FAZ 3A-2'de yeni migration olusturulmadi (dosya sayisi FAZ 3A-1'dekiyle ay
 
   // 2026-12-17: Parca Dedektifi ve mental aritmetik whitelist migration'lari
   // Güvenlik migration'i eklendi; bu test artık mevcut toplamı kontrol eder.
-  assert.equal(sqlFiles.length, 57);
+  assert.equal(sqlFiles.length, 58);
   assert.ok(sqlFiles.includes("20260725190000_start_education_program_task_rpc.sql"));
 
   const migrationSource = await read(
