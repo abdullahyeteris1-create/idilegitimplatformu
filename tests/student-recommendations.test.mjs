@@ -128,7 +128,7 @@ test("oyunlar insufficient_data ve balanced_practice fallback onerilerinde cikma
   const balanced = getStudentExerciseRecommendations([
     ...[80, 80, 80].map((score, i) => result("word-race", score, i)),
     ...[80, 80, 80].map((score, i) => result("two-side-focus", score, i + 3)),
-  ]);
+  ], new Date(Date.UTC(2026, 7, 11, 13)));
   assert.equal(balanced.recommendations.some((item) => item.exerciseSlug === "kelime-yarisi"), false);
   assert.equal(balanced.recommendations.some((item) => item.reasonCode === "balanced_practice"), true);
 });

@@ -353,9 +353,9 @@ test("15) bu duzeltme icin yeni bir migration/RPC dosyasi olusturulmadi", async 
   // 2026-07-31: Faz 1 parola hash altyapisi icin nullable alanlar eklendi (32).
   // 2026-08-04: kelime-yarisi tam entegrasyonu icin whitelist migration'i eklendi.
   // 2026-08-13: saray-dedektifi icin whitelist migration'i eklendi (43).
-  // 2026-08-13: anlik-goruntu whitelist migration'i eklendi (44).
-  // 2026-12-17: parca-dedektifi whitelist migration'i eklendi (45).
-  assert.equal(sqlFiles.length, 45);
+  // 2026-12-17: Parca Dedektifi ve mental aritmetik whitelist migration'lari
+  // ile toplam migration sayisi 46'ya ulasti.
+  assert.equal(sqlFiles.length, 46);
 });
 
 test("15) RPC dosyalarina (assign_education_program_template_v1 dahil) bu duzeltme icin dokunulmadi", async () => {

@@ -76,9 +76,9 @@ test("FAZ 3A-2'de yeni migration olusturulmadi (dosya sayisi FAZ 3A-1'dekiyle ay
   const files = await readdir(new URL("../supabase/migrations", import.meta.url));
   const sqlFiles = files.filter((name) => name.endsWith(".sql"));
 
-  // 2026-08-13: saray/anlik-goruntu whitelist'leri ve 2026-12-17 Parça
-  // Dedektifi whitelist migration'i sonrası migration sayısı 45'tir.
-  assert.equal(sqlFiles.length, 45);
+  // 2026-12-17: Parca Dedektifi ve mental aritmetik whitelist migration'lari
+  // ile toplam migration sayisi 46'ya ulasti.
+  assert.equal(sqlFiles.length, 46);
   assert.ok(sqlFiles.includes("20260725190000_start_education_program_task_rpc.sql"));
 
   const migrationSource = await read(

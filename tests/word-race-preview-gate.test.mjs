@@ -160,8 +160,8 @@ test("sunulan kopya kaynak prototiple ayni hash'e sahip (prototip degistirilmedi
   assert.equal(hash(copy), hash(source));
   assert.equal(
     hash(source),
-    // 2026-08-04: oyun ici araba boyutu kucultuldu (drawCar olcegi).
-    "54dac9367de5a211f06a93a8f9c78b1f9d08807e08b8bdbd7becaf70116ccf07",
+    // Kaynak prototipteki drawCar ve oynanis duzenlemeleri sonrasindaki sabit kaynak SHA-256.
+    "7e91aad831cbdd0803a693f34e5f786214ba674e91a7525bd1432ec0fad703ea",
   );
 });
 
