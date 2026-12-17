@@ -289,8 +289,8 @@ test("src/app/ogrenci/page.tsx artik karti dogrudan render ETMIYOR - kart Studen
 
 test("StudentPanelPreview odev kartini ana sutunda render eder ve recommendation akisina dokunmaz", async () => {
   const source = await readFile(STUDENT_PANEL_PREVIEW_URL, "utf8");
-  assert.match(source, /import \\{ TodaysProgramTasksCard \\} from "\\.\\/TodaysProgramTasksCard";/);
-  assert.match(source, /<TodaysProgramTasksCard\\/>/);
+  assert.ok(source.includes('import { TodaysProgramTasksCard } from "./TodaysProgramTasksCard";'));
+  assert.ok(source.includes("<TodaysProgramTasksCard/>"));
   assert.ok(source.indexOf("<TodaysProgramTasksCard/>") < source.indexOf("<section className={styles.statsGrid}"));
   assert.doesNotMatch(source, /<section className=\{styles\.panelRecommendation\}/);
   assert.ok(source.indexOf("<section className={styles.statsGrid}") < source.indexOf("<StudentRecommendationsCard/>"));
