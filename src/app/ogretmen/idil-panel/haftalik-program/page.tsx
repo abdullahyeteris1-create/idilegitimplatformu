@@ -1,6 +1,6 @@
 "use client";
 
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { TeacherOnly } from "@/components/auth/TeacherOnly";
@@ -121,12 +121,12 @@ const DEFAULT_FORM: ScheduleFormState = {
   notes: "",
 };
 
-function getSupabaseClient() {
+function getSupabaseClient(): SupabaseClient | null {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseAnonKey) {
-    throw new Error("Supabase environment variables are missing.");
+    return null;
   }
 
   return createClient(supabaseUrl, supabaseAnonKey);
@@ -361,14 +361,16 @@ function placeSchedulesInSlots(daySchedules: ScheduleRow[]) {
 }
 
 export default function WeeklyProgramPage() {
-  const supabase = useMemo(() => getSupabaseClient(), []);
+  const [supabase] = useState<SupabaseClient | null>(() => getSupabaseClient());
 
   const [weekStart, setWeekStart] = useState(() => getMonday(new Date()));
   const [students, setStudents] = useState<Student[]>([]);
   const [schedules, setSchedules] = useState<ScheduleRow[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(Boolean(supabase));
   const [isSaving, setIsSaving] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState(
+    supabase ? "" : "Haftalık ders programı için Supabase ortam ayarları gerekli.",
+  );
   const [successMessage, setSuccessMessage] = useState("");
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -405,6 +407,8 @@ export default function WeeklyProgramPage() {
   }, [schedules]);
 
   const loadStudents = useCallback(async () => {
+    if (!supabase) return;
+
     const { data, error } = await supabase
       .from("students")
       .select("id,name,class_name,is_active")
@@ -421,6 +425,11 @@ export default function WeeklyProgramPage() {
   }, [supabase]);
 
   const loadSchedules = useCallback(async () => {
+    if (!supabase) {
+      setIsLoading(false);
+      return;
+    }
+
     await Promise.resolve();
 
     setIsLoading(true);
@@ -524,6 +533,11 @@ export default function WeeklyProgramPage() {
   }
 
   async function hasScheduleConflict() {
+    if (!supabase) {
+      setErrorMessage("Haftalık ders programı için Supabase ortam ayarları gerekli.");
+      return null;
+    }
+
     const { data, error } = await supabase
       .from("schedules")
       .select("id,student_id,course_id,lesson_date,start_time,end_time,status,notes")
@@ -549,6 +563,11 @@ export default function WeeklyProgramPage() {
 
     if (!form.student_id) {
       setErrorMessage("Lütfen öğrenci seçin.");
+      return;
+    }
+
+    if (!supabase) {
+      setErrorMessage("Haftalık ders programı için Supabase ortam ayarları gerekli.");
       return;
     }
 
@@ -623,6 +642,11 @@ export default function WeeklyProgramPage() {
   async function handleStatusChange(id: string, status: ScheduleStatus) {
     clearMessages();
 
+    if (!supabase) {
+      setErrorMessage("Haftalık ders programı için Supabase ortam ayarları gerekli.");
+      return;
+    }
+
     setSchedules((previous) =>
       previous.map((schedule) =>
         schedule.id === id ? { ...schedule, status } : schedule,
@@ -654,6 +678,11 @@ export default function WeeklyProgramPage() {
   ) {
     clearMessages();
 
+    if (!supabase) {
+      setErrorMessage("Haftalık ders programı için Supabase ortam ayarları gerekli.");
+      return;
+    }
+
     const visibleNotes = getVisibleNotes(schedule);
     const slotIndex = getSlotIndex(schedule) ?? fallbackSlotIndex;
     const newNotes = buildNotes(lessonDay, slotIndex, visibleNotes);
@@ -684,6 +713,11 @@ export default function WeeklyProgramPage() {
 
   async function handleDelete(schedule: ScheduleRow) {
     clearMessages();
+
+    if (!supabase) {
+      setErrorMessage("Haftalık ders programı için Supabase ortam ayarları gerekli.");
+      return;
+    }
 
     const studentName = getStudentName(schedule, students);
 
