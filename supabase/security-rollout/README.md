@@ -2,6 +2,8 @@
 
 Bu klasördeki SQL dosyaları **manuel rollout adımlarıdır**; `supabase/migrations` içine konmadıkları için `db push` tarafından otomatik uygulanmazlar. Her adım production öncesi yedek, change window, onay ve salt okunur ön kontrol gerektirir. Hiçbir geri alma öğrenci veya sonuç tablolarına anon erişimi geri açmaz.
 
+supabase/migrations/20261217140000_harden_public_schema_access.sql mevcut güvenlik dalındaki eski all-at-once migration’dır; bu runbook ile birlikte uygulanmamalı, çünkü onay ve bağımlılık kapılarını atlar. Runbook SQL’leri manuel çalıştırılırsa Supabase CLI migration geçmişine otomatik kayıt olmaz. Resmî takip aracı, şema adımı gerçekten uygulandıktan sonra supabase migration repair <version> --status applied --remote komutudur; bu aşamada komut çalıştırılmadı. Production’daki eski/eksik migration history uzlaşması bitmeden db push güvenli değildir.
+
 | Adım | SQL | Tablolar / kapsam | Ön koşul |
 |---|---|---|---|
 | A | `01_content_tables.sql` | `text_library`, `question_library`, `reading_tests` | Öğrenci okuma ve içerik yönetimi yolları sunucu API’sine taşınmış olmalı. |
