@@ -107,6 +107,19 @@ const ALLOWLIST_METADATA: readonly AllowlistMetadata[] = [
     defaultSettings: { gridSize: 13, soundEnabled: true },
   },
   {
+    exerciseSlug: "parca-dedektifi",
+    assignmentEligible: true,
+    integrationStatus: "ready",
+    supportsLevel: false,
+    supportsSpeed: false,
+    settingsSchema: {
+      puzzleType: { kind: "enum", values: ["swap", "rotate", "slide"] },
+      category: { kind: "enum", values: ["Tümü", "Ulaşım", "Doğa", "Gizemli Dünyalar", "Hayvanlar", "Masal Dünyası", "Spor", "Deniz Altı", "Uzay", "Yiyecekler", "Şehirler"] },
+      pieces: { kind: "enum", values: [4, 9, 16, 25, 36, 49, 64, 81, 100, 144, 225, 400] },
+    },
+    defaultSettings: { puzzleType: "swap", category: "Tümü", pieces: 16 },
+  },
+  {
     exerciseSlug: "ayni-olani-yakala",
     assignmentEligible: true,
     integrationStatus: "ready",

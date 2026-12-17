@@ -14,6 +14,7 @@ export type ExerciseType =
   | "letter-number-counting-focus"
   | "card-matching"
   | "visual-puzzle"
+  | "parca-dedektifi"
   | "eye-brain"
   | "word-guess"
   | "catch-same"

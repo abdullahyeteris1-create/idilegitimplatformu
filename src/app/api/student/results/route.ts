@@ -273,6 +273,17 @@ const DETAIL_SCHEMAS: Record<string, Record<string, DetailRule>> = {
     scoreRule: { type: "string", maxLength: 120 },
     maxLevel: { type: "integer", min: 1, max: 5 },
   },
+  "parca-dedektifi": {
+    puzzleType: { type: "string", values: ["swap", "rotate", "slide"] },
+    imageId: { type: "string", maxLength: 100 },
+    imageTitle: { type: "string", maxLength: 160 },
+    category: { type: "string", maxLength: 80 },
+    pieceCount: { type: "integer", min: 4, max: 400 },
+    moveCount: { type: "integer", min: 0, max: 100_000 },
+    hintCount: { type: "integer", min: 0, max: 100_000 },
+    referenceViewCount: { type: "integer", min: 0, max: 100_000 },
+    completedPercent: { type: "integer", min: 0, max: 100 },
+  },
   "focused-reading": {
     category: { type: "string", maxLength: 80 },
     textTitle: { type: "string", maxLength: 160 },

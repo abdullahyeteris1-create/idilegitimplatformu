@@ -1,0 +1,429 @@
+[
+  {
+    "id": "historic-tram",
+    "title": "Nostaljik Tramvay",
+    "category": "Ulaşım",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/historic-tram.webp"
+  },
+  {
+    "id": "fairy-garden",
+    "title": "Peri Bahçesi",
+    "category": "Masal Dünyası",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/fairy-garden.webp"
+  },
+  {
+    "id": "savanna",
+    "title": "Afrika Savanası",
+    "category": "Hayvanlar",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/savanna.webp"
+  },
+  {
+    "id": "fjord",
+    "title": "Fiyort Manzarası",
+    "category": "Doğa",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/fjord.webp"
+  },
+  {
+    "id": "duck-cottage",
+    "title": "Nilüfer Gölü",
+    "category": "Doğa",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/duck-cottage.webp"
+  },
+  {
+    "id": "penguin-family",
+    "title": "Penguen Ailesi",
+    "category": "Hayvanlar",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/penguin-family.webp"
+  },
+  {
+    "id": "elephants",
+    "title": "Fil Ailesi",
+    "category": "Hayvanlar",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/elephants.webp"
+  },
+  {
+    "id": "shell-castle",
+    "title": "Deniz Altı Krallığı",
+    "category": "Deniz Altı",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/shell-castle.webp"
+  },
+  {
+    "id": "clownfish",
+    "title": "Palyaço Balığı",
+    "category": "Deniz Altı",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/clownfish.webp"
+  },
+  {
+    "id": "jellyfish",
+    "title": "Denizanası Dünyası",
+    "category": "Deniz Altı",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/jellyfish.webp"
+  },
+  {
+    "id": "storybook-town",
+    "title": "Masal Meydanı",
+    "category": "Şehirler",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/storybook-town.webp"
+  },
+  {
+    "id": "cherry-park",
+    "title": "Kiraz Çiçekleri",
+    "category": "Doğa",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/cherry-park.webp"
+  },
+  {
+    "id": "honeybee",
+    "title": "Bal Arısı",
+    "category": "Hayvanlar",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/honeybee.webp"
+  },
+  {
+    "id": "moon-village",
+    "title": "Ay Işığı Gözlemevi",
+    "category": "Uzay",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/moon-village.webp"
+  },
+  {
+    "id": "autumn-trail",
+    "title": "Sonbahar Yolu",
+    "category": "Doğa",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/autumn-trail.webp"
+  },
+  {
+    "id": "earth-orbit",
+    "title": "Uzaydan Dünya",
+    "category": "Uzay",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/earth-orbit.webp"
+  },
+  {
+    "id": "enchanted-greenhouse",
+    "title": "Sihirli Sera",
+    "category": "Gizemli Dünyalar",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/enchanted-greenhouse.webp"
+  },
+  {
+    "id": "mosaic-courtyard",
+    "title": "Renkli Avlu",
+    "category": "Şehirler",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/mosaic-courtyard.webp"
+  },
+  {
+    "id": "mosaic-stairs",
+    "title": "Mozaik Merdivenler",
+    "category": "Şehirler",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/mosaic-stairs.webp"
+  },
+  {
+    "id": "flower-bicycle",
+    "title": "Çiçekli Bisiklet",
+    "category": "Ulaşım",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/flower-bicycle.webp"
+  },
+  {
+    "id": "airplane",
+    "title": "Bulutların Üstünde",
+    "category": "Ulaşım",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/airplane.webp"
+  },
+  {
+    "id": "picnic",
+    "title": "Piknik Sepeti",
+    "category": "Yiyecekler",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/picnic.webp"
+  },
+  {
+    "id": "sweet-bakery",
+    "title": "Tatlı Dükkânı",
+    "category": "Yiyecekler",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/sweet-bakery.webp"
+  },
+  {
+    "id": "vegetable-market",
+    "title": "Sebze Pazarı",
+    "category": "Yiyecekler",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/vegetable-market.webp"
+  },
+  {
+    "id": "swimming",
+    "title": "Yüzme Havuzu",
+    "category": "Spor",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/swimming.webp"
+  },
+  {
+    "id": "ice-skating",
+    "title": "Buz Pateni",
+    "category": "Spor",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/ice-skating.webp"
+  },
+  {
+    "id": "running-track",
+    "title": "Atletizm Pisti",
+    "category": "Spor",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/running-track.webp"
+  },
+  {
+    "id": "panda",
+    "title": "Bambu Ormanı",
+    "category": "Hayvanlar",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/panda.webp"
+  },
+  {
+    "id": "lake",
+    "title": "Dağ Gölü",
+    "category": "Doğa",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/lake.webp"
+  },
+  {
+    "id": "space",
+    "title": "Yıldız Gezgini",
+    "category": "Uzay",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/space.webp"
+  },
+  {
+    "id": "reef",
+    "title": "Mercan Bahçesi",
+    "category": "Deniz Altı",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/reef.webp"
+  },
+  {
+    "id": "castle",
+    "title": "Gökkuşağı Şatosu",
+    "category": "Masal Dünyası",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/castle.webp"
+  },
+  {
+    "id": "istanbul",
+    "title": "Boğaz Gezisi",
+    "category": "Şehirler",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/istanbul.webp"
+  },
+  {
+    "id": "books",
+    "title": "Sihirli Kitapçı",
+    "category": "Gizemli Dünyalar",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/books.webp"
+  },
+  {
+    "id": "tiger",
+    "title": "Ormanın Kaplanı",
+    "category": "Hayvanlar",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/tiger.webp"
+  },
+  {
+    "id": "flamingos",
+    "title": "Flamingo Gölü",
+    "category": "Hayvanlar",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/flamingos.webp"
+  },
+  {
+    "id": "squirrel",
+    "title": "Sincabın Ormanı",
+    "category": "Hayvanlar",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/squirrel.webp"
+  },
+  {
+    "id": "fox",
+    "title": "Sonbahar Tilkisi",
+    "category": "Hayvanlar",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/fox.webp"
+  },
+  {
+    "id": "alpine-lake",
+    "title": "Karlı Dağlar",
+    "category": "Doğa",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/alpine-lake.webp"
+  },
+  {
+    "id": "parrot",
+    "title": "Papağan Bahçesi",
+    "category": "Hayvanlar",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/parrot.webp"
+  },
+  {
+    "id": "lavender",
+    "title": "Lavanta Tarlası",
+    "category": "Doğa",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/lavender.webp"
+  },
+  {
+    "id": "waterfall",
+    "title": "Orman Şelalesi",
+    "category": "Doğa",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/waterfall.webp"
+  },
+  {
+    "id": "woodland-village",
+    "title": "Orman Köyü",
+    "category": "Masal Dünyası",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/woodland-village.webp"
+  },
+  {
+    "id": "sea-turtle",
+    "title": "Mercan Resifi",
+    "category": "Deniz Altı",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/sea-turtle.webp"
+  },
+  {
+    "id": "kingfisher",
+    "title": "Yalıçapkını",
+    "category": "Hayvanlar",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/kingfisher.webp"
+  },
+  {
+    "id": "winter-village",
+    "title": "Kış Masalı",
+    "category": "Masal Dünyası",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/winter-village.webp"
+  },
+  {
+    "id": "butterfly",
+    "title": "Kelebek Bahçesi",
+    "category": "Hayvanlar",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/butterfly.webp"
+  },
+  {
+    "id": "fishing-village",
+    "title": "Renkli Liman",
+    "category": "Şehirler",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/fishing-village.webp"
+  },
+  {
+    "id": "floating-islands",
+    "title": "Gökyüzü Adaları",
+    "category": "Gizemli Dünyalar",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/floating-islands.webp"
+  },
+  {
+    "id": "balloons",
+    "title": "Kapadokya Balonları",
+    "category": "Ulaşım",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/balloons.webp"
+  },
+  {
+    "id": "flower-market",
+    "title": "Çiçek Pazarı",
+    "category": "Şehirler",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/flower-market.webp"
+  },
+  {
+    "id": "sunflowers",
+    "title": "Ayçiçeği Bahçesi",
+    "category": "Doğa",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/sunflowers.webp"
+  },
+  {
+    "id": "steam-train",
+    "title": "Dağ Treni",
+    "category": "Ulaşım",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/steam-train.webp"
+  },
+  {
+    "id": "sailboats",
+    "title": "Yelkenliler",
+    "category": "Ulaşım",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/sailboats.webp"
+  },
+  {
+    "id": "rocket",
+    "title": "Roket Yolculuğu",
+    "category": "Uzay",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/rocket.webp"
+  },
+  {
+    "id": "red-car",
+    "title": "Kırmızı Otomobil",
+    "category": "Ulaşım",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/red-car.webp"
+  },
+  {
+    "id": "fruit-basket",
+    "title": "Meyve Sepeti",
+    "category": "Yiyecekler",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/fruit-basket.webp"
+  },
+  {
+    "id": "treasure-island",
+    "title": "Hazine Adası",
+    "category": "Gizemli Dünyalar",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/treasure-island.webp"
+  },
+  {
+    "id": "observatory",
+    "title": "Yıldız Gözlemevi",
+    "category": "Uzay",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/observatory.webp"
+  },
+  {
+    "id": "basketball",
+    "title": "Basketbol Sahası",
+    "category": "Spor",
+    "style": "photo",
+    "src": "/exercise-visuals/parca-dedektifi/images/basketball.webp"
+  },
+  {
+    "id": "library",
+    "title": "Renkli Kütüphane",
+    "category": "Gizemli Dünyalar",
+    "style": "illustration",
+    "src": "/exercise-visuals/parca-dedektifi/images/library.webp"
+  }
+]

@@ -30,6 +30,7 @@ const EXERCISE_TITLES: Record<ExerciseType, string> = {
   "letter-number-counting-focus": "Harf / Rakam Sayma Odak Çalışması",
   "card-matching": "Kart Eşleştirme Çalışması",
   "visual-puzzle": "Görsel Puzzle Çalışması",
+  "parca-dedektifi": "Parça Dedektifi",
   "eye-brain": "Göz Beyin Çalışması",
   "word-guess": "Kelime Tahmin",
   "catch-same": "Aynı Olanı Yakala",
