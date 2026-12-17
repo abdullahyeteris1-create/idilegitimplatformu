@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 const TABLES = { texts: process.env.NEXT_PUBLIC_SUPABASE_TEXT_LIBRARY_TABLE ?? "text_library", questions: process.env.NEXT_PUBLIC_SUPABASE_QUESTION_LIBRARY_TABLE ?? "question_library" } as const;
 type Key = keyof typeof TABLES;
 const TEXT_FIELDS = new Set(["id", "title", "category", "content", "is_active", "education_level", "created_at", "updated_at"]);
-const QUESTION_FIELDS = new Set(["id", "text_id", "question", "options", "correct_answer", "explanation", "is_active", "question_order", "created_at", "updated_at", "question_type"]);
+const QUESTION_FIELDS = new Set(["id", "text_id", "question", "options", "correct_answer", "explanation", "is_active", "created_at", "updated_at"]);
 const response = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
 const keyOf = (key: string): key is Key => Object.hasOwn(TABLES, key);
 
