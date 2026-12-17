@@ -1,4 +1,7 @@
-﻿begin;
+begin;
+
+-- Legacy all-at-once migration. Do not use when following supabase/security-rollout;
+-- applying it bypasses the staged dependency gates documented there.
 
 -- Remove implicit Data API access for anonymous clients across the exposed schema.
 revoke all privileges on all tables in schema public from anon;
