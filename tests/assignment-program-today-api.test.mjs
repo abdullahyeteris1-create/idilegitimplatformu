@@ -287,9 +287,11 @@ test("src/app/ogrenci/page.tsx artik karti dogrudan render ETMIYOR - kart Studen
   assert.match(source, /<StudentPanelPreview\s*\n\s*showReadingTestsCard=\{true\}\s*\n\s*showStatisticsCard=\{true\}/);
 });
 
-test("StudentPanelPreview dashboard akisini seviye karti icinde recommendation sirasi ile render ediyor", async () => {
+test("StudentPanelPreview odev kartini ana sutunda render eder ve recommendation akisina dokunmaz", async () => {
   const source = await readFile(STUDENT_PANEL_PREVIEW_URL, "utf8");
-  assert.doesNotMatch(source, /TodaysProgramTasksCard/);
+  assert.match(source, /import \\{ TodaysProgramTasksCard \\} from "\\.\\/TodaysProgramTasksCard";/);
+  assert.match(source, /<TodaysProgramTasksCard\\/>/);
+  assert.ok(source.indexOf("<TodaysProgramTasksCard/>") < source.indexOf("<section className={styles.statsGrid}"));
   assert.doesNotMatch(source, /<section className=\{styles\.panelRecommendation\}/);
   assert.ok(source.indexOf("<section className={styles.statsGrid}") < source.indexOf("<StudentRecommendationsCard/>"));
   assert.match(source, /<LevelCard xpSnapshot=\{safeXpSnapshot\} lastReward=\{lastReward\} recommendation=\{panelRecommendation\}\/\>/);
