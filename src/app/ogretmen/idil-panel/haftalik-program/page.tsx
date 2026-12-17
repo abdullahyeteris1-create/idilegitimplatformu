@@ -1,6 +1,5 @@
 "use client";
 
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { TeacherOnly } from "@/components/auth/TeacherOnly";
@@ -121,15 +120,21 @@ const DEFAULT_FORM: ScheduleFormState = {
   notes: "",
 };
 
-function getSupabaseClient(): SupabaseClient | null {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+async function getAdminRows(query: Record<string, string>): Promise<Record<string, unknown>[]> {
+  const params = new URLSearchParams(query);
+  const response = await fetch(`/api/admin/idil-panel-data?${params}`, { credentials: "same-origin", cache: "no-store" });
+  if (!response.ok) throw new Error("Veriler alınamadı.");
+  const payload = await response.json() as { rows?: Record<string, unknown>[] };
+  if (!Array.isArray(payload.rows)) throw new Error("Veriler alınamadı.");
+  return payload.rows;
+}
 
-  if (!supabaseUrl || !supabaseAnonKey) {
-    return null;
-  }
-
-  return createClient(supabaseUrl, supabaseAnonKey);
+async function writeAdminSchedule(operation: string, values: Record<string, unknown>, id?: string): Promise<void> {
+  const response = await fetch("/api/admin/idil-panel-data", {
+    method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ table: "schedules", operation, ...(id ? { id } : {}), values }),
+  });
+  if (!response.ok) throw new Error("İşlem tamamlanamadı.");
 }
 
 function toDateInputValue(date: Date) {
@@ -361,16 +366,12 @@ function placeSchedulesInSlots(daySchedules: ScheduleRow[]) {
 }
 
 export default function WeeklyProgramPage() {
-  const [supabase] = useState<SupabaseClient | null>(() => getSupabaseClient());
-
   const [weekStart, setWeekStart] = useState(() => getMonday(new Date()));
   const [students, setStudents] = useState<Student[]>([]);
   const [schedules, setSchedules] = useState<ScheduleRow[]>([]);
-  const [isLoading, setIsLoading] = useState(Boolean(supabase));
+  const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [errorMessage, setErrorMessage] = useState(
-    supabase ? "" : "Haftalık ders programı için Supabase ortam ayarları gerekli.",
-  );
+  const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -407,29 +408,16 @@ export default function WeeklyProgramPage() {
   }, [schedules]);
 
   const loadStudents = useCallback(async () => {
-    if (!supabase) return;
-
-    const { data, error } = await supabase
-      .from("students")
-      .select("id,name,class_name,is_active")
-      .eq("is_active", true)
-      .order("name", { ascending: true });
-
-    if (error) {
+    try {
+      const rows = await getAdminRows({ table: "students", activeOnly: "true", minimal: "true" });
+      setStudents(rows as Student[]);
+    } catch (error) {
       console.error("students load error", error);
       setErrorMessage("Öğrenci listesi alınamadı.");
-      return;
     }
-
-    setStudents((data ?? []) as Student[]);
-  }, [supabase]);
+  }, []);
 
   const loadSchedules = useCallback(async () => {
-    if (!supabase) {
-      setIsLoading(false);
-      return;
-    }
-
     await Promise.resolve();
 
     setIsLoading(true);
@@ -438,42 +426,18 @@ export default function WeeklyProgramPage() {
     const startDate = toDateInputValue(weekStart);
     const endDate = toDateInputValue(weekEnd);
 
-    const { data, error } = await supabase
-      .from("schedules")
-      .select(
-        `
-        id,
-        student_id,
-        course_id,
-        lesson_date,
-        start_time,
-        end_time,
-        status,
-        notes,
-        created_at,
-        updated_at,
-        students (
-          name,
-          class_name
-        )
-      `,
-      )
-      .gte("lesson_date", startDate)
-      .lte("lesson_date", endDate)
-      .order("lesson_date", { ascending: true })
-      .order("start_time", { ascending: true });
-
-    if (error) {
+    try {
+      const rows = await getAdminRows({ table: "schedules", startDate, endDate, withStudent: "true" });
+      setSchedules(rows as ScheduleRow[]);
+    } catch (error) {
       console.error("schedules load error", error);
       setErrorMessage("Haftalık program alınamadı.");
       setSchedules([]);
       setIsLoading(false);
       return;
     }
-
-    setSchedules((data ?? []) as ScheduleRow[]);
     setIsLoading(false);
-  }, [supabase, weekEnd, weekStart]);
+  }, [weekEnd, weekStart]);
 
   useEffect(() => {
     void Promise.resolve().then(loadStudents);
@@ -533,218 +497,18 @@ export default function WeeklyProgramPage() {
   }
 
   async function hasScheduleConflict() {
-    if (!supabase) {
-      setErrorMessage("Haftalık ders programı için Supabase ortam ayarları gerekli.");
-      return null;
-    }
-
-    const { data, error } = await supabase
-      .from("schedules")
-      .select("id,student_id,course_id,lesson_date,start_time,end_time,status,notes")
-      .eq("lesson_date", form.lesson_date);
-
-    if (error) {
-      console.error("schedule conflict check error", error);
-      setErrorMessage("Ders satırı kontrol edilemedi.");
-      return null;
-    }
-
-    const sameDaySchedules = ((data ?? []) as ScheduleRow[]).filter(
-      (schedule) => schedule.id !== editingSchedule?.id,
-    );
-    const slots = placeSchedulesInSlots(sameDaySchedules);
-
-    return slots[form.slotIndex] !== null;
+    try { const rows=await getAdminRows({table:"schedules",startDate:form.lesson_date,endDate:form.lesson_date}); const same=(rows as unknown as ScheduleRow[]).filter(x=>x.id!==editingSchedule?.id); return placeSchedulesInSlots(same)[form.slotIndex]!==null; }
+    catch(error){ console.error("schedule conflict check error",error); setErrorMessage("Ders sat?r? kontrol edilemedi."); return null; }
   }
-
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    clearMessages();
-
-    if (!form.student_id) {
-      setErrorMessage("Lütfen öğrenci seçin.");
-      return;
-    }
-
-    if (!supabase) {
-      setErrorMessage("Haftalık ders programı için Supabase ortam ayarları gerekli.");
-      return;
-    }
-
-    if (!form.lesson_date || !form.start_time || !form.end_time) {
-      setErrorMessage("Lütfen tarih ve saat bilgilerini doldurun.");
-      return;
-    }
-
-    if (form.start_time >= form.end_time) {
-      setErrorMessage("Bitiş saati başlangıç saatinden sonra olmalı.");
-      return;
-    }
-
-    setIsSaving(true);
-
-    const hasConflict = await hasScheduleConflict();
-
-    if (hasConflict === null) {
-      setIsSaving(false);
-      return;
-    }
-
-    if (hasConflict) {
-      setErrorMessage("Bu satirda zaten bir ders var.");
-      setIsSaving(false);
-      return;
-    }
-
-    const payload = {
-      student_id: form.student_id,
-      course_id: null,
-      lesson_date: form.lesson_date,
-      start_time: form.start_time,
-      end_time: form.end_time,
-      status: form.status,
-      notes: buildNotes(form.lesson_day, form.slotIndex, form.notes),
-      updated_at: new Date().toISOString(),
-    };
-
-    if (editingSchedule) {
-      const { error } = await supabase
-        .from("schedules")
-        .update(payload)
-        .eq("id", editingSchedule.id);
-
-      if (error) {
-        console.error("schedule update error", error);
-        setErrorMessage("Ders güncellenemedi.");
-        setIsSaving(false);
-        return;
-      }
-
-      setSuccessMessage("Ders programı güncellendi.");
-    } else {
-      const { error } = await supabase.from("schedules").insert(payload);
-
-      if (error) {
-        console.error("schedule create error", error);
-        setErrorMessage("Ders programa eklenemedi.");
-        setIsSaving(false);
-        return;
-      }
-
-      setSuccessMessage("Ders programa eklendi.");
-    }
-
-    setIsSaving(false);
-    closeModal();
-    await loadSchedules();
+  async function handleSubmit(event:React.FormEvent<HTMLFormElement>){
+    event.preventDefault(); clearMessages(); if(!form.student_id){setErrorMessage("L?tfen ??renci se?in.");return;} if(!form.lesson_date||!form.start_time||!form.end_time){setErrorMessage("L?tfen tarih ve saat bilgilerini doldurun.");return;} if(form.start_time>=form.end_time){setErrorMessage("Biti? saati ba?lang?? saatinden sonra olmal?.");return;}
+    setIsSaving(true); const conflict=await hasScheduleConflict(); if(conflict===null||conflict){if(conflict)setErrorMessage("Bu sat?rda zaten bir ders var.");setIsSaving(false);return;}
+    const payload={student_id:form.student_id,course_id:null,lesson_date:form.lesson_date,start_time:form.start_time,end_time:form.end_time,status:form.status,notes:buildNotes(form.lesson_day,form.slotIndex,form.notes),updated_at:new Date().toISOString()};
+    try{await writeAdminSchedule(editingSchedule?"update":"insert",payload,editingSchedule?.id);setSuccessMessage(editingSchedule?"Ders program? g?ncellendi.":"Ders programa eklendi.");closeModal();await loadSchedules();}catch(error){console.error("schedule save error",error);setErrorMessage("Ders program? kaydedilemedi.");}finally{setIsSaving(false);}
   }
-
-  async function handleStatusChange(id: string, status: ScheduleStatus) {
-    clearMessages();
-
-    if (!supabase) {
-      setErrorMessage("Haftalık ders programı için Supabase ortam ayarları gerekli.");
-      return;
-    }
-
-    setSchedules((previous) =>
-      previous.map((schedule) =>
-        schedule.id === id ? { ...schedule, status } : schedule,
-      ),
-    );
-
-    const { error } = await supabase
-      .from("schedules")
-      .update({
-        status,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", id);
-
-    if (error) {
-      console.error("schedule status update error", error);
-      setErrorMessage("Durum güncellenemedi.");
-      await loadSchedules();
-      return;
-    }
-
-    setSuccessMessage("Ders durumu güncellendi.");
-  }
-
-  async function handleLessonDayChange(
-    schedule: ScheduleRow,
-    lessonDay: string,
-    fallbackSlotIndex = 0,
-  ) {
-    clearMessages();
-
-    if (!supabase) {
-      setErrorMessage("Haftalık ders programı için Supabase ortam ayarları gerekli.");
-      return;
-    }
-
-    const visibleNotes = getVisibleNotes(schedule);
-    const slotIndex = getSlotIndex(schedule) ?? fallbackSlotIndex;
-    const newNotes = buildNotes(lessonDay, slotIndex, visibleNotes);
-
-    setSchedules((previous) =>
-      previous.map((item) =>
-        item.id === schedule.id ? { ...item, notes: newNotes } : item,
-      ),
-    );
-
-    const { error } = await supabase
-      .from("schedules")
-      .update({
-        notes: newNotes,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", schedule.id);
-
-    if (error) {
-      console.error("lesson day update error", error);
-      setErrorMessage("Ders günü güncellenemedi.");
-      await loadSchedules();
-      return;
-    }
-
-    setSuccessMessage("Ders günü güncellendi.");
-  }
-
-  async function handleDelete(schedule: ScheduleRow) {
-    clearMessages();
-
-    if (!supabase) {
-      setErrorMessage("Haftalık ders programı için Supabase ortam ayarları gerekli.");
-      return;
-    }
-
-    const studentName = getStudentName(schedule, students);
-
-    const confirmed = window.confirm(
-      `${studentName} öğrencisinin ${formatTime(
-        schedule.start_time,
-      )} dersini programdan silmek istiyor musunuz?`,
-    );
-
-    if (!confirmed) {
-      return;
-    }
-
-    const { error } = await supabase
-      .from("schedules")
-      .delete()
-      .eq("id", schedule.id);
-
-    if (error) {
-      console.error("schedule delete error", error);
-      setErrorMessage("Ders silinemedi.");
-      return;
-    }
-
-    setSuccessMessage("Ders programdan silindi.");
-    await loadSchedules();
-  }
+  async function handleStatusChange(id:string,status:ScheduleStatus){clearMessages();try{await writeAdminSchedule("update",{status,updated_at:new Date().toISOString()},id);setSchedules(p=>p.map(x=>x.id===id?{...x,status}:x));setSuccessMessage("Ders durumu g?ncellendi.");}catch(error){console.error("schedule status update error",error);setErrorMessage("Durum g?ncellenemedi.");await loadSchedules();}}
+  async function handleLessonDayChange(schedule:ScheduleRow,lessonDay:string,fallbackSlotIndex=0){clearMessages();const slotIndex=getSlotIndex(schedule)??fallbackSlotIndex;const notes=buildNotes(lessonDay,slotIndex,getVisibleNotes(schedule));try{await writeAdminSchedule("update",{notes,updated_at:new Date().toISOString()},schedule.id);setSchedules(p=>p.map(x=>x.id===schedule.id?{...x,notes}:x));setSuccessMessage("Ders g?n? g?ncellendi.");}catch(error){console.error("lesson day update error",error);setErrorMessage("Ders g?n? g?ncellenemedi.");await loadSchedules();}}
+  async function handleDelete(schedule:ScheduleRow){clearMessages();const studentName=getStudentName(schedule,students);const confirmed=window.confirm(`${studentName} ??rencisinin ${formatTime(schedule.start_time)} dersini programdan silmek istiyor musunuz?`);if(!confirmed)return;try{await writeAdminSchedule("delete",{},schedule.id);setSuccessMessage("Ders programdan silindi.");await loadSchedules();}catch(error){console.error("schedule delete error",error);setErrorMessage("Ders silinemedi.");}}
 
   return (
     <AppShell

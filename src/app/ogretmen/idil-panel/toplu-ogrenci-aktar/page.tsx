@@ -7,7 +7,6 @@ import { AppShell } from "@/components/layout/AppShell";
 import { PanelCard } from "@/components/ui/PanelCard";
 import { TEACHER_NAV_ITEMS } from "@/lib/constants/teacherNavigation";
 import { generateStudentPassword } from "@/lib/students/studentStorage";
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type CsvColumn =
   | "name"
@@ -59,7 +58,6 @@ const REQUIRED_COLUMNS: CsvColumn[] = [
   "notes",
 ];
 
-const STUDENTS_TABLE = process.env.NEXT_PUBLIC_SUPABASE_STUDENTS_TABLE ?? "students";
 
 function cleanCell(value: string | undefined): string {
   return (value ?? "").replace(/^\uFEFF/, "").trim();
@@ -206,23 +204,10 @@ async function readCsvFile(file: File): Promise<string> {
 }
 
 async function fetchExistingUsernames(): Promise<Set<string>> {
-  const supabase = getSupabaseBrowserClient();
-
-  if (!supabase) {
-    throw new Error("Supabase bağlantısı bulunamadı. Ortam değişkenlerini kontrol edin.");
-  }
-
-  const { data, error } = await supabase.from(STUDENTS_TABLE).select("username");
-
-  if (error) {
-    throw new Error("Mevcut kullanıcı adları alınamadı.");
-  }
-
-  return new Set(
-    (data ?? [])
-      .map((row) => (typeof row.username === "string" ? normalizeUsernameLookup(row.username) : ""))
-      .filter(Boolean),
-  );
+  const response = await fetch("/api/admin/students", { credentials: "same-origin", cache: "no-store" });
+  if (!response.ok) throw new Error("Mevcut kullan?c? adlar? al?namad?.");
+  const payload = await response.json() as { students?: { username?: string }[] };
+  return new Set((payload.students ?? []).map((row) => typeof row.username === "string" ? normalizeUsernameLookup(row.username) : "").filter(Boolean));
 }
 
 function buildPreviewRows(csvText: string, existingUsernames: Set<string>): PreviewRow[] {

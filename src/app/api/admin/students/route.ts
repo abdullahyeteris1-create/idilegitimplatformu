@@ -92,6 +92,33 @@ function mapStudentResponse(row: Record<string, unknown>) {
   };
 }
 
+/** All student rows are returned only to the existing signed administrator session. */
+export async function GET(request: NextRequest) {
+  if (!isAdminSessionValid(request)) {
+    return errorResponse("Yetkisiz erişim.", 401);
+  }
+
+  const supabase = getSupabaseServerClient();
+  if (!supabase) return errorResponse("Sunucu yapılandırması eksik.", 500);
+
+  const username = request.nextUrl.searchParams.get("username")?.trim();
+  let query = supabase
+    .from(STUDENTS_TABLE)
+    .select("id,name,username,class_name,parent_name,phone,parent_email,birth_date,is_active,status,education_status,education_level,assignment_mode,education_start_date,access_end_date,created_at,notes")
+    .order("created_at", { ascending: false });
+  if (username) query = query.eq("username", username);
+
+  const { data, error } = await query;
+  if (error || !Array.isArray(data)) {
+    console.error("Admin student list failed", { code: error?.code ?? "unknown" });
+    return errorResponse("Öğrenci listesi alınamadı.", 500);
+  }
+
+  return NextResponse.json({ ok: true, students: data.map((row) => mapStudentResponse(row as Record<string, unknown>)) }, {
+    headers: { "Cache-Control": "private, no-store" },
+  });
+}
+
 export async function POST(request: NextRequest) {
   if (!isAdminSessionValid(request)) {
     return errorResponse("Yetkisiz erişim.", 401);
