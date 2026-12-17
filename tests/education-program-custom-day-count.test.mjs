@@ -65,6 +65,7 @@ test("assignment RPC repair yalnız whitelist'i günceller ve custom day_count g
   const baseSource = await read(BASE_ASSIGNMENT_MIGRATION_PATH);
 
   assert.match(source, /regexp_replace/);
+  assert.doesNotMatch(source, /,\s*'n'\s*\)\s*;/, "newline-sensitive regexp cannot match a multiline IN list");
   assert.match(baseSource, /v_template\.day_count/);
   assert.match(baseSource, /v_template\.day_count \* 5/);
   assert.match(baseSource, /v_template\.day_count < 1 or v_template\.day_count > 60/);

@@ -53,8 +53,7 @@ begin
     't[[:space:]]*\.[[:space:]]*exercise_slug[[:space:]]+not[[:space:]]+in[[:space:]]*\([^)]*\)',
     v_whitelist,
     1,
-    1,
-    'n'
+    1
   );
 
   if v_updated_definition = v_definition then
