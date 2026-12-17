@@ -134,6 +134,9 @@ function getExerciseTitle(type: ExerciseType): string {
   if (type === "visual-puzzle") {
     return "Gorsel Puzzle Calismasi";
   }
+  if (type === "parca-dedektifi") {
+    return "Parca Dedektifi";
+  }
 
   if (type === "eye-brain") {
     return "Göz Beyin Çalışması";
@@ -226,6 +229,7 @@ export function StudentDetailClient() {
       "letter-number-counting-focus",
       "card-matching",
       "visual-puzzle",
+      "parca-dedektifi",
       "eye-brain",
       "word-guess",
       "catch-same",
@@ -585,6 +589,13 @@ export function StudentDetailClient() {
                   <p>
                     Sure: <span className="text-slate-900">{result.durationSeconds} sn</span>
                   </p>
+                {result.exerciseType === "parca-dedektifi" ? (
+                  <div className="mt-3 rounded-xl bg-violet-50 p-3 text-xs font-semibold text-violet-950">
+                    <p>{String(result.details?.imageTitle ?? "G\u00f6rsel")} \u00b7 {String(result.details?.category ?? "Kategori")}</p>
+                    <p className="mt-1">{String(result.details?.puzzleType ?? "swap")} \u00b7 {String(result.details?.pieceCount ?? 0)} \u00b7 {String(result.details?.moveCount ?? 0)} hamle</p>
+                    <p className="mt-1">\u0130pucu {String(result.details?.hintCount ?? 0)} \u00b7 Referans {String(result.details?.referenceViewCount ?? 0)} kez \u00b7 %{String(result.details?.completedPercent ?? result.successRate)} tamamland\u0131</p>
+                  </div>
+                ) : null}
                 </div>
               </article>
             ))}

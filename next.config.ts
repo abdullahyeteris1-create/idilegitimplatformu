@@ -18,6 +18,18 @@ const nextConfig: NextConfig = {
           { key: "Cache-Control", value: "no-store, max-age=0, must-revalidate" },
         ],
       },
+      {
+        source: "/exercise-visuals/parca-dedektifi/images/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }],
+      },
+      {
+        source: "/exercise-visuals/parca-dedektifi/game.html",
+        headers: [{ key: "Cache-Control", value: "public, max-age=300, stale-while-revalidate=3600" }],
+      },
+      {
+        source: "/exercise-visuals/parca-dedektifi/gallery.json",
+        headers: [{ key: "Cache-Control", value: "public, max-age=300, stale-while-revalidate=3600" }],
+      },
     ];
   },
 };

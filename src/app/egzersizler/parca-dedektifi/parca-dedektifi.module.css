@@ -1,0 +1,46 @@
+.shell {
+  position: relative;
+  width: 100%;
+  min-height: calc(100dvh - 4rem);
+  padding: 0.75rem;
+  background: #f2f4fa;
+}
+
+.gameHost {
+  min-height: calc(100dvh - 5.5rem);
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #f2f4fa;
+}
+
+.loading,
+.status,
+.saving {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  color: #27304c;
+  font-weight: 650;
+}
+
+.status,
+.saving {
+  position: fixed;
+  z-index: 200;
+  right: 1rem;
+  bottom: 1rem;
+  max-width: min(30rem, calc(100vw - 2rem));
+  border: 1px solid #dce3f0;
+  border-radius: 0.9rem;
+  background: white;
+  box-shadow: 0 8px 30px #1b26411c;
+}
+
+.gameHost:fullscreen {
+  min-height: 100dvh;
+  border-radius: 0;
+}
+
+@media (max-width: 700px) {
+  .shell { min-height: calc(100dvh - 2rem); padding: 0.25rem; }
+  .gameHost { min-height: calc(100dvh - 3rem); border-radius: 0.7rem; }
+}

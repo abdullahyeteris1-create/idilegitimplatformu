@@ -46,7 +46,8 @@ const CATEGORY_DESCRIPTIONS: Record<string, string> = {
 
 export const CATEGORY_EXERCISE_SLUGS: Record<string, string[]> = {
   eye: ["goz-beyin", "goz-kaslari", "13-nokta-emoji-takip", "buyuyen-sekiller-altigen"],
-  attention: ["takistoskop", "anlik-goruntu", "benzer-kelimeler", "kelime-bulma", "goz-egzersizleri-kolonlar", "kare-gorme-alani", "saray-dedektifi"],
+  attention: ["takistoskop", "anlik-goruntu", "benzer-kelimeler", "kelime-bulma", "goz-egzersizleri-kolonlar", "kare-gorme-alani", "saray-dedektifi", "parca-dedektifi"],
+
   fluency: ["blok-okuma", "golgeleme", "odakli-okuma", "gruplama-calismasi"],
   focus: ["cift-tarafli-odak", "harf-rakam-sayma", "ayni-olani-yakala", "sayi-tablosu"],
   "brain-exercises": ["renk-uyumu", "yeni-karti-bul"],
@@ -82,6 +83,7 @@ const EXERCISE_CARD_TEXT: Record<string, { description: string; tags: string[] }
   "kelime-tahmin": { description: "Gizli kelimeyi tahmin ederek kelime farkındalığını geliştir.", tags: ["Kelime", "Tahmin"] },
   "adam-asmaca": { description: "Gizli kelimeyi harf tahminleriyle bul, kelime hafızanı güçlendir.", tags: ["Hafıza", "Kelime"] },
   "gorsel-puzzle": { description: "Parçalara ayrılmış görselleri tamamlayarak parça-bütün algını geliştir.", tags: ["Puzzle", "Görsel"] },
+  "parca-dedektifi": { description: "61 görsel, üç puzzle türü ve 4–400 parçalı seviyelerle görsel algını çalıştır.", tags: ["Görsel Algı", "Puzzle", "Dikkat"] },
   "dikkat-labirenti": { description: "Yolu gözlerinle takip et, doğru çıkışı bularak dikkatini güçlendir.", tags: ["Takip", "Odak"] },
   "anlama-testi": { description: "Metni oku, hızını ölç ve sorularla anlama oranını gör.", tags: ["Anlama", "Hız"] },
   "okuma-hizi-testi": { description: "Okuma sürenizi ve dakikadaki kelime hızınızı ölçün.", tags: ["Hız", "Okuma"] },

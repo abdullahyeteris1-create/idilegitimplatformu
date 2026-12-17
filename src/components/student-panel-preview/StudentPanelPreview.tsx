@@ -86,6 +86,7 @@ const EXERCISE_ROUTE_BY_TYPE: Record<ExerciseType, string> = {
   "letter-number-counting-focus": "/egzersizler/harf-rakam-sayma",
   "card-matching": "/egzersizler/kart-eslestirme",
   "visual-puzzle": "/egzersizler/gorsel-puzzle",
+  "parca-dedektifi": "/egzersizler/parca-dedektifi",
   "eye-brain": "/egzersizler/goz-beyin",
   "word-guess": "/egzersizler/kelime-tahmin",
   "catch-same": "/egzersizler/ayni-olani-yakala",
