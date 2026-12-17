@@ -76,8 +76,8 @@ test("FAZ 3A-2'de yeni migration olusturulmadi (dosya sayisi FAZ 3A-1'dekiyle ay
   const files = await readdir(new URL("../supabase/migrations", import.meta.url));
   const sqlFiles = files.filter((name) => name.endsWith(".sql"));
 
-  // 2026-08-04: kelime-yarisi tam entegrasyonu icin whitelist migration'i eklendi.
-  assert.equal(sqlFiles.length, 36);
+  // Bu snapshot'in ardindan eklenen SQL migration'lari toplam sayiyi 44'e cikardi.
+  assert.equal(sqlFiles.length, 45);
   assert.ok(sqlFiles.includes("20260725190000_start_education_program_task_rpc.sql"));
 
   const migrationSource = await read(

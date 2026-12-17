@@ -49,9 +49,12 @@ test("uzak kategori değerleri ortak kategori normalizasyonundan geçer", () => 
 });
 
 test("storage erişimi başarısız olsa bile remote metin sorgusu engellenmez", () => {
-  assert.match(textStorage, /readTextLibraryStorageValue/);
-  assert.match(textStorage, /writeTextLibraryStorageValue/);
-  assert.match(textStorage, /catch \{\n    textLibraryStorageAccess = false;/);
+  assert.match(textStorage, /function readTextLibraryStorageValue\([\s\S]*?catch \{\s*textLibraryStorageAccess = false;\s*return null;/);
+  assert.match(textStorage, /function writeTextLibraryStorageValue\([\s\S]*?catch \{\s*textLibraryStorageAccess = false;/);
+  assert.match(
+    textStorage,
+    /export async function loadActiveReadingPracticeTextItems\(\)[\s\S]*?getActiveTextLibraryItems\(\);\s*const remoteResult = await fetchTextLibraryFromSupabase\(true, true\);/,
+  );
   assert.match(textStorage, /stage=\$\{fields\.stage\}.*storageAccess=/s);
 });
 

@@ -5,11 +5,19 @@ import { test } from "node:test";
 
 const CATALOG_PATH = "src/lib/education-programs/exerciseCatalog.ts";
 const EXERCISES_ROOT = "src/app/egzersizler";
+const MENTAL_ARITHMETIC_SLUGS = new Set(["hedef-toplam", "zincir-islem", "para-kasasi", "hazine-kasasi"]);
+
+function routeDirectory(slug) {
+  return MENTAL_ARITHMETIC_SLUGS.has(slug)
+    ? join(EXERCISES_ROOT, "mental-aritmetik", slug)
+    : join(EXERCISES_ROOT, slug);
+}
 
 async function findClientFile(slug) {
-  const entries = await readdir(join(EXERCISES_ROOT, slug), { withFileTypes: true });
+  const entries = await readdir(routeDirectory(slug), { withFileTypes: true });
   const client = entries.find((entry) => entry.isFile() && entry.name.endsWith("Client.tsx"));
   if (client) return join(EXERCISES_ROOT, slug, client.name);
+  if (MENTAL_ARITHMETIC_SLUGS.has(slug)) return join(EXERCISES_ROOT, "mental-aritmetik", "MentalArithmeticGameClient.tsx");
   if (slug === "takistoskop") return "src/components/exercises/TachistoscopeExerciseClient.tsx";
   return null;
 }
@@ -17,10 +25,10 @@ async function findClientFile(slug) {
 test("Education Program duration route coverage: ortak Chrome ve running state eksikleri yakalanır", async () => {
   const catalog = await readFile(CATALOG_PATH, "utf8");
   const routeSlugs = [...catalog.matchAll(/slug:\s*"([^"]+)"/g)].map((match) => match[1]);
-  assert.equal(routeSlugs.length, 23, "Education Program katalog route sayısı değişti; tabloyu bilinçli güncelleyin");
+  assert.equal(routeSlugs.length, 27, "Education Program katalog route sayısı değişti; tabloyu bilinçli güncelleyin");
 
   for (const slug of routeSlugs) {
-    const pagePath = join(EXERCISES_ROOT, slug, "page.tsx");
+    const pagePath = join(routeDirectory(slug), "page.tsx");
     const page = await readFile(pagePath, "utf8");
     const clientPath = await findClientFile(slug);
     assert.ok(clientPath, `${slug}: client component bulunamadı`);

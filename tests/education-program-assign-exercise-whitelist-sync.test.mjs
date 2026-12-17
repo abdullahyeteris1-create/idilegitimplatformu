@@ -24,8 +24,12 @@ const KAYIP_NESNE_MIGRATION_PATH =
   "supabase/migrations/20260812170000_add_kayip_nesne_to_exercise_whitelist.sql";
 const SARAY_DEDEKTIFI_MIGRATION_PATH =
   "supabase/migrations/20260813120000_add_saray_dedektifi_to_exercise_whitelist.sql";
+const CIFT_TARAFLI_ODAK_MIGRATION_PATH =
+  "supabase/migrations/20260729220000_add_cift_tarafli_odak_to_exercise_whitelist.sql";
 const ANLIK_GORUNTU_MIGRATION_PATH =
   "supabase/migrations/20260813130000_add_anlik_goruntu_to_exercise_whitelist.sql";
+const MENTAL_ARITHMETIC_MIGRATION_PATH =
+  "supabase/migrations/20261217130000_add_mental_arithmetic_to_exercise_whitelist.sql";
 const ORIGINAL_MIGRATION_PATH =
   "supabase/migrations/20260725180000_create_student_education_program_system.sql";
 const EXERCISE_CATALOG_PATH = "src/lib/education-programs/exerciseCatalog.ts";
@@ -70,7 +74,9 @@ test("exerciseCatalog.ts'teki TUM egzersiz slug'lari duzeltme migration'inin whi
   const tatliDukkaniSource = await read(TATLI_DUKKANI_MIGRATION_PATH);
   const kayipNesneSource = await read(KAYIP_NESNE_MIGRATION_PATH);
   const sarayDedektifiSource = await read(SARAY_DEDEKTIFI_MIGRATION_PATH);
+  const ciftTarafliOdakSource = await read(CIFT_TARAFLI_ODAK_MIGRATION_PATH);
   const anlikGoruntuSource = await read(ANLIK_GORUNTU_MIGRATION_PATH);
+  const mentalArithmeticSource = await read(MENTAL_ARITHMETIC_MIGRATION_PATH);
 
   const catalogSlugs = extractCatalogSlugs(catalogSource);
   assert.ok(catalogSlugs.length >= 14, "katalogda en az 14 egzersiz beklenir");
@@ -84,8 +90,10 @@ test("exerciseCatalog.ts'teki TUM egzersiz slug'lari duzeltme migration'inin whi
   const tatliDukkaniWhitelistSlugs = extractWhitelistSlugs(tatliDukkaniSource);
   const kayipNesneWhitelistSlugs = extractWhitelistSlugs(kayipNesneSource);
   const sarayDedektifiWhitelistSlugs = extractWhitelistSlugs(sarayDedektifiSource);
+  const ciftTarafliOdakWhitelistSlugs = extractWhitelistSlugs(ciftTarafliOdakSource);
   const anlikGoruntuWhitelistSlugs = extractWhitelistSlugs(anlikGoruntuSource);
-  const allWhitelistSlugs = new Set([...fixWhitelistSlugs, ...newestWhitelistSlugs, ...forwardWhitelistSlugs, ...growingShapesWhitelistSlugs, ...wordRaceWhitelistSlugs, ...tatliDukkaniWhitelistSlugs, ...kayipNesneWhitelistSlugs, ...sarayDedektifiWhitelistSlugs, ...anlikGoruntuWhitelistSlugs]);
+  const mentalArithmeticWhitelistSlugs = extractWhitelistSlugs(mentalArithmeticSource);
+  const allWhitelistSlugs = new Set([...fixWhitelistSlugs, ...newestWhitelistSlugs, ...forwardWhitelistSlugs, ...growingShapesWhitelistSlugs, ...wordRaceWhitelistSlugs, ...tatliDukkaniWhitelistSlugs, ...kayipNesneWhitelistSlugs, ...sarayDedektifiWhitelistSlugs, ...ciftTarafliOdakWhitelistSlugs, ...anlikGoruntuWhitelistSlugs, ...mentalArithmeticWhitelistSlugs]);
 
   for (const slug of catalogSlugs) {
     assert.ok(
@@ -93,6 +101,18 @@ test("exerciseCatalog.ts'teki TUM egzersiz slug'lari duzeltme migration'inin whi
       `'${slug}' exerciseCatalog.ts'te var ama assign RPC whitelist'inde eksik - regresyon!`,
     );
   }
+});
+
+test("Mental Aritmetik whitelist migration'i dört egzersizi güvenli RPC fonksiyonuna ekler", async () => {
+  const source = await read(MENTAL_ARITHMETIC_MIGRATION_PATH);
+  const slugs = new Set(extractWhitelistSlugs(source));
+  for (const slug of ["hedef-toplam", "zincir-islem", "para-kasasi", "hazine-kasasi"]) {
+    assert.ok(slugs.has(slug), `'${slug}' whitelist'te bulunmali`);
+  }
+  assert.match(source, /security definer/i);
+  assert.match(source, /set search_path to 'public', 'pg_temp'/i);
+  assert.match(source, /revoke all on function public\.assign_education_program_template_v1/i);
+  assert.match(source, /grant execute on function public\.assign_education_program_template_v1[\s\S]*?to service_role/i);
 });
 
 test("Tatlı Dükkanı whitelist migration'i mevcut RPC imzasını ve güvenlik modelini korur", async () => {
@@ -107,6 +127,7 @@ test("Tatlı Dükkanı whitelist migration'i mevcut RPC imzasını ve güvenlik 
 
 test("5 yeni egzersiz (blok-okuma, golgeleme, gruplama-calismasi, anlama-testi, okuma-hizi-testi) whitelist'e eklendi", async () => {
   const source = await read(FIX_MIGRATION_PATH);
+  const whitelist = new Set(extractWhitelistSlugs(source));
 
   for (const slug of [
     "blok-okuma",
@@ -115,12 +136,13 @@ test("5 yeni egzersiz (blok-okuma, golgeleme, gruplama-calismasi, anlama-testi, 
     "anlama-testi",
     "okuma-hizi-testi",
   ]) {
-    assert.match(source, new RegExp(`'${slug}',?\\n`));
+    assert.ok(whitelist.has(slug), `'${slug}' whitelist'te bulunmali`);
   }
 });
 
 test("orijinal 9 egzersiz de whitelist'te korunuyor (geriye donuk uyumluluk)", async () => {
   const source = await read(FIX_MIGRATION_PATH);
+  const whitelist = new Set(extractWhitelistSlugs(source));
 
   for (const slug of [
     "kare-gorme-alani",
@@ -133,7 +155,7 @@ test("orijinal 9 egzersiz de whitelist'te korunuyor (geriye donuk uyumluluk)", a
     "hafiza-gelistirme",
     "kart-eslestirme",
   ]) {
-    assert.match(source, new RegExp(`'${slug}',?\\n`));
+    assert.ok(whitelist.has(slug), `'${slug}' whitelist'te korunmali`);
   }
 });
 
