@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tatlı Dükkanı 🧁</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --pink: #ff6b9d;
+    --pink-dark: #e84580;
+    --peach: #ffc3a0;
+    --cream: #fff5e6;
+    --gold: #ffd700;
+    --green: #2ecc71;
+    --red: #e74c3c;
+    --bg-gradient: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 30%, #ffcc80 70%, #fff9c4 100%);
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg-gradient);
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+  }
+
+  .game-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 16px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    text-align: center;
+    padding: 12px 0;
+    position: relative;
+  }
+
+  .header h1 {
+    font-size: 2.4em;
+    font-weight: 900;
+    background: linear-gradient(135deg, #e84580, #ff6b9d, #ff9a56);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(2px 2px 4px rgba(232,69,128,0.2));
+  }
+
+  .header-stats {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  .stat-badge {
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(10px);
+    border-radius: 50px;
+    padding: 6px 18px;
+    font-weight: 700;
+    font-size: 0.95em;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 2px solid transparent;
+    transition: all 0.3s;
+  }
+
+  .stat-badge.level { border-color: var(--pink); color: var(--pink-dark); }
+  .stat-badge.score { border-color: var(--gold); color: #e6a800; }
+  .stat-badge.combo { border-color: var(--green); color: var(--green); }
+  .stat-badge.lives { border-color: var(--red); color: var(--red); }
+
+  .stat-badge .icon { font-size: 1.2em; }
+
+  /* ===== MAIN PHASE AREA ===== */
+  .phase-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 0;
+    min-height: 340px;
+  }
+
+  /* ===== ORDER DISPLAY ===== */
+  .order-display {
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 28px;
+    padding: 32px 28px;
+    width: 100%;
+    box-shadow: 0 12px 48px rgba(232,69,128,0.15), 0 2px 8px rgba(0,0,0,0.06);
+    border: 3px solid var(--peach);
+    text-align: center;
+    animation: orderAppear 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .order-display::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--pink), var(--peach), var(--gold));
+    border-radius: 28px 28px 0 0;
+  }
+
+  .order-display .customer-emoji {
+    font-size: 3.5em;
+    animation: bounce 1s infinite;
+  }
+
+  .order-display .order-label {
+    font-size: 1.1em;
+    font-weight: 800;
+    color: var(--pink-dark);
+    margin: 8px 0 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .order-display .order-timer-bar {
+    width: 100%;
+    height: 6px;
+    background: #f0e0d0;
+    border-radius: 3px;
+    margin: 12px 0;
+    overflow: hidden;
+  }
+
+  .order-display .order-timer-bar .fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--gold));
+    border-radius: 3px;
+    transition: width 0.1s linear;
+  }
+
+  .order-items {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .order-item {
+    background: linear-gradient(135deg, #fff5f9, #fff0e6);
+    border-radius: 18px;
+    padding: 12px 18px;
+    font-size: 1.4em;
+    font-weight: 700;
+    color: #333;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 2px solid rgba(255,107,157,0.15);
+    animation: itemPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  }
+
+  .order-item:nth-child(1) { animation-delay: 0.05s; }
+  .order-item:nth-child(2) { animation-delay: 0.12s; }
+  .order-item:nth-child(3) { animation-delay: 0.19s; }
+  .order-item:nth-child(4) { animation-delay: 0.26s; }
+  .order-item:nth-child(5) { animation-delay: 0.33s; }
+  .order-item:nth-child(6) { animation-delay: 0.40s; }
+  .order-item:nth-child(7) { animation-delay: 0.47s; }
+
+  .order-item .item-emoji { font-size: 1.3em; }
+
+  @keyframes orderAppear {
+    from { opacity: 0; transform: scale(0.8) translateY(30px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  @keyframes itemPop {
+    from { opacity: 0; transform: scale(0.5) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  /* ===== TIMER WARNING ===== */
+  .timer-warning {
+    animation: pulse 0.3s infinite alternate;
+  }
+
+  @keyframes pulse {
+    from { opacity: 1; }
+    to { opacity: 0.5; }
+  }
+
+  /* ===== SELECTION PHASE ===== */
+  .selection-area {
+    width: 100%;
+    animation: fadeInUp 0.5s ease;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .selection-header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .selection-header h2 {
+    font-size: 1.5em;
+    font-weight: 800;
+    color: #333;
+  }
+
+  .selection-header p {
+    color: #777;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+
+  .items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .item-card {
+    background: rgba(255,255,255,0.9);
+    backdrop-filter: blur(10px);
+    border-radius: 18px;
+    padding: 16px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    border: 3px solid transparent;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .item-card:hover {
+    transform: translateY(-4px) scale(1.04);
+    box-shadow: 0 8px 28px rgba(232,69,128,0.18);
+    border-color: var(--peach);
+  }
+
+  .item-card.selected {
+    border-color: var(--green);
+    background: linear-gradient(135deg, #e8f8e8, #f0fff0);
+    box-shadow: 0 4px 20px rgba(46,204,113,0.3);
+    transform: translateY(-2px) scale(1.02);
+  }
+
+  .item-card.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    background: var(--green);
+    color: white;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75em;
+    font-weight: 800;
+    box-shadow: 0 2px 8px rgba(46,204,113,0.4);
+  }
+
+  .item-card .card-emoji {
+    font-size: 2.4em;
+    display: block;
+    margin-bottom: 6px;
+    transition: transform 0.2s;
+  }
+
+  .item-card:hover .card-emoji {
+    transform: scale(1.15);
+  }
+
+  .item-card.selected .card-emoji {
+    animation: celebrateEmoji 0.5s ease;
+  }
+
+  @keyframes celebrateEmoji {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.3) rotate(10deg); }
+    100% { transform: scale(1); }
+  }
+
+  .item-card .card-name {
+    font-size: 0.82em;
+    font-weight: 700;
+    color: #444;
+    line-height: 1.2;
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn-row {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 10px;
+  }
+
+  .btn {
+    padding: 14px 36px;
+    border: none;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.1em;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 0; height: 0;
+    background: rgba(255,255,255,0.3);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.5s, height 0.5s;
+  }
+
+  .btn:hover::before {
+    width: 300px;
+    height: 300px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+    color: white;
+    box-shadow: 0 6px 24px rgba(232,69,128,0.35);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 10px 32px rgba(232,69,128,0.45);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .btn-secondary {
+    background: linear-gradient(135deg, #a8e6cf, #7bc8a4);
+    color: white;
+    box-shadow: 0 6px 24px rgba(46,204,113,0.3);
+  }
+
+  .btn-secondary:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 10px 32px rgba(46,204,113,0.4);
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #ffd700, #ffaa00);
+    color: #333;
+    box-shadow: 0 6px 24px rgba(255,215,0,0.35);
+  }
+
+  .btn-gold:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 10px 32px rgba(255,215,0,0.45);
+  }
+
+  /* ===== RESULT OVERLAY ===== */
+  .result-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .result-card {
+    background: white;
+    border-radius: 28px;
+    padding: 36px 32px;
+    text-align: center;
+    max-width: 420px;
+    width: 90%;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.2);
+    animation: resultPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes resultPop {
+    from { opacity: 0; transform: scale(0.7) translateY(40px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .result-card .result-emoji {
+    font-size: 4em;
+    margin-bottom: 8px;
+  }
+
+  .result-card .result-title {
+    font-size: 1.6em;
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+
+  .result-card .result-title.success { color: var(--green); }
+  .result-card .result-title.fail { color: var(--red); }
+
+  .result-card .result-score {
+    font-size: 1.2em;
+    font-weight: 700;
+    color: #666;
+    margin-bottom: 6px;
+  }
+
+  .result-card .result-details {
+    background: #f8f8f8;
+    border-radius: 16px;
+    padding: 14px;
+    margin: 14px 0;
+    text-align: left;
+  }
+
+  .result-detail-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    font-size: 0.95em;
+    font-weight: 600;
+    color: #555;
+  }
+
+  .result-detail-row .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-green { background: var(--green); }
+  .dot-red { background: var(--red); }
+  .dot-yellow { background: var(--gold); }
+
+  /* ===== INTRO SCREEN ===== */
+  .intro-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 80vh;
+    text-align: center;
+    animation: fadeInUp 0.6s ease;
+  }
+
+  .intro-screen .shop-emoji {
+    font-size: 5em;
+    margin-bottom: 12px;
+    animation: bounce 2s infinite;
+  }
+
+  .intro-screen h1 {
+    font-size: 3em;
+    font-weight: 900;
+    background: linear-gradient(135deg, #e84580, #ff9a56);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .intro-screen .tagline {
+    font-size: 1.15em;
+    color: #888;
+    font-weight: 600;
+    margin-bottom: 32px;
+    max-width: 400px;
+    line-height: 1.5;
+  }
+
+  .intro-screen .how-to {
+    background: rgba(255,255,255,0.8);
+    border-radius: 20px;
+    padding: 24px;
+    max-width: 460px;
+    text-align: left;
+    margin-bottom: 32px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  }
+
+  .how-to h3 {
+    font-size: 1.1em;
+    color: var(--pink-dark);
+    margin-bottom: 10px;
+  }
+
+  .how-to p, .how-to li {
+    font-size: 0.95em;
+    color: #666;
+    line-height: 1.7;
+    font-weight: 600;
+  }
+
+  .how-to ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .how-to li::before {
+    content: '🍰 ';
+  }
+
+  /* ===== GAME OVER SCREEN ===== */
+  .gameover-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 80vh;
+    text-align: center;
+    animation: fadeInUp 0.6s ease;
+  }
+
+  .gameover-screen .emoji { font-size: 5em; margin-bottom: 12px; }
+  .gameover-screen h1 { font-size: 2.4em; font-weight: 900; color: var(--red); margin-bottom: 8px; }
+  .gameover-screen .final-stats { background: rgba(255,255,255,0.85); border-radius: 20px; padding: 24px; max-width: 360px; margin: 16px 0 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+  .gameover-screen .final-stats .fs-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f0e0d0; font-weight: 700; color: #555; }
+  .gameover-screen .final-stats .fs-row:last-child { border-bottom: none; font-size: 1.2em; color: var(--pink-dark); }
+
+  /* ===== CONFETTI ===== */
+  .confetti-container {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 200;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    top: -20px;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ===== FLOATING PARTICLES ===== */
+  .particles {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .particle {
+    position: absolute;
+    font-size: 1.8em;
+    opacity: 0.12;
+    animation: floatUp linear infinite;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) rotate(0deg); }
+    100% { transform: translateY(-60px) rotate(360deg); opacity: 0; }
+  }
+
+  /* ===== LEVEL UP OVERLAY ===== */
+  .level-up-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 150;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .level-up-card {
+    background: linear-gradient(135deg, #fff9e6, #fff5f0);
+    border-radius: 28px;
+    padding: 40px 36px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    animation: resultPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border: 3px solid var(--gold);
+  }
+
+  .level-up-card .lu-emoji { font-size: 3.5em; animation: bounce 0.8s infinite; }
+  .level-up-card .lu-title { font-size: 2em; font-weight: 900; color: #e6a800; margin: 8px 0; }
+  .level-up-card .lu-desc { font-size: 1.05em; color: #777; font-weight: 600; }
+
+  /* ===== COMBO POPUP ===== */
+  .combo-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 180;
+    font-size: 2.5em;
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 4px 20px rgba(255,215,0,0.6);
+    pointer-events: none;
+    animation: comboAppear 1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+
+  @keyframes comboAppear {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+    30% { opacity: 1; transform: translate(-50%, -50%) scale(1.3); }
+    60% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -70%) scale(0.8); }
+  }
+
+  /* ===== HIDDEN ===== */
+  .hidden { display: none !important; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 600px) {
+    .game-container { padding: 10px; }
+    .header h1 { font-size: 1.8em; }
+    .order-display { padding: 24px 16px; }
+    .order-item { font-size: 1.15em; padding: 10px 14px; }
+    .items-grid { grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 8px; }
+    .item-card { padding: 12px 8px; }
+    .item-card .card-emoji { font-size: 2em; }
+    .item-card .card-name { font-size: 0.75em; }
+    .btn { padding: 12px 28px; font-size: 1em; }
+    .intro-screen h1 { font-size: 2.2em; }
+    .stat-badge { padding: 4px 12px; font-size: 0.85em; }
+  }
+
+  /* ===== SHIMMER ANIMATION ===== */
+  @keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+
+  .order-display .shimmer-text {
+    background: linear-gradient(90deg, #333 40%, var(--pink-dark) 50%, #333 60%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 2s linear infinite;
+  }
+
+  /* ===== PROGRESS BAR (level) ===== */
+  .level-progress {
+    width: 100%;
+    height: 8px;
+    background: #f0e0d0;
+    border-radius: 4px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+
+  .level-progress .fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--pink), var(--gold));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  /* ===== ROUND COUNTER ===== */
+  .round-counter {
+    font-size: 0.85em;
+    color: #999;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating Background Particles -->
+<div class="particles" id="particles"></div>
+
+<!-- Confetti Container -->
+<div class="confetti-container" id="confettiContainer"></div>
+
+<div class="game-container">
+
+  <!-- INTRO SCREEN -->
+  <div id="introScreen" class="intro-screen">
+    <div class="shop-emoji">🧁</div>
+    <h1>Tatlı Dükkanı</h1>
+    <p class="tagline">Müşterilerin siparişlerini hafızanda tut, tatlıları hazırla!</p>
+    <div class="how-to">
+      <h3>Nasıl Oynanır?</h3>
+      <ul>
+        <li>Müşterinin siparişi ekranda kısa süreyle gösterilir</li>
+        <li>Sipariş kaybolmadan dikkat et!</li>
+        <li>Ekrandaki seçeneklerden doğru olanları bul</li>
+        <li>"Siparişi Hazırla" butonuna bas ve sonucu gör</li>
+        <li>Ardışık doğru cevaplarda bonus puan kazan!</li>
+      </ul>
+    </div>
+    <button class="btn btn-primary" onclick="startGame()" style="font-size:1.3em; padding: 16px 50px;">
+      🍬 Oyuna Başla!
+    </button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="gameScreen" class="hidden">
+    <!-- Header -->
+    <div class="header">
+      <h1>🧁 Tatlı Dükkanı</h1>
+      <div class="header-stats">
+        <div class="stat-badge level"><span class="icon">📊</span> Seviye <span id="levelDisplay">1</span></div>
+        <div class="stat-badge score"><span class="icon">⭐</span> Puan: <span id="scoreDisplay">0</span></div>
+        <div class="stat-badge combo" id="comboBadge" style="display:none;"><span class="icon">🔥</span> Seri: <span id="comboDisplay">0</span>x</div>
+        <div class="stat-badge lives"><span class="icon">❤️</span> <span id="livesDisplay">3</span></div>
+      </div>
+      <div class="level-progress"><div class="fill" id="levelProgressFill"></div></div>
+      <div class="round-counter" id="roundCounter">Tur 1 / Seviye 1</div>
+    </div>
+
+    <!-- Phase Area -->
+    <div class="phase-area" id="phaseArea">
+      <!-- Order display and selection will be injected here -->
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ==================== GAME DATA ====================
+
+const ALL_ITEMS = [
+  { id: 'cherry_cake', emoji: '🍰', name: 'Çilekli Pasta' },
+  { id: 'raspberry_cake', emoji: '🍰', name: 'Frambuazlı Pasta' },
+  { id: 'chocolate_cake', emoji: '🎂', name: 'Çikolatalı Pasta' },
+  { id: 'cheesecake', emoji: '🧁', name: 'Cheesecake' },
+  { id: 'lemonade', emoji: '🍋', name: 'Limonata' },
+  { id: 'orange_juice', emoji: '🍊', name: 'Portakal Suyu' },
+  { id: 'cookie', emoji: '🍪', name: 'Kurabiye' },
+  { id: 'donut', emoji: '🍩', name: 'Donut' },
+  { id: 'croissant', emoji: '🥐', name: 'Kruvasan' },
+  { id: 'pudding', emoji: '🍮', name: 'Puding' },
+  { id: 'chocolate_bar', emoji: '🍫', name: 'Çikolata' },
+  { id: 'coffee', emoji: '☕', name: 'Kahve' },
+  { id: 'tea', emoji: '🍵', name: 'Çay' },
+  { id: 'fruit_juice', emoji: '🧃', name: 'Meyve Suyu' },
+  { id: 'ayran', emoji: '🥛', name: 'Ayran' },
+  { id: 'icecream', emoji: '🍨', name: 'Dondurma' },
+  { id: 'waffle', emoji: '🧇', name: 'Waffle' },
+  { id: 'muffin', emoji: '🧁', name: 'Muffin' },
+  { id: 'strawberry', emoji: '🍓', name: 'Çilekli Tatlı' },
+  { id: 'watermelon_juice', emoji: '🍉', name: 'Karpuz Suyu' },
+  { id: 'blueberry_cake', emoji: '🫐', name: 'Yaban Mersinli Pasta' },
+  { id: 'candy', emoji: '🍬', name: 'Şeker' },
+  { id: 'pie', emoji: '🥧', name: 'Pasta Dilimi' },
+  { id: 'crepe', emoji: '🫓', name: 'Crepe' },
+];
+
+// Level configurations
+const LEVEL_CONFIG = {
+  1:  { items: 2, time: 1000, decoys: 4 },
+  2:  { items: 3, time: 900,  decoys: 5 },
+  3:  { items: 3, time: 750,  decoys: 6 },
+  4:  { items: 4, time: 650,  decoys: 7 },
+  5:  { items: 4, time: 550,  decoys: 8 },
+  6:  { items: 5, time: 450,  decoys: 9 },
+  7:  { items: 5, time: 380,  decoys: 10 },
+  8:  { items: 6, time: 340,  decoys: 11 },
+  9:  { items: 6, time: 310,  decoys: 12 },
+  10: { items: 7, time: 300,  decoys: 13 },
+};
+
+// Similar items pairs for higher levels (confusion)
+const SIMILAR_PAIRS = [
+  ['cherry_cake', 'raspberry_cake'],
+  ['lemonade', 'orange_juice'],
+  ['cookie', 'donut'],
+  ['coffee', 'tea'],
+  ['fruit_juice', 'watermelon_juice'],
+  ['strawberry', 'blueberry_cake'],
+];
+
+// ==================== GAME STATE ====================
+
+let state = {
+  level: 1,
+  score: 0,
+  lives: 3,
+  combo: 0,
+  maxCombo: 0,
+  totalCorrect: 0,
+  totalRounds: 0,
+  currentOrder: [],      // items in current order
+  currentDecoys: [],     // decoy items
+  selectedItems: [],     // currently selected by player
+  roundInLevel: 0,       // rounds completed in current level
+  roundsToLevelUp: 3,    // rounds needed to advance level
+  isOrderShowing: false, // whether order is still visible
+  gameActive: false,
+};
+
+// ==================== UTILITY FUNCTIONS ====================
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pickRandom(arr, count) {
+  return shuffle(arr).slice(0, count);
+}
+
+function getRandomLevelConfig(level) {
+  const l = Math.min(level, 10);
+  const cfg = LEVEL_CONFIG[l];
+  let items = cfg.items;
+  let time = cfg.time;
+  let decoys = cfg.decoys;
+
+  // Level 7+ variation
+  if (level >= 7) {
+    items = level % 2 === 0 ? Math.min(cfg.items + 1, 7) : cfg.items;
+    time = level >= 9 ? 300 + Math.random() * 60 : cfg.time + Math.random() * 40 - 20;
+  }
+
+  // Ensure minimum bounds
+  items = Math.max(2, Math.min(items, 7));
+  time = Math.max(300, Math.min(time, 1000));
+  decoys = Math.max(4, Math.min(decoys, ALL_ITEMS.length - items));
+
+  return {
+    items: Math.round(items),
+    time: Math.round(time),
+    decoys: Math.round(decoys)
+  };
+}
+
+function generateOrder(level) {
+  const cfg = getRandomLevelConfig(level);
+  let availableItems = [...ALL_ITEMS];
+
+  // Higher levels: remove dissimilar items, keep similar ones for confusion
+  if (level >= 5) {
+    // Keep similar pairs
+    const keptIds = new Set();
+    SIMILAR_PAIRS.forEach(([a, b]) => {
+      keptIds.add(a);
+      keptIds.add(b);
+    });
+    availableItems = ALL_ITEMS.filter(it => keptIds.has(it.id));
+  }
+
+  if (availableItems.length < cfg.items) {
+    availableItems = [...ALL_ITEMS].slice(0, Math.max(cfg.items + 2, 10));
+  }
+
+  const orderItems = pickRandom(availableItems, cfg.items);
+
+  return { items: orderItems, numDecoys: Math.min(cfg.decoys, ALL_ITEMS.length - cfg.items) };
+}
+
+function getComboMultiplier() {
+  if (state.combo >= 10) return 4;
+  if (state.combo >= 7) return 3;
+  if (state.combo >= 5) return 2.5;
+  if (state.combo >= 3) return 2;
+  return 1;
+}
+
+// ==================== GAME FLOW ====================
+
+function startGame() {
+  state = {
+    level: 1, score: 0, lives: 3, combo: 0, maxCombo: 0,
+    totalCorrect: 0, totalRounds: 0, currentOrder: [],
+    currentDecoys: [], selectedItems: [], roundInLevel: 0,
+    roundsToLevelUp: 3, isOrderShowing: false, gameActive: true,
+  };
+
+  document.getElementById('introScreen').classList.add('hidden');
+  document.getElementById('gameScreen').classList.remove('hidden');
+  updateHeader();
+  startRound();
+}
+
+function startRound() {
+  state.selectedItems = [];
+  state.isOrderShowing = false;
+
+  const cfg = getRandomLevelConfig(state.level);
+  const orderData = generateOrder(state.level);
+  state.currentOrder = orderData.items;
+  state.currentDecoys = pickRandom(
+    ALL_ITEMS.filter(i => !state.currentOrder.find(o => o.id === i.id)),
+    Math.min(orderData.numDecoys, ALL_ITEMS.length - orderData.items.length)
+  );
+
+  // Show order first
+  showOrderPhase(cfg.time);
+}
+
+function showOrderPhase(duration) {
+  const phaseArea = document.getElementById('phaseArea');
+
+  state.isOrderShowing = true;
+
+  let html = `
+    <div class="order-display" id="orderDisplay">
+      <div class="customer-emoji">🧑‍🍳</div>
+      <div class="order-label">Müşteri Siparişi</div>
+      <div class="order-timer-bar"><div class="fill" id="timerFill" style="width:100%"></div></div>
+      <div class="order-items">
+  `;
+
+  state.currentOrder.forEach(item => {
+    html += `<div class="order-item">
+      <span class="item-emoji">${item.emoji}</span>
+      <span>${item.name}</span>
+    </div>`;
+  });
+
+  html += `</div></div>`;
+  phaseArea.innerHTML = html;
+
+  // Animate timer bar
+  const fill = document.getElementById('timerFill');
+  let elapsed = 0;
+  const step = 20;
+
+  const interval = setInterval(() => {
+    elapsed += step;
+    const pct = Math.max(0, 100 - (elapsed / duration * 100));
+    fill.style.width = pct + '%';
+
+    if (pct < 30) {
+      fill.style.background = 'linear-gradient(90deg, #e74c3c, #ff6b6b)';
+      document.getElementById('orderDisplay').classList.add('timer-warning');
+    }
+
+    if (elapsed >= duration) {
+      clearInterval(interval);
+      hideOrderPhase();
+    }
+  }, step);
+
+  // Store interval for cleanup
+  state.currentInterval = interval;
+}
+
+function hideOrderPhase() {
+  if (state.currentInterval) clearInterval(state.currentInterval);
+  state.isOrderShowing = false;
+  showSelectionPhase();
+}
+
+function showSelectionPhase() {
+  const phaseArea = document.getElementById('phaseArea');
+
+  // Build combined options: order items + decoys, shuffled
+  let allOptions = [...state.currentOrder];
+
+  // Add decoys
+  const decoyPool = ALL_ITEMS.filter(i => !state.currentOrder.find(o => o.id === i.id));
+  const shuffledDecoys = shuffle(decoyPool);
+
+  // For higher levels, add confusion: include similar items as decoys
+  let extraDecoys = [];
+  if (state.level >= 5) {
+    SIMILAR_PAIRS.forEach(([a, b]) => {
+      if (!allOptions.find(o => o.id === a) && state.currentOrder.find(o => o.id === b)) {
+        extraDecoys.push(ALL_ITEMS.find(i => i.id === a));
+      }
+      if (!allOptions.find(o => o.id === b) && state.currentOrder.find(o => o.id === a)) {
+        extraDecoys.push(ALL_ITEMS.find(i => i.id === b));
+      }
+    });
+  }
+
+  const decoyCount = Math.min(state.currentDecoys.length + extraDecoys.length, allOptions.length + 15);
+  let decoysToAdd = shuffle(decoyPool.filter(d => !allOptions.find(o => o.id === d.id)));
+  if (extraDecoys.length > 0) {
+    decoysToAdd = [...decoysToAdd, ...shuffle(extraDecoys)];
+  }
+
+  allOptions = [...state.currentOrder, ...decoysToAdd.slice(0, Math.min(state.currentDecoys.length + extraDecoys.length, 15))];
+
+  // Shuffle final options
+  const shuffledAll = shuffle(allOptions);
+
+  let html = `
+    <div class="selection-area">
+      <div class="selection-header">
+        <h2>📋 Doğru Ürünleri Seç!</h2>
+        <p>Hafızandaki siparişi hatırla ve işaretle</p>
+      </div>
+      <div class="items-grid">
+  `;
+
+  shuffledAll.forEach(item => {
+    html += `
+      <div class="item-card" data-id="${item.id}" onclick="toggleItem(this, '${item.id}')">
+        <span class="card-emoji">${item.emoji}</span>
+        <span class="card-name">${item.name}</span>
+      </div>
+    `;
+  });
+
+  html += `</div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="submitOrder()">🍽️ Siparişi Hazırla</button>
+      </div>
+    </div>
+  `;
+
+  phaseArea.innerHTML = html;
+}
+
+function toggleItem(cardEl, itemId) {
+  if (!state.gameActive) return;
+
+  const isSelected = cardEl.classList.contains('selected');
+
+  if (isSelected) {
+    cardEl.classList.remove('selected');
+    state.selectedItems = state.selectedItems.filter(id => id !== itemId);
+  } else {
+    cardEl.classList.add('selected');
+    state.selectedItems.push(itemId);
+  }
+
+  // Visual feedback
+  playTapEffect(cardEl);
+}
+
+function playTapEffect(el) {
+  const ripple = document.createElement('div');
+  ripple.style.cssText = `
+    position: absolute; top: 50%; left: 50%;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: rgba(46,204,113,0.3);
+    transform: translate(-50%, -50%) scale(0);
+    animation: rippleOut 0.5s ease forwards;
+    pointer-events: none;
+  `;
+  el.style.position = 'relative';
+  el.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 500);
+}
+
+// Add ripple keyframes dynamically
+const rippleStyle = document.createElement('style');
+rippleStyle.textContent = `
+  @keyframes rippleOut {
+    to { transform: translate(-50%, -50%) scale(20); opacity: 0; }
+  }
+`;
+document.head.appendChild(rippleStyle);
+
+function submitOrder() {
+  if (!state.gameActive) return;
+
+  const phaseArea = document.getElementById('phaseArea');
+
+  // Compare selected vs required
+  const correctIds = new Set(state.currentOrder.map(i => i.id));
+  const selectedSet = new Set(state.selectedItems);
+
+  const correctSelections = state.selectedItems.filter(id => correctIds.has(id));
+  const missingItems = state.currentOrder.filter(i => !selectedSet.has(i.id));
+  const wrongItems = state.selectedItems.filter(id => !correctIds.has(id));
+
+  const isPerfect = correctIds.size === selectedSet.size && correctSelections.length === state.selectedItems.length;
+
+  if (isPerfect) {
+    // Correct!
+    state.combo++;
+    state.totalCorrect++;
+    state.score += Math.round(100 * getComboMultiplier());
+    state.totalRounds++;
+    state.roundInLevel++;
+
+    if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+    // Check level up
+    let leveledUp = false;
+    if (state.roundInLevel >= state.roundsToLevelUp) {
+      state.level++;
+      state.roundInLevel = 0;
+      state.roundsToLevelUp = Math.min(3 + Math.floor(state.level / 3), 6);
+      leveledUp = true;
+    }
+
+    updateHeader();
+
+    // Show result
+    showSuccessResult(correctSelections, missingItems, wrongItems, isPerfect, leveledUp);
+  } else {
+    // Wrong!
+    state.combo = 0;
+    state.lives--;
+    state.totalRounds++;
+
+    updateHeader();
+
+    if (state.lives <= 0) {
+      showGameOver();
+    } else {
+      showErrorResult(correctSelections, missingItems, wrongItems);
+    }
+  }
+}
+
+function showSuccessResult(correct, missing, wrong, leveledUp) {
+  const phaseArea = document.getElementById('phaseArea');
+
+  let html = `
+    <div class="result-card" style="border: 3px solid var(--green);">
+      <div class="result-emoji">🎉</div>
+      <div class="result-title success">${leveledUp ? '✨ Seviye Atladın! ✨' : '✅ Mükemmel!'}</div>
+      <div class="result-score">+${Math.round(100 * getComboMultiplier())} puan ${state.combo >= 3 ? `🔥 (${state.combo}li seri!)` : ''}</div>
+      <div style="margin-top:14px;">
+        <button class="btn btn-secondary" onclick="nextRound()">➡️ Sonraki Müşteri</button>
+      </div>
+    </div>
+  `;
+
+  phaseArea.innerHTML = html;
+
+  // Effects
+  spawnConfetti();
+  if (state.combo >= 3) showComboPopup(state.combo);
+}
+
+function showErrorResult(correct, missing, wrong) {
+  const phaseArea = document.getElementById('phaseArea');
+
+  let detailsHtml = '';
+
+  if (missing.length > 0) {
+    missing.forEach(item => {
+      detailsHtml += `<div class="result-detail-row"><span class="dot dot-yellow">!</span> Eksik: ${item.emoji} ${item.name}</div>`;
+    });
+  }
+
+  wrong.forEach(id => {
+    const item = ALL_ITEMS.find(i => i.id === id);
+    detailsHtml += `<div class="result-detail-row"><span class="dot dot-red">✗</span> Yanlış: ${item.emoji} ${item.name}</div>`;
+  });
+
+  let html = `
+    <div class="result-card" style="border: 3px solid var(--red);">
+      <div class="result-emoji">😅</div>
+      <div class="result-title fail">❌ Yanlış Sipariş!</div>
+      <div class="result-score">${state.lives > 0 ? `${state.lives} can kaldı` : 'Oyun bitti'}</div>
+      ${detailsHtml ? `<div class="result-details">${detailsHtml}</div>` : ''}
+      <div style="margin-top:14px;">
+        <button class="btn btn-primary" onclick="nextRound()">➡️ Devam Et</button>
+      </div>
+    </div>
+  `;
+
+  phaseArea.innerHTML = html;
+}
+
+function showGameOver() {
+  const gameScreen = document.getElementById('gameScreen');
+
+  let html = `
+    <div class="gameover-screen">
+      <div class="emoji">😢</div>
+      <h1>Oyun Bitti!</h1>
+      <p style="color:#888; font-weight:600; margin-bottom:12px;">Dükkanın kapısına "Kapalı" tabelası asıldı...</p>
+      <div class="final-stats">
+        <div class="fs-row"><span>Seviye</span><span>${state.level}</span></div>
+        <div class="fs-row"><span>Toplam Puan</span><span>⭐ ${state.score}</span></div>
+        <div class="fs-row"><span>Doğru Cevap</span><span>✅ ${state.totalCorrect}</span></div>
+        <div class="fs-row"><span>Tam Seri</span><span>🔥 ${state.maxCombo}x</span></div>
+        <div class="fs-row"><span>Toplam Tur</span><span>${state.totalRounds}</span></div>
+      </div>
+      <button class="btn btn-gold" onclick="restartGame()" style="font-size:1.2em; padding:16px 40px;">🔄 Yeniden Oyna!</button>
+    </div>
+  `;
+
+  gameScreen.innerHTML = html;
+}
+
+function nextRound() {
+  startRound();
+}
+
+function restartGame() {
+  document.getElementById('gameScreen').innerHTML = '';
+  document.getElementById('gameScreen').classList.add('hidden');
+  document.getElementById('introScreen').classList.remove('hidden');
+}
+
+// ==================== UI UPDATES ====================
+
+function updateHeader() {
+  document.getElementById('levelDisplay').textContent = state.level;
+  document.getElementById('scoreDisplay').textContent = state.score;
+  document.getElementById('livesDisplay').textContent = state.lives;
+
+  const comboBadge = document.getElementById('comboBadge');
+  if (state.combo >= 2) {
+    comboBadge.style.display = 'flex';
+    document.getElementById('comboDisplay').textContent = state.combo;
+  } else {
+    comboBadge.style.display = 'none';
+  }
+
+  const progressPct = Math.min(100, (state.roundInLevel / state.roundsToLevelUp) * 100);
+  document.getElementById('levelProgressFill').style.width = progressPct + '%';
+  document.getElementById('roundCounter').textContent = `Tur ${state.totalRounds + 1} / Seviye ${state.level}`;
+}
+
+// ==================== EFFECTS ====================
+
+function spawnConfetti() {
+  const container = document.getElementById('confettiContainer');
+  const colors = ['#ff6b9d', '#ffd700', '#2ecc71', '#3498db', '#e74c3c', '#9b59b6', '#ff9a56'];
+
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.width = (6 + Math.random() * 8) + 'px';
+    piece.style.height = (6 + Math.random() * 8) + 'px';
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    piece.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+    piece.style.animationDelay = Math.random() * 0.5 + 's';
+    container.appendChild(piece);
+
+    setTimeout(() => piece.remove(), 4000);
+  }
+}
+
+function showComboPopup(combo) {
+  const popup = document.createElement('div');
+  popup.className = 'combo-popup';
+  popup.textContent = `🔥 ${combo}li Seri!`;
+  document.body.appendChild(popup);
+  setTimeout(() => popup.remove(), 1200);
+}
+
+// ==================== BACKGROUND PARTICLES ====================
+
+function createParticles() {
+  const container = document.getElementById('particles');
+  const emojis = ['🧁', '🍰', '🍪', '🍩', '🥐', '🍮', '🍫', '🍓', '🍋', '☕', '🍨'];
+
+  for (let i = 0; i < 15; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (12 + Math.random() * 18) + 's';
+    p.style.animationDelay = Math.random() * 15 + 's';
+    p.style.fontSize = (1.2 + Math.random() * 1.5) + 'em';
+    container.appendChild(p);
+  }
+}
+
+createParticles();
+</script>
+
+</body>
+</html>
