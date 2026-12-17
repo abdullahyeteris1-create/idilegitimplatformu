@@ -1,4 +1,4 @@
--- Add Anlık Görüntü to the education-program assignment whitelist.
+-- Add Parça Dedektifi to the education-program assignment whitelist.
 -- This is a complete definition copied from the current production function;
 -- it intentionally avoids regex/string patching of pg_proc.prosrc.
 create or replace function public.assign_education_program_template_v1(

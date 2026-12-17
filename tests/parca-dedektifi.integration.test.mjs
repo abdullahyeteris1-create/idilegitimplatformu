@@ -114,6 +114,7 @@ test("result logging is server-authenticated and records puzzle metrics", async 
     assert.match(route, new RegExp(`${field}:`));
   }
   assert.match(route, /verifyStudentAccess/);
+  assert.doesNotMatch(route, /studentId\s*:\s*body/);
   assert.match(types, /"parca-dedektifi"/);
 });
 
@@ -125,4 +126,9 @@ test("teachers can assign the supported puzzle mode, category and piece levels",
   assert.match(catalog, /225, 400/);
   assert.match(whitelist, /'parca-dedektifi'/);
   assert.match(whitelist, /create or replace function public\.assign_education_program_template_v1/);
+  assert.match(whitelist, /security definer/i);
+  assert.match(whitelist, /set search_path to 'public', 'pg_temp'/i);
+  const rollback = await readFile(join(root, "supabase/rollbacks/20261217120000_rollback_parca_dedektifi_whitelist.sql"), "utf8");
+  assert.doesNotMatch(rollback, /'parca-dedektifi'/);
+  assert.match(rollback, /'anlik-goruntu'/);
 });
