@@ -1,4 +1,5 @@
 import { filterReadingPracticeTextRows } from "@/lib/settings/readingPracticeTextPool";
+import { getTextIdsWithActiveQuestions } from "@/lib/settings/questionLibraryStorage";
 
 export const TEXT_LIBRARY_STORAGE_KEY = "idil_text_library";
 export const TEXT_CATEGORY_STORAGE_KEY = "idil_text_categories";
@@ -723,29 +724,31 @@ export async function loadActiveReadingPracticeTextItems(): Promise<TextLibraryL
   const remoteResult = await fetchTextLibraryFromSupabase(true, true);
   const activeFilter = "is_active=true;comprehension_questions=is.null";
 
-  if (!remoteResult) {
+  if (!remoteResult || remoteResult.error) {
+    const cachedQuestionTextIds = new Set(getTextIdsWithActiveQuestions());
+    const cachedPracticeItems = localActiveItems.filter((item) => !cachedQuestionTextIds.has(item.id));
     return {
-      items: [],
-      error: "Metin çalışma havuzu yüklenemedi. Supabase istemcisi kullanılamıyor.",
+      items: cachedPracticeItems,
+      error: cachedPracticeItems.length > 0 ? null : remoteResult?.error ?? "Metin çalışma havuzu yüklenemedi.",
       diagnostics: {
-        source: "none",
+        source: cachedPracticeItems.length > 0 ? "localStorage" : "none",
         supabaseCount: 0,
         localStorageCount: localActiveItems.length,
         activeFilter,
-        error: "Supabase client yok",
+        error: remoteResult?.error ?? "Content API unavailable",
       },
     };
   }
 
   return {
-    items: remoteResult.error ? [] : remoteResult.items,
-    error: remoteResult.error,
+    items: remoteResult.items,
+    error: null,
     diagnostics: {
-      source: remoteResult.error ? "none" : "supabase",
+      source: "supabase",
       supabaseCount: remoteResult.items.length,
       localStorageCount: localActiveItems.length,
       activeFilter,
-      error: remoteResult.error,
+      error: null,
     },
   };
 }

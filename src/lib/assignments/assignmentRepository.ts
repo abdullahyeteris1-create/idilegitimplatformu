@@ -8,6 +8,7 @@ import type {
 } from "@/lib/assignments/assignmentTypes";
 import { normalizeEducationLevel } from "@/lib/assignments/educationLevels";
 import { ASSIGNMENT_EXERCISE_BY_SLUG } from "@/lib/assignments/exerciseCatalog";
+import { getSupabaseServiceRoleClient } from "@/lib/supabase/server";
 
 const DAILY_ASSIGNMENTS_TABLE = "daily_assignments";
 const DAILY_ASSIGNMENT_ITEMS_TABLE = "daily_assignment_items";
@@ -187,9 +188,15 @@ export async function listRecentResultsByExerciseSlug(
 }
 
 export async function listComprehensionTextCandidates(
-  supabase: SupabaseClient,
+  _supabase: SupabaseClient,
 ): Promise<Array<Record<string, unknown>>> {
-  const { data: texts, error: textError } = await supabase
+  // The admin assignments API may use the public key for its other tables.
+  // Content lookup must use the service role because rollout step A revokes
+  // anon access to text_library and question_library.
+  const contentClient = getSupabaseServiceRoleClient();
+  if (!contentClient) return [];
+
+  const { data: texts, error: textError } = await contentClient
     .from(TEXT_LIBRARY_TABLE)
     .select("id,title,category,is_active,education_level,updated_at")
     .eq("is_active", true)
@@ -200,7 +207,7 @@ export async function listComprehensionTextCandidates(
   }
 
   const textIds = texts.map((row) => String((row as Record<string, unknown>).id));
-  const { data: questionRows, error: questionError } = await supabase
+  const { data: questionRows, error: questionError } = await contentClient
     .from(QUESTION_LIBRARY_TABLE)
     .select("text_id,id")
     .in("text_id", textIds)

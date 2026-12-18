@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const textStorage = await readFile("src/lib/settings/textLibraryStorage.ts", "utf8");
+const textStorage = (await readFile("src/lib/settings/textLibraryStorage.ts", "utf8")).replace(/\r\n/g, "\n");
 const questionStorage = await readFile("src/lib/settings/questionLibraryStorage.ts", "utf8");
 const contentRoute = await readFile("src/app/api/content-library/route.ts", "utf8");
 const blockReading = await readFile("src/app/egzersizler/blok-okuma/BlockReadingExerciseClient.tsx", "utf8");

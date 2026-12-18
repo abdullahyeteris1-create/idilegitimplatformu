@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { isAdminSessionValid } from "@/lib/auth/adminSession";
-import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { getSupabaseServerClient, getSupabaseServiceRoleClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
@@ -42,7 +42,9 @@ export async function GET(request: NextRequest) {
   const tableKey = request.nextUrl.searchParams.get("table") ?? "";
   if (!isTableKey(tableKey)) return errorResponse("Geçersiz veri kaynağı.", 400);
   const table = TABLES[tableKey];
-  const supabase = getSupabaseServerClient();
+  const supabase = tableKey === "texts" || tableKey === "readingTests"
+    ? getSupabaseServiceRoleClient()
+    : getSupabaseServerClient();
   if (!supabase) return errorResponse("Sunucu yapılandırması eksik.", 500);
 
   const countOnly = request.nextUrl.searchParams.get("count") === "true";
@@ -100,7 +102,9 @@ export async function POST(request: NextRequest) {
     if (typeof values.student_id !== "string" || !VALID_ID.test(values.student_id)) return errorResponse("Geçersiz öğrenci kimliği.", 400);
   }
 
-  const supabase = getSupabaseServerClient();
+  const supabase = tableKey === "texts" || tableKey === "readingTests"
+    ? getSupabaseServiceRoleClient()
+    : getSupabaseServerClient();
   if (!supabase) return errorResponse("Sunucu yapılandırması eksik.", 500);
   if ((operation === "insert" || operation === "update") && typeof values.student_id === "string") {
     const { data: student, error } = await supabase.from(TABLES.students).select("id").eq("id", values.student_id).maybeSingle();
