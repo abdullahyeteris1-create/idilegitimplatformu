@@ -136,9 +136,11 @@ test("content table server routes keep privileged reads behind service-role and 
   const summaryStorage = readFileSync(path.join(sourceRoot, "lib/idil-panel/summaryStorage.ts"), "utf8");
 
   assert.match(contentRoute, /getSupabaseServiceRoleClient\(\)/);
+  assert.match(contentRoute, /fetchAllSupabasePages/);
   assert.match(contentRoute, /admin && !isAdminSessionValid\(request\)/);
   assert.match(contentRoute, /if \(!isAdminSessionValid\(request\)\)/);
   assert.match(adminPanelRoute, /tableKey === "texts" \|\| tableKey === "readingTests"[\s\S]*?getSupabaseServiceRoleClient\(\)/);
+  assert.match(adminPanelRoute, /fetchAllSupabasePages/);
   assert.match(contentDraftRoute, /return getSupabaseServiceRoleClient\(\)/);
   assert.match(assignmentRepository, /const contentClient = getSupabaseServiceRoleClient\(\)/);
   assert.doesNotMatch(summaryStorage, /\.from\((?:TEXT_LIBRARY_TABLE|READING_TESTS_TABLE)\)/);
