@@ -412,7 +412,7 @@ export function CatchSameExerciseClient({
               <span className={`mb-2 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em] shadow-sm ${styles.stimulusPill}`}>
                 {status === "running" ? "Yeni Öge" : "Hazır"}
               </span>
-              <span className="text-5xl font-black sm:text-6xl">{isChanging ? "..." : currentItem}</span>
+              <span className="text-5xl font-black sm:text-6xl">{isChanging ? "…" : currentItem === "Hazir" ? "Hazır" : currentItem}</span>
             </div>
 
             {status === "running" && (

@@ -247,7 +247,7 @@ export function WordGuessExerciseClient() {
 
     if (nextGuesses.length >= MAX_ATTEMPTS) {
       setStatus("lost");
-      setMessage(`Kaybettin. Dogru kelime: ${answer}`);
+      setMessage(`Kaybettin. Doğru kelime: ${answer}`);
       saveResult("lost", nextGuesses, "completed");
       return;
     }
@@ -274,7 +274,7 @@ export function WordGuessExerciseClient() {
 
     const finalGuesses = [...guesses];
     setStatus("lost");
-    setMessage(`Egzersiz sonlandirildi. Dogru kelime: ${answer}`);
+    setMessage(`Egzersiz sonlandırıldı. Doğru kelime: ${answer}`);
     saveResult("lost", finalGuesses, "manual");
   }
 

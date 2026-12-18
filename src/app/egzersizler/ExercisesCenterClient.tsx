@@ -56,7 +56,7 @@ const EXERCISE_GROUPS: ExerciseGroup[] = [
     exercises: [
       {
         title: "13 Nokta Emoji Takip",
-        description: "13 sabit konum arasinda hareket eden emoji veya simgeyi gozlerinle takip et.",
+        description: "13 sabit konum arasında hareket eden emoji veya simgeyi gözlerinle takip et.",
         href: "/egzersizler/13-nokta-emoji-takip",
         icon: "13",
         image: "/exercise-visuals/exercises/eye-muscle.svg",
@@ -198,11 +198,11 @@ const EXERCISE_GROUPS: ExerciseGroup[] = [
       },
       {
         title: "Ayni Olani Yakala",
-        description: "Arka arkaya ayni gelen kelime, harf, sembol veya rakami yakala; dikkat ve tepki hizini guclendir.",
+        description: "Arka arkaya aynı gelen kelimeyi, harfi, sembolü veya rakamı yakala; dikkatini ve tepki hızını güçlendir.",
         href: "/egzersizler/ayni-olani-yakala",
         icon: "AO",
         image: "/exercise-visuals/exercises/similar-words.svg",
-        tags: ["Dikkat", "Hiz"],
+        tags: ["Dikkat", "Hız"],
       },
     ],
   },
@@ -381,7 +381,7 @@ const EXERCISE_GROUPS: ExerciseGroup[] = [
         href: "/egzersizler/anlama-testi",
         icon: "AT",
         image: "/exercise-visuals/exercises/comprehension.svg",
-        tags: ["Anlama", "Hiz"],
+        tags: ["Anlama", "Hız"],
       },
       {
         title: "1 Dakika Sesli Okuma",
@@ -679,7 +679,7 @@ export function ExercisesCenterClient() {
                     className={`mt-2 inline-flex rounded-full border px-2.5 py-1 text-[11px] font-semibold ${isActive ? groupTheme.menuCountBadge : groupTheme.headerBadge
                       }`}
                   >
-                    {EXERCISE_COUNT_BY_GROUP_ID[group.id] ?? 0} calisma
+                    {EXERCISE_COUNT_BY_GROUP_ID[group.id] ?? 0} çalışma
                   </span>
                 </span>
                 <span className={`mt-1 text-lg font-semibold ${isActive ? groupTheme.menuChevronActive : "text-slate-300"}`}>{">"}</span>
@@ -702,7 +702,7 @@ export function ExercisesCenterClient() {
             </div>
           </div>
           <span className={`rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] ${activeTheme.headerBadge}`}>
-            {EXERCISE_COUNT_BY_GROUP_ID[activeGroup.id] ?? 0} calisma
+            {EXERCISE_COUNT_BY_GROUP_ID[activeGroup.id] ?? 0} çalışma
           </span>
         </div>
 

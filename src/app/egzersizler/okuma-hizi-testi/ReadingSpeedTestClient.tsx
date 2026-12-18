@@ -361,7 +361,7 @@ export function ReadingSpeedTestClient({
     { label: "Süre", value: formatDuration(elapsedSeconds), tone: "brand" as const },
     { label: "Kelime", value: totalWords },
     { label: "Hız", value: `${liveReadingSpeed} kelime/dk` },
-    { label: "Font", value: `${fontSize}px` },
+    { label: "Yazı boyutu", value: `${fontSize}px` },
   ];
 
   const readyFooter = (
@@ -387,7 +387,7 @@ export function ReadingSpeedTestClient({
         </select>
       </label>
       <label className="flex min-w-0 flex-col gap-1">
-        <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 ${styles.settingsLabel}`}>Font</span>
+        <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 ${styles.settingsLabel}`}>Yazı boyutu</span>
         <select value={fontSize} onChange={(event) => setFontSize(Number(event.target.value) as FontSizePx)} className={`${FULLSCREEN_SELECT_CLASS} ${styles.selectOverride}`}>
           {FONT_SIZE_OPTIONS.map((value) => (
             <option key={value} value={value}>
@@ -405,7 +405,7 @@ export function ReadingSpeedTestClient({
   const readingFooter = (
     <div className="grid gap-2 md:grid-cols-[140px_1fr_1fr]">
       <label className="flex min-w-0 flex-col gap-1">
-        <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 ${styles.settingsLabel}`}>Font</span>
+        <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 ${styles.settingsLabel}`}>Yazı boyutu</span>
         <select value={fontSize} onChange={(event) => setFontSize(Number(event.target.value) as FontSizePx)} className={`${FULLSCREEN_SELECT_CLASS} ${styles.selectOverride}`}>
           {FONT_SIZE_OPTIONS.map((value) => (
             <option key={value} value={value}>
@@ -451,7 +451,7 @@ export function ReadingSpeedTestClient({
           stats={[
             { label: "Kelime", value: totalWords },
             { label: "Karakter", value: totalCharacters },
-            { label: "Font", value: `${fontSize}px` },
+            { label: "Yazı boyutu", value: `${fontSize}px` },
           ]}
           stageClassName="fx-slide-up flex min-h-[340px] w-full flex-col items-center justify-center rounded-3xl border border-white/80 bg-white/92 px-4 py-5 text-center shadow-[0_14px_42px_rgba(185,28,28,0.09)] backdrop-blur md:min-h-[420px]"
           footer={readyFooter}

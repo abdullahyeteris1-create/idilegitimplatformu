@@ -328,7 +328,7 @@ export function GroupingExerciseClient({
 
       const payload = {
         exerciseType: "grouping-reading",
-        exerciseTitle: "Gruplama Calismasi",
+        exerciseTitle: "Gruplama Çalışması",
         durationSeconds,
         correctCount: 0,
         wrongCount: 0,
@@ -541,7 +541,7 @@ export function GroupingExerciseClient({
         >
           {categories.map((item) => (
             <option key={item} value={item}>
-              {item === ALL ? "Tumu" : item}
+              {item === ALL ? "Tümü" : item}
             </option>
           ))}
         </select>
@@ -700,7 +700,7 @@ export function GroupingExerciseClient({
       </label>
 
       <label className="flex flex-col gap-1">
-        <span className={`text-[11px] font-semibold uppercase text-slate-500 ${styles.settingsLabel}`}>Font</span>
+        <span className={`text-[11px] font-semibold uppercase text-slate-500 ${styles.settingsLabel}`}>Yazı boyutu</span>
         <select
           className={`${FULLSCREEN_SELECT_CLASS} ${styles.selectOverride}`}
           value={fontSize}
@@ -722,7 +722,7 @@ export function GroupingExerciseClient({
             style={FULLSCREEN_TOUCH_STYLE}
             onClick={startExercise}
           >
-            {newTextNotice ? "Yeni Metinle Devam Et" : "Baslat"}
+            {newTextNotice ? "Yeni Metinle Devam Et" : "Başlat"}
           </button>
         ) : (
           <>
@@ -751,7 +751,7 @@ export function GroupingExerciseClient({
     return (
       <div className={themeRootClassName}>
         <FullscreenExerciseIntro
-          title="Gruplama Calismasi"
+          title="Gruplama Çalışması"
           description="Kelime gruplarini tek bakista algilama ve okuma alanini gelistirme calismasi."
           buttonLabel="Eğitime Başla"
           onStart={() => {
@@ -820,7 +820,7 @@ export function GroupingExerciseClient({
             ["Basari", `${result.successRate}%`],
             ["Grup", `${result.completedGroups}/${result.totalGroups}`],
             ["Kelime", result.totalWords],
-            ["Sure", formatDuration(result.durationSeconds)],
+            ["Süre", formatDuration(result.durationSeconds)],
           ].map(([label, value]) => (
             <article key={String(label)} className={`rounded-2xl border border-red-100 bg-red-50 p-4 text-center ${styles.resultStatTile}`}>
               <p className={`text-xs uppercase text-slate-500 ${styles.resultStatLabel}`}>{label}</p>
@@ -831,7 +831,7 @@ export function GroupingExerciseClient({
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           <button className={`${FULLSCREEN_PRIMARY_BUTTON_CLASS} ${styles.primaryButtonOverride}`} onClick={handleRestart} disabled={saveStatus !== "success"}>
-            Yeniden Baslat
+            Yeniden Başlat
           </button>
           <button
             className={`${FULLSCREEN_PRIMARY_BUTTON_CLASS} ${styles.primaryButtonOverride}`}
@@ -842,7 +842,7 @@ export function GroupingExerciseClient({
               )
             }
           >
-            Ortak Sonuc
+            Ortak sonuç
           </button>
         </div>
 
@@ -860,17 +860,17 @@ export function GroupingExerciseClient({
   return (
     <div className={themeRootClassName}>
     <FullscreenExerciseShell
-      title="Gruplama Calismasi"
-      subtitle={phase === "ready" ? "Hazirlik modu" : (selected?.title ?? "Calisma")}
+      title="Gruplama Çalışması"
+      subtitle={phase === "ready" ? "Hazırlık modu" : (selected?.title ?? "Çalışma")}
       stats={[
         { label: "Grup", value: `${groupSize} kelime` },
         {
-          label: "Hiz",
+          label: "Hız",
           value: speedMode === "milliseconds" ? `${intervalMs} ms` : `${safeWordsPerMinute} kelime/dk`,
         },
-        { label: "Sure", value: formatDuration(elapsed) },
+        { label: "Süre", value: formatDuration(elapsed) },
         { label: "Gorunum", value: displayMode === "fade" ? "Silinerek" : "Sabit" },
-        { label: "Font", value: `${fontSize}px` },
+        { label: "Yazı boyutu", value: `${fontSize}px` },
       ]}
       footer={controls}
       stageClassName={`exercise-stage-fit flex h-full min-h-0 w-full flex-col items-center justify-center overflow-hidden rounded-[20px] border border-white/80 bg-white p-2 shadow-lg md:rounded-[28px] md:p-4 ${styles.stageOverride}`}
@@ -921,7 +921,7 @@ export function GroupingExerciseClient({
             <span>Kelime: {totalWords}</span>
             <span>Grup: {totalGroups}</span>
             <span>Tahmini: {formatDuration(estimatedSeconds)}</span>
-            <span>Hiz: {estimatedWpm} kelime/dk</span>
+                  <span>Hız: {estimatedWpm} kelime/dk</span>
           </div>
         </div>
       ) : (

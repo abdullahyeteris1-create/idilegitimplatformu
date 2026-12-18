@@ -298,8 +298,8 @@ export function ShadowReadingExerciseClient({
 
   const speedLabel =
     speedMode === "interval"
-      ? `Atlama hizi: ${intervalMs} ms`
-      : `Okuma hizi: ${safeWordsPerMinute} kelime/dk`;
+      ? `Atlama hızı: ${intervalMs} ms`
+      : `Okuma hızı: ${safeWordsPerMinute} kelime/dk`;
   const transitionSeconds = timerDelayMs / 1000;
   const transitionSecondsLabel = transitionSeconds >= 10
     ? transitionSeconds.toFixed(0)
@@ -392,7 +392,7 @@ export function ShadowReadingExerciseClient({
 
     const payload = {
       exerciseType: "shadow-reading",
-      exerciseTitle: "Golgeleme",
+      exerciseTitle: "Gölgeleme",
       durationSeconds,
       correctCount: 0,
       wrongCount: 0,
@@ -642,7 +642,7 @@ export function ShadowReadingExerciseClient({
         Karakter Sayisi: {totalCharacters}
       </span>
       <span className={`rounded-xl border border-red-100 bg-red-50/90 px-3 py-2 text-red-700 shadow-sm shadow-red-100/60 ${styles.metricCard}`}>
-        Okuma Suresi: {formatDuration(estimatedDurationSeconds)}
+        Okuma süresi: {formatDuration(estimatedDurationSeconds)}
       </span>
     </div>
   );
@@ -764,7 +764,7 @@ export function ShadowReadingExerciseClient({
         )}
       </label>
       <label className="flex min-w-0 flex-col gap-1">
-        <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 ${styles.settingsLabel}`}>Font</span>
+        <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 ${styles.settingsLabel}`}>Yazı boyutu</span>
         <select value={fontSize} onChange={(event) => {
           setFontSize(Number(event.target.value) as FontSizePx);
           if (isPaused) {
@@ -827,7 +827,7 @@ export function ShadowReadingExerciseClient({
           { label: "Hız", value: speedLabel, tone: "brand" },
           { label: "Kelime", value: totalWords },
           { label: "Blok", value: totalBlocks },
-          { label: "Font", value: `${fontSize}px` },
+          { label: "Yazı boyutu", value: `${fontSize}px` },
         ]}
         stageClassName={`fx-slide-up flex h-full min-h-0 w-full flex-col items-center justify-center gap-4 overflow-y-auto rounded-3xl border border-white/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96)_0%,rgba(255,248,246,0.9)_100%)] px-4 py-4 text-center shadow-[0_14px_42px_rgba(185,28,28,0.10)] backdrop-blur ${styles.stageOverride}`}
         footer={footerControls}
@@ -882,7 +882,7 @@ export function ShadowReadingExerciseClient({
             ) : null}
             <p className="text-sm text-amber-800">
               {isTeacher
-                ? "Blok Okuma, Golgeleme, Odakli Okuma ve Anlama Testi icin metin ekleyin."
+                ? "Blok Okuma, Gölgeleme, Odaklı Okuma ve Anlama Testi için metin ekleyin."
                 : "Bu çalışma için henüz öğretmeniniz tarafından metin eklenmemiş."}
             </p>
             {isTeacher ? (
@@ -904,7 +904,7 @@ export function ShadowReadingExerciseClient({
     return (
       <div className={themeRootClassName}>
       <section className={`idil-card mx-auto w-full max-w-5xl p-4 md:p-6 ${styles.resultCardOverride}`}>
-        <h2 className={`text-2xl font-bold ${styles.resultTitle}`}>Golgeleme Sonucu</h2>
+        <h2 className={`text-2xl font-bold ${styles.resultTitle}`}>Gölgeleme Sonucu</h2>
         <p className={`mt-1 text-sm text-[var(--muted)] ${styles.resultMuted}`}>
           {saveStatus === "success"
             ? result.completed
@@ -978,16 +978,16 @@ export function ShadowReadingExerciseClient({
           <p className="mt-1"><strong>Blok Sayisi:</strong> {result.totalBlocks}</p>
           <p className="mt-1"><strong>Kelime / Blok:</strong> {blockSize}</p>
           <p className="mt-1"><strong>Hız Modu:</strong> {speedMode === "interval" ? "Atlama Hızı" : "Okuma Hızı"}</p>
-          <p className="mt-1"><strong>Aralik:</strong> {result.intervalMs} ms</p>
+          <p className="mt-1"><strong>Aralık:</strong> {result.intervalMs} ms</p>
           {speedMode === "wpm" ? <p className="mt-1"><strong>Kelime / Dakika:</strong> {safeWordsPerMinute}</p> : null}
           <p className="mt-1"><strong>Tahmini Süre:</strong> {formatDuration(result.estimatedDurationSeconds)}</p>
-          <p className="mt-1"><strong>Font Boyutu:</strong> {fontSize}px</p>
-          <p className="mt-1"><strong>Tamamlandi:</strong> {result.completed ? "Evet" : "Hayir"}</p>
+          <p className="mt-1"><strong>Yazı boyutu:</strong> {fontSize}px</p>
+          <p className="mt-1"><strong>Tamamlandı:</strong> {result.completed ? "Evet" : "Hayır"}</p>
         </div>
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           <button type="button" className={ACTION_BUTTON_CLASS} style={TOUCH_STYLE} onClick={handleRestart} disabled={saveStatus !== "success"}>
-            Yeniden Baslat
+            Yeniden Başlat
           </button>
           <button
             type="button"
@@ -1000,7 +1000,7 @@ export function ShadowReadingExerciseClient({
               )
             }
           >
-            Ortak Sonuc Ekrani
+            Ortak sonuç ekranı
           </button>
         </div>
 
@@ -1078,7 +1078,7 @@ export function ShadowReadingExerciseClient({
         </div>
 
         {isPaused ? (
-          <p className={`text-center text-sm font-semibold text-red-700 ${styles.errorText}`}>Duraklatildi. Devam Et ile kaldigin yerden surdur.</p>
+          <p className={`text-center text-sm font-semibold text-red-700 ${styles.errorText}`}>Duraklatıldı. Devam et ile kaldığın yerden sürdür.</p>
         ) : null}
       </div>
     </FullscreenExerciseShell>

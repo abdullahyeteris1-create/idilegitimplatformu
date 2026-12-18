@@ -495,7 +495,7 @@ export function SimilarWordsExerciseClient({
             <p className={`text-xs font-semibold uppercase tracking-[0.22em] ${swStyles.introEyebrow}`}>Egzersiz</p>
             <h2 className={`mt-2 text-2xl font-black tracking-tight md:text-4xl ${swStyles.introTitle}`}>Benzer Kelimeler</h2>
             <p className={`mx-auto mt-3 max-w-2xl text-sm leading-6 ${swStyles.introBody}`}>
-              Her kutudaki kelime ciftini kontrol et. Sadece farkli olan ciftleri sec; ayni olana basarsan puan kaybedersin.
+              Her kutudaki kelime çiftini kontrol et. Sadece farklı olan çiftleri seç; aynı olana basarsan puan kaybedersin.
             </p>
           </div>
         </FixedExerciseStage>

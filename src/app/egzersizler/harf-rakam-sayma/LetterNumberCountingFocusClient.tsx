@@ -257,14 +257,14 @@ export function LetterNumberCountingFocusClient({
     setTotalWrong(nextTotals.wrong);
     if (isCorrect) {
       setCorrectCount(nextCorrect);
-      setFeedback({ tone: "ok", message: "Dogru!" });
+      setFeedback({ tone: "ok", message: "Doğru!" });
     } else {
       setWrongCount(nextWrong);
       if (reason === "timeout") {
         setUnansweredCount((prev) => prev + 1);
-        setFeedback({ tone: "bad", message: "Sure doldu. Dogru cevap: " + round.targetCount });
+        setFeedback({ tone: "bad", message: "Süre doldu. Doğru cevap: " + round.targetCount });
       } else {
-        setFeedback({ tone: "bad", message: "Yanlis. Dogru cevap: " + round.targetCount });
+        setFeedback({ tone: "bad", message: "Yanlış. Doğru cevap: " + round.targetCount });
       }
     }
     feedbackRef.current = window.setTimeout(() => { continueAfterFeedback(nextCorrect, nextWrong, level); }, 850);
@@ -346,7 +346,7 @@ export function LetterNumberCountingFocusClient({
     const durationSeconds = Math.max(1, startedAtRef.current ? Math.round((Date.now() - startedAtRef.current) / 1000) : 1);
     const payload = {
       exerciseType: "letter-number-counting-focus",
-      exerciseTitle: "Harf / Rakam Sayma Odak Calismasi",
+      exerciseTitle: "Harf / Rakam Sayma Odak Çalışması",
       durationSeconds,
       correctCount: finalCorrect,
       wrongCount: finalWrong,
@@ -414,12 +414,12 @@ export function LetterNumberCountingFocusClient({
   };
 
   const stats = [
-    { label: "Dogru", value: totalCorrect, tone: "ok" as const },
-    { label: "Yanlis", value: totalWrong, tone: "bad" as const },
+    { label: "Doğru", value: totalCorrect, tone: "ok" as const },
+    { label: "Yanlış", value: totalWrong, tone: "bad" as const },
     { label: "Net", value: net, tone: "brand" as const },
     { label: "Seviye", value: level },
     { label: "Zorluk", value: difficulty === "normal" ? "Normal" : "Zor" },
-    { label: "Sure", value: safeSpeedSeconds + " sn" },
+    { label: "Süre", value: safeSpeedSeconds + " sn" },
   ];
 
   const footerControls = (
@@ -473,7 +473,7 @@ export function LetterNumberCountingFocusClient({
     return (
       <div className={themeRootClassName}>
         <FullscreenExerciseIntro
-          title="Harf / Rakam Sayma Odak Calismasi"
+          title="Harf / Rakam Sayma Odak Çalışması"
           description="Ekrandaki daginik harf veya rakamlar arasindan hedef karakterin kac tane oldugunu hizlica say."
           buttonLabel="Eğitime Başla"
           onStart={handleIntroStart}
@@ -486,7 +486,7 @@ export function LetterNumberCountingFocusClient({
     return (
       <div className={themeRootClassName}>
       <FullscreenExerciseShell
-        title="Harf / Rakam Sayma Odak Calismasi"
+        title="Harf / Rakam Sayma Odak Çalışması"
         subtitle="Hazırlık modu"
         stats={stats}
         stageClassName="fx-slide-up flex min-h-[320px] w-full flex-col items-center justify-center rounded-3xl border border-white/80 bg-white/92 px-4 py-5 text-center shadow-[0_14px_42px_rgba(185,28,28,0.1)] backdrop-blur md:min-h-[380px]"
@@ -548,7 +548,7 @@ export function LetterNumberCountingFocusClient({
         </div>
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           <button type="button" disabled={saveStatus !== "success"} className={ACTION_BUTTON_CLASS} style={TOUCH_STYLE} onClick={() => resetToReady()}>
-            Yeniden Baslat
+            Yeniden Başlat
           </button>
           <button
             type="button"
@@ -557,7 +557,7 @@ export function LetterNumberCountingFocusClient({
             style={TOUCH_STYLE}
             onClick={() => router.push("/sonuc?exerciseType=letter-number-counting-focus&correct=" + result.correctCount + "&wrong=" + result.wrongCount + "&successRate=" + result.successRate + "&score=" + result.score)}
           >
-            Ortak Sonuc Ekrani
+            Ortak sonuç ekranı
           </button>
           <div className="flex justify-end sm:col-span-3 [&>nav>button]:min-h-11">
             <ExerciseNavigationControls />
@@ -571,8 +571,8 @@ export function LetterNumberCountingFocusClient({
   return (
     <div className={themeRootClassName}>
     <FullscreenExerciseShell
-      title="Harf / Rakam Sayma Odak Calismasi"
-      subtitle={round ? ("Kac tane " + round.target + " var?") : "Sayma turu"}
+      title="Harf / Rakam Sayma Odak Çalışması"
+      subtitle={round ? ("Kaç tane " + round.target + " var?") : "Sayma turu"}
       stats={[...stats, { label: "Tur Süresi", value: remainingSeconds + " sn", tone: remainingSeconds <= 3 ? "bad" as const : "brand" as const }]}
       footer={footerControls}
       settings={footerControls}
@@ -581,7 +581,7 @@ export function LetterNumberCountingFocusClient({
         <div className={`shrink-0 flex items-center justify-between gap-2 rounded-xl border border-red-100 bg-red-50 px-2.5 py-1.5 text-left ${styles.targetBanner}`}>
           <div>
             <p className={`text-[10px] font-black uppercase tracking-[0.14em] text-red-700 ${styles.targetLabel}`}>Hedef</p>
-            <p className={`text-sm font-black text-slate-950 md:text-base ${styles.targetTitle}`}>Kac tane <span className={`text-red-700 ${styles.targetValue}`}>{round?.target ?? "?"}</span> var?</p>
+            <p className={`text-sm font-black text-slate-950 md:text-base ${styles.targetTitle}`}>Kaç tane <span className={`text-red-700 ${styles.targetValue}`}>{round?.target ?? "?"}</span> var?</p>
           </div>
           <div className={`rounded-xl border border-white/80 bg-white px-2 py-1 text-center shadow-sm ${styles.timerChip}`}>
             <p className={`text-[10px] font-bold text-slate-500 ${styles.timerLabel}`}>Tur Süresi</p>
@@ -606,7 +606,7 @@ export function LetterNumberCountingFocusClient({
           {phase === "paused" ? (
             <div className={`absolute inset-0 flex items-center justify-center rounded-2xl bg-white/60 backdrop-blur-[2px] ${styles.pausedOverlay}`}>
               <p className={`rounded-xl border border-red-100 bg-white px-4 py-2 text-xs font-bold text-red-700 shadow-sm ${styles.pausedText}`}>
-                Duraklatildi. Devam et ile kaldigin yerden devam eder.
+                Duraklatıldı. Devam et ile kaldığın yerden devam eder.
               </p>
             </div>
           ) : null}

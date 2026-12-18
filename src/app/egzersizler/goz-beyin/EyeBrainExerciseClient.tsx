@@ -185,7 +185,7 @@ export function EyeBrainExerciseClient() {
         elapsedSeconds,
         symbolCount,
         completedAt,
-        scoreRule: "Sure odakli takip calismasi",
+        scoreRule: "Süre odaklı takip çalışması",
       },
     });
 
@@ -193,8 +193,8 @@ export function EyeBrainExerciseClient() {
   }
 
   const headerStats = [
-    { label: "Gecen Sure", value: formatDuration(elapsedSeconds) },
-    { label: "Hiz", value: `${speedMs} ms` },
+    { label: "Geçen Süre", value: formatDuration(elapsedSeconds) },
+    { label: "Hız", value: `${speedMs} ms` },
     { label: "Simge", value: String(symbolCount) },
   ];
 
@@ -202,7 +202,7 @@ export function EyeBrainExerciseClient() {
     phase === "ready" ? (
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <label className="grid gap-1 text-xs font-semibold uppercase tracking-[0.12em] text-slate-600 md:max-w-[240px]">
-          Hiz
+          Hız
           <select value={speedMs} onChange={(event) => setSpeedMs(Number(event.target.value) as SpeedMs)} className={FULLSCREEN_SELECT_CLASS} style={FULLSCREEN_TOUCH_STYLE}>
             {speedOptions.map((option) => (
               <option key={option} value={option}>
@@ -219,7 +219,7 @@ export function EyeBrainExerciseClient() {
     ) : phase === "running" ? (
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <label className="grid gap-1 text-xs font-semibold uppercase tracking-[0.12em] text-slate-600 md:max-w-[240px]">
-          Hiz
+          Hız
           <select value={speedMs} onChange={(event) => setSpeedMs(Number(event.target.value) as SpeedMs)} className={FULLSCREEN_SELECT_CLASS} style={FULLSCREEN_TOUCH_STYLE}>
             {speedOptions.map((option) => (
               <option key={option} value={option}>
@@ -244,7 +244,7 @@ export function EyeBrainExerciseClient() {
     ) : phase === "paused" ? (
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <label className="grid gap-1 text-xs font-semibold uppercase tracking-[0.12em] text-slate-600 md:max-w-[240px]">
-          Hiz
+          Hız
           <select value={speedMs} onChange={(event) => setSpeedMs(Number(event.target.value) as SpeedMs)} className={FULLSCREEN_SELECT_CLASS} style={FULLSCREEN_TOUCH_STYLE}>
             {speedOptions.map((option) => (
               <option key={option} value={option}>

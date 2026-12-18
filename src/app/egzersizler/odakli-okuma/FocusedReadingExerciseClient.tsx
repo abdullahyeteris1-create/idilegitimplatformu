@@ -222,8 +222,8 @@ export function FocusedReadingExerciseClient() {
 
   const speedLabel =
     speedMode === "interval"
-      ? `Atlama hizi: ${intervalMs} ms`
-      : `Okuma hizi: ${safeWordsPerMinute} kelime/dk`;
+      ? `Atlama hızı: ${intervalMs} ms`
+      : `Okuma hızı: ${safeWordsPerMinute} kelime/dk`;
 
   const activeBlock = blocks[currentBlockIndex] ?? "";
   const completedBlocks = phase === "running" ? Math.min(currentBlockIndex + 1, totalBlocks) : 0;
@@ -261,7 +261,7 @@ export function FocusedReadingExerciseClient() {
 
     const payload = {
       exerciseType: "focused-reading",
-      exerciseTitle: "Odakli Okuma",
+      exerciseTitle: "Odaklı Okuma",
       durationSeconds,
       correctCount: 0,
       wrongCount: 0,
@@ -405,7 +405,7 @@ export function FocusedReadingExerciseClient() {
         Karakter Sayisi: {totalCharacters}
       </span>
       <span className={`rounded-xl border border-red-100 bg-red-50/90 px-3 py-2 text-red-700 shadow-sm shadow-red-100/60 ${styles.infoChipAccent}`}>
-        Okuma Suresi: {formatDuration(estimatedDurationSeconds)}
+        Okuma süresi: {formatDuration(estimatedDurationSeconds)}
       </span>
     </div>
   );
@@ -421,7 +421,7 @@ export function FocusedReadingExerciseClient() {
         }} className={`${FULLSCREEN_SELECT_CLASS} ${styles.selectOverride}`}>
           {availableCategories.map((item) => (
             <option key={item} value={item}>
-              {item === ALL_CATEGORIES ? "Tumu" : item}
+              {item === ALL_CATEGORIES ? "Tümü" : item}
             </option>
           ))}
         </select>
@@ -455,16 +455,16 @@ export function FocusedReadingExerciseClient() {
         </select>
       </label>
       <label className="flex min-w-0 flex-col gap-1">
-        <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 ${styles.settingsLabel}`}>Hiz Modu</span>
+        <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 ${styles.settingsLabel}`}>Hız modu</span>
         <select value={speedMode} onChange={(event) => {
           setSpeedMode(event.target.value as ShadowReadingSpeedMode);
         }} className={`${FULLSCREEN_SELECT_CLASS} ${styles.selectOverride}`}>
-          <option value="interval">Atlama Hizi</option>
+          <option value="interval">Atlama hızı</option>
           <option value="wpm">Kelime / Dakika</option>
         </select>
       </label>
       <label className="flex min-w-0 flex-col gap-1">
-        <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 ${styles.settingsLabel}`}>Hiz</span>
+        <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 ${styles.settingsLabel}`}>Hız</span>
         {speedMode === "interval" ? (
           <select value={intervalInputMs} onChange={(event) => {
             const nextSpeed = Number(event.target.value);
@@ -500,7 +500,7 @@ export function FocusedReadingExerciseClient() {
         )}
       </label>
       <label className="flex min-w-0 flex-col gap-1">
-        <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 ${styles.settingsLabel}`}>Font</span>
+        <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 ${styles.settingsLabel}`}>Yazı boyutu</span>
         <select value={fontSize} onChange={(event) => {
           setFontSize(Number(event.target.value) as FontSizePx);
           if (isPaused) {
@@ -517,7 +517,7 @@ export function FocusedReadingExerciseClient() {
       <div className="grid gap-2 sm:grid-cols-3 lg:col-span-2">
         {phase === "ready" ? (
           <button type="button" className={`${FULLSCREEN_PRIMARY_BUTTON_CLASS} ${styles.primaryButtonOverride}`} style={FULLSCREEN_TOUCH_STYLE} onClick={handleBeginPlay} disabled={!selectedText || totalBlocks === 0}>
-            Baslat
+            Başlat
           </button>
         ) : (
           <>
@@ -526,7 +526,7 @@ export function FocusedReadingExerciseClient() {
             </button>
             <div className="flex gap-2">
               <button type="button" className={`${FULLSCREEN_SECONDARY_BUTTON_CLASS} ${styles.secondaryButtonOverride}`} style={FULLSCREEN_TOUCH_STYLE} onClick={handleRestart}>
-                Yeniden Baslat
+                Yeniden Başlat
               </button>
               <button type="button" className={`${FULLSCREEN_SECONDARY_BUTTON_CLASS} ${styles.secondaryButtonOverride}`} style={FULLSCREEN_TOUCH_STYLE} onClick={handleFinishEarly}>
                 Bitir
@@ -542,8 +542,8 @@ export function FocusedReadingExerciseClient() {
     return (
       <div className={themeRootClassName}>
         <FullscreenExerciseIntro
-          title="Odakli Okuma"
-          description="Golgeleme calismasiyla ayni ritimde ilerler. Sadece aktif kelime grubu gorunur, metnin diger bolumleri gizlenir."
+          title="Odaklı Okuma"
+          description="Gölgeleme çalışmasıyla aynı ritimde ilerler. Yalnızca etkin kelime grubu görünür, metnin diğer bölümleri gizlenir."
           buttonLabel="Eğitime Başla"
           onStart={handleStart}
         />
@@ -555,13 +555,13 @@ export function FocusedReadingExerciseClient() {
     return (
       <div className={themeRootClassName}>
         <FullscreenExerciseShell
-          title="Odakli Okuma"
+          title="Odaklı Okuma"
           subtitle="Hazırlık modu"
           stats={[
-            { label: "Hiz", value: speedLabel, tone: "brand" },
+            { label: "Hız", value: speedLabel, tone: "brand" },
             { label: "Kelime", value: totalWords },
             { label: "Blok", value: totalBlocks },
-            { label: "Font", value: `${fontSize}px` },
+            { label: "Yazı boyutu", value: `${fontSize}px` },
           ]}
           stageClassName={`fx-slide-up flex min-h-[320px] w-full flex-col items-center justify-center gap-4 rounded-3xl border border-white/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96)_0%,rgba(255,248,246,0.9)_100%)] px-4 py-5 text-center shadow-[0_14px_42px_rgba(185,28,28,0.10)] backdrop-blur md:min-h-[380px] ${styles.stageOverride}`}
           footer={footerControls}
@@ -584,7 +584,7 @@ export function FocusedReadingExerciseClient() {
                 <p className={`text-[11px] font-semibold uppercase tracking-[0.22em] text-red-700 ${styles.introEyebrow}`}>Hazırlık</p>
                 <h2 className={`mt-2 text-2xl font-black tracking-tight text-slate-950 md:text-4xl ${styles.introTitle}`}>Ayarlarını seç, hazır olduğunda başlat.</h2>
                 <p className={`mx-auto mt-4 max-w-2xl text-sm leading-6 text-slate-500 md:text-base ${styles.introBody}`}>
-                  Odakli Okuma, Golgeleme ile ayni hiz ve blok mantigini kullanir. Baslat dediginde yalnizca siradaki boyali kelime grubu gorunur.
+                  Odaklı Okuma, Gölgeleme ile aynı hız ve blok mantığını kullanır. Başlat dediğinde yalnızca sıradaki boyalı kelime grubu görünür.
                 </p>
               </div>
               <div className="w-full max-w-3xl">{textInfo}</div>
@@ -600,8 +600,8 @@ export function FocusedReadingExerciseClient() {
               ) : null}
               <p className="text-sm text-amber-800">
                 {isTeacher
-                  ? "Blok Okuma, Golgeleme, Odakli Okuma ve Anlama Testi icin metin ekleyin."
-                  : "Bu calisma icin henuz ogretmeniniz tarafindan metin eklenmemis."}
+                  ? "Blok Okuma, Gölgeleme, Odaklı Okuma ve Anlama Testi için metin ekleyin."
+                  : "Bu çalışma için henüz öğretmeniniz tarafından metin eklenmemiş."}
               </p>
               {isTeacher ? (
                 <Link
@@ -622,7 +622,7 @@ export function FocusedReadingExerciseClient() {
     return (
       <div className={themeRootClassName}>
         <section className={`idil-card mx-auto w-full max-w-5xl p-4 md:p-6 ${styles.resultCardOverride}`}>
-          <h2 className="text-2xl font-bold">Odakli Okuma Sonucu</h2>
+          <h2 className="text-2xl font-bold">Odaklı Okuma Sonucu</h2>
           <p
             role={saveStatus === "error" ? "alert" : "status"}
             aria-live="polite"
@@ -657,17 +657,17 @@ export function FocusedReadingExerciseClient() {
             <p className="mt-1"><strong>Karakter Sayisi:</strong> {result.totalCharacters}</p>
             <p className="mt-1"><strong>Blok Sayisi:</strong> {result.totalBlocks}</p>
             <p className="mt-1"><strong>Kelime / Blok:</strong> {blockSize}</p>
-            <p className="mt-1"><strong>Hiz Modu:</strong> {speedMode === "interval" ? "Atlama Hizi" : "Okuma Hizi"}</p>
-            <p className="mt-1"><strong>Aralik:</strong> {result.intervalMs} ms</p>
+            <p className="mt-1"><strong>Hız modu:</strong> {speedMode === "interval" ? "Atlama hızı" : "Okuma hızı"}</p>
+            <p className="mt-1"><strong>Aralık:</strong> {result.intervalMs} ms</p>
             {speedMode === "wpm" ? <p className="mt-1"><strong>Kelime / Dakika:</strong> {safeWordsPerMinute}</p> : null}
             <p className="mt-1"><strong>Tahmini Süre:</strong> {formatDuration(result.estimatedDurationSeconds)}</p>
-            <p className="mt-1"><strong>Font Boyutu:</strong> {fontSize}px</p>
-            <p className="mt-1"><strong>Tamamlandi:</strong> {result.completed ? "Evet" : "Hayir"}</p>
+            <p className="mt-1"><strong>Yazı boyutu:</strong> {fontSize}px</p>
+            <p className="mt-1"><strong>Tamamlandı:</strong> {result.completed ? "Evet" : "Hayır"}</p>
           </div>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <button type="button" className={ACTION_BUTTON_CLASS} style={TOUCH_STYLE} onClick={handleRestart}>
-              Yeniden Baslat
+              Yeniden Başlat
             </button>
             <button
               type="button"
@@ -679,7 +679,7 @@ export function FocusedReadingExerciseClient() {
                 )
               }
             >
-              Ortak Sonuc Ekrani
+              Ortak sonuç ekranı
             </button>
           </div>
 
@@ -694,12 +694,12 @@ export function FocusedReadingExerciseClient() {
   return (
     <div className={themeRootClassName}>
       <FullscreenExerciseShell
-        title="Odakli Okuma"
-        subtitle={selectedText?.title ?? "Tam ekran calisma modu"}
+        title="Odaklı Okuma"
+        subtitle={selectedText?.title ?? "Tam ekran çalışma modu"}
         stats={[
           { label: "Blok", value: `${completedBlocks}/${totalBlocks}` },
-          { label: "Sure", value: formatDuration(elapsedSeconds) },
-          { label: "Hiz", value: speedLabel, tone: "brand" },
+          { label: "Süre", value: formatDuration(elapsedSeconds) },
+          { label: "Hız", value: speedLabel, tone: "brand" },
           { label: "Okuma", value: formatDuration(estimatedDurationSeconds) },
         ]}
         finishButton={
@@ -714,7 +714,7 @@ export function FocusedReadingExerciseClient() {
           <div className="w-full max-w-3xl self-center">{textInfo}</div>
 
           <div className={`flex min-h-[320px] w-full flex-col rounded-[26px] border border-red-100 bg-white px-4 py-3 shadow-[0_18px_48px_rgba(185,28,28,0.10)] md:min-h-[380px] md:px-6 md:py-4 ${styles.runningPanel}`}>
-            <p className={`mb-3 text-center text-xs font-semibold uppercase tracking-[0.12em] text-slate-500 ${styles.runningLabel}`}>Odakli okuma grubu</p>
+            <p className={`mb-3 text-center text-xs font-semibold uppercase tracking-[0.12em] text-slate-500 ${styles.runningLabel}`}>Odaklı okuma grubu</p>
             <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden text-center">
               <span
                 key={currentBlockIndex}
@@ -740,7 +740,7 @@ export function FocusedReadingExerciseClient() {
           </div>
 
           {isPaused ? (
-            <p className={`text-center text-sm font-semibold text-red-700 ${styles.pausedText}`}>Duraklatildi. Devam Et ile kaldigin yerden surdur.</p>
+            <p className={`text-center text-sm font-semibold text-red-700 ${styles.pausedText}`}>Duraklatıldı. Devam et ile kaldığın yerden sürdür.</p>
           ) : null}
         </div>
       </FullscreenExerciseShell>

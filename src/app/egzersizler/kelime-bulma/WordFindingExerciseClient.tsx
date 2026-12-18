@@ -384,9 +384,9 @@ export function WordFindingExerciseClient({
   };
 
   const stats = [
-    { label: "Sure", value: formatDuration(phase === "ready" ? configuredDurationSeconds : remainingSeconds), tone: "brand" as const },
-    { label: "Dogru", value: correctCount, tone: "ok" as const },
-    { label: "Yanlis", value: wrongCount, tone: "bad" as const },
+    { label: "Süre", value: formatDuration(phase === "ready" ? configuredDurationSeconds : remainingSeconds), tone: "brand" as const },
+    { label: "Doğru", value: correctCount, tone: "ok" as const },
+    { label: "Yanlış", value: wrongCount, tone: "bad" as const },
     { label: "Net", value: net },
     { label: "Puan", value: score, tone: "brand" as const },
     { label: "Bulunan", value: `${foundInRound}/${targetWordsPerText}` },
@@ -562,7 +562,7 @@ export function WordFindingExerciseClient({
                 )
               }
             >
-              Ortak Sonuc Ekrani
+              Ortak sonuç ekranı
             </button>
           </div>
 

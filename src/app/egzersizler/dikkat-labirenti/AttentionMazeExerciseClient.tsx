@@ -130,7 +130,7 @@ function MazeSvg({ round, selectedExitId, feedbackTone, canSelect, onSelectExit 
               key={exit.id}
               role="button"
               tabIndex={canSelect ? 0 : -1}
-              aria-label={`${exit.label} cikisi`}
+              aria-label={`${exit.label} çıkışı`}
               className={canSelect ? "cursor-pointer outline-none" : "cursor-default outline-none"}
               onClick={() => {
                 if (canSelect) {
@@ -179,7 +179,7 @@ export function AttentionMazeExerciseClient() {
   const [round, setRound] = useState<MazeRound | null>(null);
   const [selectedExitId, setSelectedExitId] = useState<string | null>(null);
   const [feedbackTone, setFeedbackTone] = useState<FeedbackTone | null>(null);
-  const [feedbackMessage, setFeedbackMessage] = useState("Yolu gozlerinle takip et. Hazir oldugunda baslat.");
+  const [feedbackMessage, setFeedbackMessage] = useState("Yolu gözlerinle takip et. Hazır olduğunda başlat.");
 
   const [levelCorrect, setLevelCorrect] = useState(0);
   const [levelWrong, setLevelWrong] = useState(0);
@@ -222,7 +222,7 @@ export function AttentionMazeExerciseClient() {
     setRemainingSeconds(selectedDuration);
     setRound(generateMazeRound(resolvedLevel));
     setTotalRounds((prev) => prev + 1);
-    setFeedbackMessage("Yolu gozlerinle takip et ve dogru cikisi sec.");
+    setFeedbackMessage("Yolu gözlerinle takip et ve doğru çıkışı seç.");
     setPhase("running");
   }, [selectedDuration]);
 
@@ -281,9 +281,9 @@ export function AttentionMazeExerciseClient() {
       if (isCorrect) {
         setFeedbackMessage("Doğru! Yolu dikkatli takip ettin.");
       } else if (isTimeout) {
-        setFeedbackMessage(`Sure doldu. Dogru cikis: ${correctLabel}`);
+        setFeedbackMessage(`Süre doldu. Doğru çıkış: ${correctLabel}`);
       } else {
-        setFeedbackMessage(`Yanlis. Dogru cikis: ${correctLabel}`);
+        setFeedbackMessage(`Yanlış. Doğru çıkış: ${correctLabel}`);
       }
 
       scheduleNextRound(level);
@@ -375,7 +375,7 @@ export function AttentionMazeExerciseClient() {
     setRound(null);
     setSelectedExitId(null);
     setFeedbackTone(null);
-    setFeedbackMessage("Yolu gozlerinle takip et. Hazir oldugunda baslat.");
+    setFeedbackMessage("Yolu gözlerinle takip et. Hazır olduğunda başlat.");
     setLevelCorrect(0);
     setLevelWrong(0);
     setTotalCorrect(0);
@@ -413,7 +413,7 @@ export function AttentionMazeExerciseClient() {
     }
 
     setPhase("paused");
-    setFeedbackMessage("Duraklatildi. Devam Et ile kaldigin yerden surdur.");
+    setFeedbackMessage("Duraklatıldı. Devam et ile kaldığın yerden sürdür.");
   };
 
   const handleResume = () => {
@@ -421,7 +421,7 @@ export function AttentionMazeExerciseClient() {
       return;
     }
 
-    setFeedbackMessage("Yolu gozlerinle takip et ve dogru cikisi sec.");
+    setFeedbackMessage("Yolu gözlerinle takip et ve doğru çıkışı seç.");
     setPhase("running");
   };
 
@@ -497,7 +497,7 @@ export function AttentionMazeExerciseClient() {
       <div className="grid gap-2 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-3">
         {phase === "ready" ? (
           <button type="button" className={ACTION_BUTTON_CLASS} style={TOUCH_STYLE} onClick={handleBeginPlay}>
-            Baslat
+            Başlat
           </button>
         ) : null}
         {phase === "running" || phase === "feedback" ? (
@@ -506,7 +506,7 @@ export function AttentionMazeExerciseClient() {
               Duraklat
             </button>
             <button type="button" className={SECONDARY_ACTION_CLASS} style={TOUCH_STYLE} onClick={handleRestart}>
-              Yeniden Baslat
+              Yeniden Başlat
             </button>
             <button type="button" className={ACTION_BUTTON_CLASS} style={TOUCH_STYLE} onClick={finishExercise}>
               Bitir
@@ -519,7 +519,7 @@ export function AttentionMazeExerciseClient() {
               Devam Et
             </button>
             <button type="button" className={SECONDARY_ACTION_CLASS} style={TOUCH_STYLE} onClick={handleRestart}>
-              Yeniden Baslat
+              Yeniden Başlat
             </button>
             <button type="button" className={SECONDARY_ACTION_CLASS} style={TOUCH_STYLE} onClick={finishExercise}>
               Bitir
@@ -534,7 +534,7 @@ export function AttentionMazeExerciseClient() {
     return (
       <FullscreenExerciseIntro
         title="Dikkat Labirenti"
-        description="Yolu gozlerinle takip et, dogru cikisi bul ve dikkatini guclendir. Bu calisma satir takibi, goz kaydirma ve gorsel odak becerisini destekler."
+        description="Yolu gözlerinle takip et, doğru çıkışı bul ve dikkatini güçlendir. Bu çalışma satır takibi, göz kaydırma ve görsel odak becerisini destekler."
         buttonLabel="Eğitime Başla"
         onStart={handleStartSetup}
       />
@@ -548,8 +548,8 @@ export function AttentionMazeExerciseClient() {
         subtitle="Hazırlık modu"
         stats={[
           { label: "Seviye", value: level, tone: "brand" },
-          { label: "Cikis", value: currentConfig.exitCount },
-          { label: "Sure", value: `${selectedDuration} sn` },
+          { label: "Çıkış", value: currentConfig.exitCount },
+          { label: "Süre", value: `${selectedDuration} sn` },
           { label: "Yol", value: currentConfig.turnCountLabel },
         ]}
         backgroundClassName="min-h-[100dvh] bg-[radial-gradient(circle_at_top,#ddd6fe_0%,#f8f7ff_42%,#f8fafc_100%)] text-slate-900"
@@ -558,7 +558,7 @@ export function AttentionMazeExerciseClient() {
       >
         <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-violet-700">Hazırlık</p>
         <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950 md:text-4xl">
-          Yolu gozlerinle takip et.
+          Yolu gözlerinle takip et.
         </h2>
         <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-slate-500 md:text-base">
           Hazır olduğunda başla. Her turda Başla noktasından çıkışlara giden yolları izle ve doğru çıkışı seç.
@@ -609,7 +609,7 @@ export function AttentionMazeExerciseClient() {
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           <button type="button" className={ACTION_BUTTON_CLASS} style={TOUCH_STYLE} onClick={handleRestart}>
-            Yeniden Baslat
+            Yeniden Başlat
           </button>
           <button
             type="button"
@@ -621,7 +621,7 @@ export function AttentionMazeExerciseClient() {
               )
             }
           >
-            Sonuc Ekranina Git
+            Sonuç ekranına git
           </button>
         </div>
 
@@ -635,12 +635,12 @@ export function AttentionMazeExerciseClient() {
   return (
     <FullscreenExerciseShell
       title="Dikkat Labirenti"
-      subtitle={phase === "paused" ? "Duraklatildi" : phase === "feedback" ? "Geri bildirim" : "Tam ekran calisma modu"}
+      subtitle={phase === "paused" ? "Duraklatıldı" : phase === "feedback" ? "Geri bildirim" : "Tam ekran çalışma modu"}
       backgroundClassName="min-h-[100dvh] bg-[radial-gradient(circle_at_top,#ddd6fe_0%,#f8f7ff_42%,#f8fafc_100%)] text-slate-900"
       stats={[
         { label: "Seviye", value: level, tone: "brand" },
-        { label: "Dogru", value: levelCorrect, tone: "ok" },
-        { label: "Yanlis", value: levelWrong, tone: "bad" },
+        { label: "Doğru", value: levelCorrect, tone: "ok" },
+        { label: "Yanlış", value: levelWrong, tone: "bad" },
         { label: "Net", value: levelNet, tone: levelNet >= 0 ? "brand" : "bad" },
         { label: "Skor", value: score, tone: "brand" },
         { label: "Kalan", value: `${remainingSeconds} sn`, tone: remainingSeconds <= 5 ? "bad" : "default" },

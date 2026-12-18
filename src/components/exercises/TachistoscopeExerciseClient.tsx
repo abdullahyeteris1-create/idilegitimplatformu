@@ -600,10 +600,10 @@ export function TachistoscopeExerciseClient({
         value={currentInput}
         onChange={(event) => setCurrentInput(event.target.value)}
         onKeyDown={handleInputKeyDown}
-        aria-label="Gordugun kelimeyi yaz"
+        aria-label="Gördüğün kelimeyi yaz"
         disabled={answerLocked}
         className={tkStyles.answerInput}
-        placeholder="Gordugun kelimeyi yaz"
+        placeholder="Gördüğün kelimeyi yaz"
         inputMode="text"
         autoComplete="off"
         autoCorrect="off"
@@ -706,7 +706,7 @@ export function TachistoscopeExerciseClient({
       <div className={themeRootClassName}>
         <FixedExerciseStage
           title="Takistoskop"
-          subtitle="Hazirlik modu"
+          subtitle="Hazırlık modu"
           topStats={topStats}
           bottomSettings={stageSettings}
           controls={
@@ -736,7 +736,7 @@ export function TachistoscopeExerciseClient({
     <div className={themeRootClassName}>
       <FixedExerciseStage
         title="Takistoskop"
-        subtitle="Odakli calisma modu"
+        subtitle="Odaklı çalışma modu"
         topStats={topStats}
         bottomSettings={stageSettings}
         controls={<div className="grid gap-2">{saveNotice}{completionNotice}{playFooter}</div>}
@@ -770,7 +770,7 @@ export function TachistoscopeExerciseClient({
               {responsePhase !== "show" ? (
                 <p className={`mt-2 max-w-2xl text-xs leading-5 md:text-sm ${tkStyles.helperText}`}>
                   {responsePhase === "answer"
-                    ? "Gordugun kelimeyi yaz. Buyuk kucuk harf fark etmez, bosluklar temizlenir."
+                    ? "Gördüğün kelimeyi yaz. Büyük/küçük harf fark etmez; boşluklar temizlenir."
                     : "Kontrol edildi. Manuel modda Sonraki ile bir sonraki icerige gecebilirsin."}
                 </p>
               ) : null}

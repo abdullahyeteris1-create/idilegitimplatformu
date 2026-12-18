@@ -94,7 +94,7 @@ function formatElapsed(totalSeconds: number): string {
 
 function getFontLabel(fontSize: FontSizePx): string {
   if (fontSize === 24) {
-    return "Kucuk";
+    return "Küçük";
   }
 
   if (fontSize === 32) {
@@ -102,10 +102,10 @@ function getFontLabel(fontSize: FontSizePx): string {
   }
 
   if (fontSize === 40) {
-    return "Buyuk";
+    return "Büyük";
   }
 
-  return "Cok Buyuk";
+  return fontSize === 48 ? "Çok Büyük" : "En Büyük";
 }
 
 export function BlockReadingExerciseClient({
@@ -297,8 +297,8 @@ export function BlockReadingExerciseClient({
 
   const speedLabel =
     speedMode === "interval"
-      ? `Atlama hizi: ${intervalMs} ms`
-      : `Hiz: ${safeWordsPerMinute} kelime/dk (${intervalMs} ms)`;
+      ? `Atlama hızı: ${intervalMs} ms`
+      : `Hız: ${safeWordsPerMinute} kelime/dk (${intervalMs} ms)`;
   const transitionSeconds = timerDelayMs / 1000;
   const transitionSecondsLabel = transitionSeconds >= 10
     ? transitionSeconds.toFixed(0)
@@ -717,7 +717,7 @@ export function BlockReadingExerciseClient({
         )}
       </label>
       <label className="flex min-w-0 flex-col gap-1">
-        <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 ${styles.settingsLabel}`}>Font</span>
+        <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 ${styles.settingsLabel}`}>Yazı boyutu</span>
         <select value={fontSize} onChange={(event) => {
           setFontSize(Number(event.target.value) as FontSizePx);
           if (isPaused) {
@@ -778,9 +778,9 @@ export function BlockReadingExerciseClient({
           { label: "Hız", value: speedLabel, tone: "brand" },
           { label: "Kelime", value: totalWords },
           { label: "Blok", value: totalBlocks },
-          { label: "Font", value: `${fontSize}px` },
+          { label: "Yazı boyutu", value: `${fontSize}px` },
           ...(isEducationProgramMode
-            ? [{ label: "Kalan Sure", value: formatElapsed(taskRemainingSeconds), tone: "brand" as const }]
+            ? [{ label: "Kalan Süre", value: formatElapsed(taskRemainingSeconds), tone: "brand" as const }]
             : []),
         ]}
         stageClassName={`fx-slide-up flex min-h-[300px] w-full flex-col items-center justify-center rounded-[28px] border border-white/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.95)_0%,rgba(255,248,246,0.88)_100%)] px-4 py-5 text-center shadow-[0_18px_56px_rgba(185,28,28,0.11)] backdrop-blur md:min-h-[350px] ${styles.stageOverride}`}
@@ -834,7 +834,7 @@ export function BlockReadingExerciseClient({
             ) : null}
             <p className="text-sm text-amber-800">
               {isTeacher
-                ? "Blok Okuma, Golgeleme, Odakli Okuma ve Anlama Testi icin metin ekleyin."
+                ? "Blok Okuma, Gölgeleme, Odaklı Okuma ve Anlama Testi için metin ekleyin."
                 : "Bu çalışma için henüz öğretmeniniz tarafından metin eklenmemiş."}
             </p>
             {isTeacher ? (
@@ -933,13 +933,13 @@ export function BlockReadingExerciseClient({
           <p className="mt-1"><strong>Hız Modu:</strong> {speedMode === "interval" ? "Atlama Hızı" : "Dakikadaki Kelime Hızı"}</p>
           <p className="mt-1"><strong>Atlama Hızı:</strong> {result.intervalMs} ms</p>
           {speedMode === "wpm" ? <p className="mt-1"><strong>Kelime / Dakika:</strong> {safeWordsPerMinute}</p> : null}
-          <p className="mt-1"><strong>Font Boyutu:</strong> {fontSize}px</p>
-          <p className="mt-1"><strong>Tamamlandi:</strong> {result.completed ? "Evet" : "Hayir"}</p>
+          <p className="mt-1"><strong>Yazı boyutu:</strong> {fontSize}px</p>
+          <p className="mt-1"><strong>Tamamlandı:</strong> {result.completed ? "Evet" : "Hayır"}</p>
         </div>
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           <button type="button" className={ACTION_BUTTON_CLASS} style={TOUCH_STYLE} onClick={handleRestart} disabled={saveStatus !== "success"}>
-            Yeniden Baslat
+            Yeniden Başlat
           </button>
           <button
             type="button"
@@ -952,7 +952,7 @@ export function BlockReadingExerciseClient({
               )
             }
           >
-            Ortak Sonuc Ekrani
+            Ortak sonuç ekranı
           </button>
         </div>
 

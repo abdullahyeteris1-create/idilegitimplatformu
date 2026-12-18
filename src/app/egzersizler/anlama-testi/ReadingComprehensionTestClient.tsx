@@ -470,7 +470,7 @@ export function ReadingComprehensionTestClient({
     { label: "Süre", value: formatDuration(elapsedSeconds), tone: "brand" as const },
     { label: "Kelime", value: totalWords },
     { label: "Hız", value: `${liveReadingSpeed} kelime/dk` },
-    { label: "Font", value: `${fontSize}px` },
+    { label: "Yazı boyutu", value: `${fontSize}px` },
   ];
 
   const finalReadingStats = [
@@ -502,7 +502,7 @@ export function ReadingComprehensionTestClient({
         </select>
       </label>
       <label className="flex min-w-0 flex-col gap-1">
-        <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 ${styles.settingsLabel}`}>Font</span>
+        <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 ${styles.settingsLabel}`}>Yazı boyutu</span>
         <select value={fontSize} onChange={(event) => setFontSize(Number(event.target.value) as FontSizePx)} className={`${FULLSCREEN_SELECT_CLASS} ${styles.selectOverride}`}>
           {FONT_SIZE_OPTIONS.map((value) => (
             <option key={value} value={value}>
@@ -512,7 +512,7 @@ export function ReadingComprehensionTestClient({
         </select>
       </label>
         <button type="button" className={`${FULLSCREEN_PRIMARY_BUTTON_CLASS} ${styles.primaryButtonOverride}`} style={FULLSCREEN_TOUCH_STYLE} onClick={handleStartReading} disabled={!hasQuestionTexts}>
-        Baslat
+        Başlat
       </button>
     </div>
   );
@@ -520,7 +520,7 @@ export function ReadingComprehensionTestClient({
   const readingFooter = (
     <div className="grid gap-2 md:grid-cols-[140px_1fr_1fr_1fr]">
       <label className="flex min-w-0 flex-col gap-1">
-        <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 ${styles.settingsLabel}`}>Font</span>
+        <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 ${styles.settingsLabel}`}>Yazı boyutu</span>
         <select value={fontSize} onChange={(event) => setFontSize(Number(event.target.value) as FontSizePx)} className={`${FULLSCREEN_SELECT_CLASS} ${styles.selectOverride}`}>
           {FONT_SIZE_OPTIONS.map((value) => (
             <option key={value} value={value}>
@@ -539,7 +539,7 @@ export function ReadingComprehensionTestClient({
         </button>
       )}
       <button type="button" className={`${FULLSCREEN_SECONDARY_BUTTON_CLASS} ${styles.secondaryButtonOverride}`} style={FULLSCREEN_TOUCH_STYLE} onClick={resetToReady}>
-        Yeniden Baslat
+        Yeniden Başlat
       </button>
       {phase === "reading" ? (
         <button type="button" className={`${FULLSCREEN_PRIMARY_BUTTON_CLASS} ${styles.primaryButtonOverride}`} style={FULLSCREEN_TOUCH_STYLE} onClick={handleGoToQuestions}>
@@ -576,7 +576,7 @@ export function ReadingComprehensionTestClient({
           { label: "Kelime", value: totalWords },
           { label: "Karakter", value: totalCharacters },
           { label: "Soru", value: selectedText.questions.length, tone: "brand" },
-          { label: "Font", value: `${fontSize}px` },
+          { label: "Yazı boyutu", value: `${fontSize}px` },
         ]}
         stageClassName="fx-slide-up flex min-h-[340px] w-full flex-col items-center justify-center rounded-3xl border border-white/80 bg-white/92 px-4 py-5 text-center shadow-[0_14px_42px_rgba(185,28,28,0.09)] backdrop-blur md:min-h-[420px]"
         footer={readyFooter}
@@ -676,7 +676,7 @@ export function ReadingComprehensionTestClient({
         footer={
           <div className="grid gap-2 sm:grid-cols-2">
             <button type="button" className={`${FULLSCREEN_SECONDARY_BUTTON_CLASS} ${styles.secondaryButtonOverride}`} style={FULLSCREEN_TOUCH_STYLE} onClick={resetToReady}>
-              Yeniden Baslat
+              Yeniden Başlat
             </button>
             <button
               type="button"
@@ -738,7 +738,7 @@ export function ReadingComprehensionTestClient({
       <section className={`idil-card mx-auto w-full max-w-5xl p-4 md:p-6 ${styles.resultCardOverride}`}>
         <h2 className="text-2xl font-bold">Anlama Testi Sonucu</h2>
         <p className={`mt-1 text-sm text-[var(--muted)] ${styles.resultMuted}`}>
-          {saveStatus === "success" ? "Okuma hizi ve anlama orani kaydedildi." : saveMessage}
+          {saveStatus === "success" ? "Okuma hızı ve anlama oranı kaydedildi." : saveMessage}
         </p>
         {saveStatus === "error" ? (
           <div className={`mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-800 ${styles.noticeError}`}>
@@ -808,7 +808,7 @@ export function ReadingComprehensionTestClient({
               <p>Karakter Sayisi: <span className="text-slate-900">{result.totalCharacters}</span></p>
               <p>Okuma Süresi: <span className="text-slate-900">{formatDuration(result.readingDurationSeconds)}</span></p>
               <p>Okuma Hızı: <span className="text-slate-900">{result.readingSpeedWpm} kelime/dk</span></p>
-              <p>Font Boyutu: <span className="text-slate-900">{result.fontSize}px</span></p>
+              <p>Yazı boyutu: <span className="text-slate-900">{result.fontSize}px</span></p>
               <p>Duraklatma: <span className="text-slate-900">{result.pausedCount} kez / {result.totalPausedSeconds} sn</span></p>
             </div>
           </section>
@@ -854,10 +854,10 @@ export function ReadingComprehensionTestClient({
 
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           <button type="button" className={ACTION_BUTTON_CLASS} style={TOUCH_STYLE} onClick={resetToReady} disabled={saveStatus !== "success"}>
-            Yeniden Baslat
+            Yeniden Başlat
           </button>
           <button type="button" className={ACTION_BUTTON_CLASS} style={TOUCH_STYLE} disabled={saveStatus !== "success"} onClick={() => router.push(`/sonuc?exerciseType=reading-comprehension&correct=${result.correctAnswers}&wrong=${result.wrongAnswers}&successRate=${result.comprehensionScore}&score=${result.comprehensionScore}`)}>
-            Ortak Sonuc Ekrani
+            Ortak sonuç ekranı
           </button>
           <div className="flex justify-end sm:col-span-3">
             <ExerciseNavigationControls />
