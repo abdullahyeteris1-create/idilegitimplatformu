@@ -30,8 +30,7 @@ export async function GET(request: NextRequest) {
   let query = db.from(TABLES[key]).select(select).order(sortField, { ascending }).order("id", { ascending: true });
   if (!admin || request.nextUrl.searchParams.get("active") === "true") query = query.eq("is_active", true);
   if (key === "texts" && request.nextUrl.searchParams.get("excludeQuestions") === "true") {
-    const relation = process.env.NEXT_PUBLIC_SUPABASE_COMPREHENSION_QUESTIONS_RELATION ?? "question_library";
-    query = query.is(relation, null);
+    query = query.is("comprehension_questions", null);
   }
   const { data, error } = await fetchAllSupabasePages((from, to) => query.range(from, to));
   if (error || !Array.isArray(data)) return response({ error: "Content unavailable" }, 503);
