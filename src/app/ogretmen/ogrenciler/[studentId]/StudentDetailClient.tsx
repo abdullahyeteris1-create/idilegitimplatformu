@@ -351,7 +351,7 @@ export function StudentDetailClient() {
       removeStudentFromLocalCache(student.id);
       router.push("/ogretmen/idil-panel/ogrenci-takip");
     } catch {
-      setDeleteErrorMessage("Ogrenci silinemedi. Lutfen yeniden deneyin.");
+      setDeleteErrorMessage("Öğrenci silinemedi. Lütfen yeniden deneyin.");
     } finally {
       setIsDeletingStudent(false);
       setIsDeleteModalOpen(false);
@@ -361,7 +361,7 @@ export function StudentDetailClient() {
   if (!isMounted) {
     return (
       <p className="rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-[var(--muted)]">
-        Ogrenci verileri yukleniyor...
+        Öğrenci verileri yükleniyor...
       </p>
     );
   }
@@ -369,12 +369,12 @@ export function StudentDetailClient() {
   if (!student) {
     return (
       <div className="grid gap-3">
-        <p className="rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-[var(--muted)]">Ogrenci bulunamadi.</p>
+        <p className="rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-[var(--muted)]">Öğrenci bulunamadı.</p>
         <Link
           href="/ogretmen"
           className="inline-flex min-h-[56px] items-center justify-center rounded-2xl border border-red-200 bg-white px-4 py-3 text-sm font-bold text-red-800 transition hover:bg-red-50"
         >
-          Ogretmen Paneline Don
+          Öğretmen Paneline Dön
         </Link>
       </div>
     );
@@ -401,8 +401,8 @@ export function StudentDetailClient() {
           <p>Veli Telefonu: <span className="font-semibold">{student.parentPhone ?? "-"}</span></p>
           <p>Veli E-posta: <span className="font-semibold">{parentEmail ?? "-"}</span></p>
           <p>Kayit Tarihi: <span className="font-semibold">{toDisplayDate(student.createdAt)}</span></p>
-          <p>Egitim Durumu: <span className="font-semibold">{student.educationStatus ?? "-"}</span></p>
-          <p>Egitim Duzeyi: <span className="font-semibold">{student.educationLevel ? EDUCATION_LEVEL_LABELS[student.educationLevel] : "-"}</span></p>
+          <p>Eğitim Durumu: <span className="font-semibold">{student.educationStatus ?? "-"}</span></p>
+          <p>Eğitim Düzeyi: <span className="font-semibold">{student.educationLevel ? EDUCATION_LEVEL_LABELS[student.educationLevel] : "-"}</span></p>
           <p className="flex flex-wrap items-center gap-2">
             E-posta Durumu:
             <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-bold ${getWelcomeEmailStatusClass(student.welcomeEmailStatus)}`}>
@@ -428,7 +428,7 @@ export function StudentDetailClient() {
             href={`/ogretmen/ogrenciler/${student.id}/duzenle`}
             className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-bold text-red-800 transition hover:bg-red-100"
           >
-            Ogrenciyi Duzenle
+            Öğrenciyi Düzenle
           </Link>
           <button
             type="button"
@@ -436,7 +436,7 @@ export function StudentDetailClient() {
             className="min-h-[48px] rounded-xl border border-red-900/30 bg-[var(--brand)] px-3 py-2 text-sm font-bold text-white transition hover:bg-[var(--brand-strong)]"
             style={{ touchAction: "manipulation" }}
           >
-            Bu Ogrencinin Sonuclarini Excel Indir
+            Bu Öğrencinin Sonuçlarını Excel Olarak İndir
           </button>
           <button
             type="button"
@@ -462,7 +462,7 @@ export function StudentDetailClient() {
                 <SpinnerIcon />
                 Siliniyor...
               </>
-            ) : "Ogrenciyi Sil"}
+            ) : "Öğrenciyi Sil"}
           </button>
         </div>
 
@@ -494,11 +494,11 @@ export function StudentDetailClient() {
 
       <section className="grid gap-3 md:grid-cols-4">
         <article className="rounded-2xl border border-red-100 bg-red-50 p-4">
-          <p className="text-xs uppercase tracking-[0.08em] text-slate-500">Toplam Calisma</p>
+          <p className="text-xs uppercase tracking-[0.08em] text-slate-500">Toplam Çalışma</p>
           <p className="mt-2 text-2xl font-extrabold text-slate-900">{performance.totalStudy}</p>
         </article>
         <article className="rounded-2xl border border-red-100 bg-red-50 p-4">
-          <p className="text-xs uppercase tracking-[0.08em] text-slate-500">Ortalama Basari</p>
+          <p className="text-xs uppercase tracking-[0.08em] text-slate-500">Ortalama Başarı</p>
           <p className="mt-2 text-2xl font-extrabold text-slate-900">{performance.averageSuccess}%</p>
         </article>
         <article className="rounded-2xl border border-red-100 bg-red-50 p-4">
@@ -506,7 +506,7 @@ export function StudentDetailClient() {
           <p className="mt-2 text-2xl font-extrabold text-[var(--brand)]">{performance.totalScore}</p>
         </article>
         <article className="rounded-2xl border border-red-100 bg-red-50 p-4">
-          <p className="text-xs uppercase tracking-[0.08em] text-slate-500">Son Calisma</p>
+          <p className="text-xs uppercase tracking-[0.08em] text-slate-500">Son Çalışma</p>
           <p className="mt-2 text-sm font-bold text-slate-900">{toDisplayDate(performance.lastDate)}</p>
         </article>
       </section>
@@ -516,12 +516,12 @@ export function StudentDetailClient() {
           <article key={summary.exerciseType} className="rounded-2xl border border-red-100 bg-white p-4">
             <h4 className="text-base font-bold text-red-700">{summary.title}</h4>
             <div className="mt-3 grid grid-cols-2 gap-2 text-sm font-semibold">
-              <p>Calisma Sayisi: <span className="text-slate-900">{summary.count}</span></p>
-              <p>Ortalama Basari: <span className="text-slate-900">{summary.averageSuccess}%</span></p>
+              <p>Çalışma Sayısı: <span className="text-slate-900">{summary.count}</span></p>
+              <p>Ortalama Başarı: <span className="text-slate-900">{summary.averageSuccess}%</span></p>
               <p>En Yuksek Puan: <span className="text-[var(--brand)]">{summary.maxScore}</span></p>
               <p>Son Puan: <span className="text-[var(--brand)]">{summary.lastScore}</span></p>
             </div>
-            <p className="mt-2 text-xs text-slate-500">Son Calisma: {toDisplayDate(summary.lastDate || null)}</p>
+            <p className="mt-2 text-xs text-slate-500">Son Çalışma: {toDisplayDate(summary.lastDate || null)}</p>
           </article>
         ))}
       </section>
@@ -530,7 +530,7 @@ export function StudentDetailClient() {
         <h4 className="text-lg font-bold">Okuma Testleri</h4>
         {readingTests.length === 0 ? (
           <p className="mt-2 rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-[var(--muted)]">
-            Bu ogrencinin henuz okuma testi sonucu yok.
+            Bu öğrencinin henüz okuma testi sonucu yok.
           </p>
         ) : (
           <div className="mt-3 overflow-x-auto">
@@ -540,8 +540,8 @@ export function StudentDetailClient() {
                   <th className="border-b border-red-100 px-3 py-2">Tarih</th>
                   <th className="border-b border-red-100 px-3 py-2">Metin</th>
                   <th className="border-b border-red-100 px-3 py-2">Kelime</th>
-                  <th className="border-b border-red-100 px-3 py-2">Sure</th>
-                  <th className="border-b border-red-100 px-3 py-2">Hiz</th>
+                  <th className="border-b border-red-100 px-3 py-2">Süre</th>
+                  <th className="border-b border-red-100 px-3 py-2">Hız</th>
                   <th className="border-b border-red-100 px-3 py-2">Anlama Orani</th>
                 </tr>
               </thead>
@@ -566,7 +566,7 @@ export function StudentDetailClient() {
         <h4 className="text-lg font-bold">Sonuc Gecmisi</h4>
         {sortedResults.length === 0 ? (
           <p className="mt-2 rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-[var(--muted)]">
-            Bu ogrenci henuz egzersiz tamamlamadi.
+            Bu öğrenci henüz egzersiz tamamlamadı.
           </p>
         ) : (
           <div className="mt-3 grid gap-3 md:grid-cols-2">
@@ -578,16 +578,16 @@ export function StudentDetailClient() {
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2 text-sm font-semibold">
                   <p>
-                    Dogru/Yanlis: <span className="text-slate-900">{result.correctCount}/{result.wrongCount}</span>
+                    Doğru/Yanlış: <span className="text-slate-900">{result.correctCount}/{result.wrongCount}</span>
                   </p>
                   <p>
                     Puan: <span className="text-[var(--brand)]">{result.score}</span>
                   </p>
                   <p>
-                    Basari: <span className="text-slate-900">{result.successRate}%</span>
+                    Başarı: <span className="text-slate-900">{result.successRate}%</span>
                   </p>
                   <p>
-                    Sure: <span className="text-slate-900">{result.durationSeconds} sn</span>
+                    Süre: <span className="text-slate-900">{result.durationSeconds} sn</span>
                   </p>
                 {result.exerciseType === "parca-dedektifi" ? (
                   <div className="mt-3 rounded-xl bg-violet-50 p-3 text-xs font-semibold text-violet-950">
@@ -604,14 +604,14 @@ export function StudentDetailClient() {
       </section>
 
       {isDeleteModalOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 px-4" role="dialog" aria-modal="true" aria-label="Ogrenci silme onayi">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 px-4" role="dialog" aria-modal="true" aria-label="Öğrenci silme onayı">
           <div className="w-full max-w-md rounded-2xl border border-red-200 bg-white p-5 shadow-xl">
-            <h3 className="text-lg font-bold text-slate-950">Ogrenciyi silmek istediginize emin misiniz?</h3>
+            <h3 className="text-lg font-bold text-slate-950">Öğrenciyi silmek istediğinize emin misiniz?</h3>
             <p className="mt-2 text-sm text-slate-700">
-              Bu islem geri alinamaz. Ogrenciye ait ders kayitlari ve egzersiz sonuclari da silinebilir.
+              Bu işlem geri alınamaz. Öğrenciye ait ders kayıtları ve egzersiz sonuçları da silinebilir.
             </p>
             <p className="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-900">
-              Ogrenci: {student.name}
+              Öğrenci: {student.name}
             </p>
 
             <div className="mt-4 grid grid-cols-2 gap-2">
@@ -638,7 +638,7 @@ export function StudentDetailClient() {
                     <SpinnerIcon />
                     Siliniyor...
                   </>
-                ) : "Ogrenciyi Sil"}
+                ) : "Öğrenciyi Sil"}
               </button>
             </div>
           </div>

@@ -6,8 +6,8 @@ import { TeacherOnly } from "@/components/auth/TeacherOnly";
 export default function ContentManagementPage() {
   return (
     <AppShell
-      title="Icerik Yonetimi"
-      subtitle="Egzersiz metinleri, kelime havuzlari, soru setleri ve ayarlari icin ogretmen yonetim merkezi."
+      title="İçerik Yönetimi"
+      subtitle="Egzersiz metinleri, kelime havuzları, soru setleri ve ayarları için öğretmen yönetim merkezi."
       navItems={TEACHER_NAV_ITEMS}
       compactHeader
       wide

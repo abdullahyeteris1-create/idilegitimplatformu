@@ -99,7 +99,7 @@ export function CatchSameExerciseClient({
   const [wrong, setWrong] = useState(0);
   const [missed, setMissed] = useState(0);
   const [roundCount, setRoundCount] = useState(0);
-  const [feedback, setFeedback] = useState("Baslat butonuna bas ve ekrandaki ogeleri takip et.");
+  const [feedback, setFeedback] = useState("Başlat düğmesine bas ve ekrandaki ögeleri takip et.");
   const [itemVersion, setItemVersion] = useState(0);
   const [isChanging, setIsChanging] = useState(false);
 
@@ -256,7 +256,7 @@ export function CatchSameExerciseClient({
           statusRef.current = "finished";
           setStatus("finished");
           setIsChanging(false);
-          setFeedback("Sure bitti. Sonuclarini inceleyebilirsin.");
+          setFeedback("Süre bitti. Sonuçlarını inceleyebilirsin.");
           saveResult("finished");
           return 0;
         }
@@ -282,7 +282,7 @@ export function CatchSameExerciseClient({
     setWrong(0);
     setMissed(0);
     setRoundCount(0);
-    setFeedback("Baslat butonuna bas ve ekrandaki ogeleri takip et.");
+    setFeedback("Başlat düğmesine bas ve ekrandaki ögeleri takip et.");
     setItemVersion(0);
     setIsChanging(false);
 
@@ -296,7 +296,7 @@ export function CatchSameExerciseClient({
 
     statusRef.current = "running";
     setStatus("running");
-    setFeedback("Ayni oge arka arkaya gelirse buyuk karta tikla.");
+    setFeedback("Aynı öge arka arkaya gelirse büyük karta tıkla.");
 
     startTimeoutRef.current = setTimeout(() => {
       if (statusRef.current !== "running") return;
@@ -313,7 +313,7 @@ export function CatchSameExerciseClient({
     statusRef.current = "paused";
     setStatus("paused");
     setIsChanging(false);
-    setFeedback("Oyun duraklatildi. Devam etmek icin Devam Et butonuna bas.");
+    setFeedback("Oyun duraklatıldı. Devam etmek için Devam Et düğmesine bas.");
   }
 
   function resumeGame() {
@@ -321,7 +321,7 @@ export function CatchSameExerciseClient({
 
     statusRef.current = "running";
     setStatus("running");
-    setFeedback("Oyun devam ediyor. Ayni oge gelirse tikla.");
+    setFeedback("Oyun devam ediyor. Aynı öge gelirse tıkla.");
     startIntervals();
   }
 
@@ -348,7 +348,7 @@ export function CatchSameExerciseClient({
     if (clickedThisRoundRef.current) return;
 
     if (!previousItemRef.current) {
-      setFeedback("Ilk oge geldi. Bir sonraki ogeyi bekle.");
+      setFeedback("İlk öge geldi. Bir sonraki ögeyi bekle.");
       return;
     }
 
@@ -356,10 +356,10 @@ export function CatchSameExerciseClient({
 
     if (isSame) {
       setCorrect((value) => value + 1);
-      setFeedback("Dogru! Ayni olani yakaladin.");
+      setFeedback("Doğru! Aynı olanı yakaladın.");
     } else {
       setWrong((value) => value + 1);
-      setFeedback("Yanlis. Bu oge bir oncekiyle ayni degildi.");
+      setFeedback("Yanlış. Bu öge bir öncekiyle aynı değildi.");
     }
 
     clickedThisRoundRef.current = true;
@@ -375,7 +375,7 @@ export function CatchSameExerciseClient({
     };
   }, []);
 
-  const statusLabel = status === "ready" ? "Hazir" : status === "running" ? "Calisiyor" : status === "paused" ? "Duraklatildi" : "Bitti";
+  const statusLabel = status === "ready" ? "Hazır" : status === "running" ? "Çalışıyor" : status === "paused" ? "Duraklatıldı" : "Bitti";
 
   return (
     <div className={themeRootClassName}>

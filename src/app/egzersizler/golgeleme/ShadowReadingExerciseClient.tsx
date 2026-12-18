@@ -965,7 +965,7 @@ export function ShadowReadingExerciseClient({
             <p className={`mt-2 text-3xl font-extrabold text-slate-900 ${styles.resultStatValue}`}>{result.completedBlocks}/{result.totalBlocks}</p>
           </article>
           <article className={`rounded-2xl border border-red-100 bg-red-50 p-4 text-center ${styles.resultStatTile}`}>
-            <p className={`text-xs uppercase tracking-[0.1em] text-slate-500 ${styles.resultStatLabel}`}>Sure</p>
+            <p className={`text-xs uppercase tracking-[0.1em] text-slate-500 ${styles.resultStatLabel}`}>Süre</p>
             <p className={`mt-2 text-3xl font-extrabold text-slate-900 ${styles.resultStatValue}`}>{formatDuration(result.durationSeconds)}</p>
           </article>
         </div>
@@ -977,10 +977,10 @@ export function ShadowReadingExerciseClient({
           <p className="mt-1"><strong>Karakter Sayisi:</strong> {result.totalCharacters}</p>
           <p className="mt-1"><strong>Blok Sayisi:</strong> {result.totalBlocks}</p>
           <p className="mt-1"><strong>Kelime / Blok:</strong> {blockSize}</p>
-          <p className="mt-1"><strong>Hiz Modu:</strong> {speedMode === "interval" ? "Atlama Hizi" : "Okuma Hizi"}</p>
+          <p className="mt-1"><strong>Hız Modu:</strong> {speedMode === "interval" ? "Atlama Hızı" : "Okuma Hızı"}</p>
           <p className="mt-1"><strong>Aralik:</strong> {result.intervalMs} ms</p>
           {speedMode === "wpm" ? <p className="mt-1"><strong>Kelime / Dakika:</strong> {safeWordsPerMinute}</p> : null}
-          <p className="mt-1"><strong>Tahmini Sure:</strong> {formatDuration(result.estimatedDurationSeconds)}</p>
+          <p className="mt-1"><strong>Tahmini Süre:</strong> {formatDuration(result.estimatedDurationSeconds)}</p>
           <p className="mt-1"><strong>Font Boyutu:</strong> {fontSize}px</p>
           <p className="mt-1"><strong>Tamamlandi:</strong> {result.completed ? "Evet" : "Hayir"}</p>
         </div>

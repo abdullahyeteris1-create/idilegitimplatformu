@@ -279,7 +279,7 @@ export function AttentionMazeExerciseClient() {
       setLevelWrong(nextLevelWrong);
 
       if (isCorrect) {
-        setFeedbackMessage("Dogru! Yolu dikkatli takip ettin.");
+        setFeedbackMessage("Doğru! Yolu dikkatli takip ettin.");
       } else if (isTimeout) {
         setFeedbackMessage(`Sure doldu. Dogru cikis: ${correctLabel}`);
       } else {
@@ -342,7 +342,7 @@ export function AttentionMazeExerciseClient() {
         levelNet,
         levelUpCount,
         maxLevel: MAX_ATTENTION_MAZE_LEVEL,
-        scoreRule: "Dogru +10, yanlis -5",
+        scoreRule: "Doğru +10, yanlış -5",
       },
     } satisfies SecureExerciseResultInput;
 
@@ -475,7 +475,7 @@ export function AttentionMazeExerciseClient() {
         </select>
       </label>
       <label className="flex min-w-0 flex-col gap-1">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Sure</span>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Süre</span>
         <select
           value={selectedDuration}
           onChange={(event) => {
@@ -535,7 +535,7 @@ export function AttentionMazeExerciseClient() {
       <FullscreenExerciseIntro
         title="Dikkat Labirenti"
         description="Yolu gozlerinle takip et, dogru cikisi bul ve dikkatini guclendir. Bu calisma satir takibi, goz kaydirma ve gorsel odak becerisini destekler."
-        buttonLabel="Egitime Basla"
+        buttonLabel="Eğitime Başla"
         onStart={handleStartSetup}
       />
     );
@@ -545,7 +545,7 @@ export function AttentionMazeExerciseClient() {
     return (
       <FullscreenExerciseShell
         title="Dikkat Labirenti"
-        subtitle="Hazirlik modu"
+        subtitle="Hazırlık modu"
         stats={[
           { label: "Seviye", value: level, tone: "brand" },
           { label: "Cikis", value: currentConfig.exitCount },
@@ -556,12 +556,12 @@ export function AttentionMazeExerciseClient() {
         stageClassName="fx-slide-up flex min-h-[300px] w-full flex-col items-center justify-center rounded-[28px] border border-white/80 bg-white/90 px-4 py-5 text-center shadow-[0_18px_56px_rgba(109,40,217,0.11)] backdrop-blur md:min-h-[350px]"
         footer={footerControls}
       >
-        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-violet-700">Hazirlik</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-violet-700">Hazırlık</p>
         <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950 md:text-4xl">
           Yolu gozlerinle takip et.
         </h2>
         <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-slate-500 md:text-base">
-          Hazir oldugunda baslat. Her turda Basla noktasindan cikislara giden yollari izle ve dogru cikisi sec.
+          Hazır olduğunda başla. Her turda Başla noktasından çıkışlara giden yolları izle ve doğru çıkışı seç.
         </p>
       </FullscreenExerciseShell>
     );
@@ -585,15 +585,15 @@ export function AttentionMazeExerciseClient() {
             <p className="mt-2 text-3xl font-extrabold text-slate-900">{totalRounds}</p>
           </article>
           <article className="rounded-2xl border border-green-100 bg-green-50 p-4 text-center">
-            <p className="text-xs uppercase tracking-[0.1em] text-slate-500">Dogru</p>
+            <p className="text-xs uppercase tracking-[0.1em] text-slate-500">Doğru</p>
             <p className="mt-2 text-3xl font-extrabold text-[var(--ok)]">{totalCorrect}</p>
           </article>
           <article className="rounded-2xl border border-red-100 bg-red-50 p-4 text-center">
-            <p className="text-xs uppercase tracking-[0.1em] text-slate-500">Yanlis</p>
+            <p className="text-xs uppercase tracking-[0.1em] text-slate-500">Yanlış</p>
             <p className="mt-2 text-3xl font-extrabold text-[var(--bad)]">{totalWrong}</p>
           </article>
           <article className="rounded-2xl border border-violet-100 bg-violet-50 p-4 text-center">
-            <p className="text-xs uppercase tracking-[0.1em] text-slate-500">Basari</p>
+            <p className="text-xs uppercase tracking-[0.1em] text-slate-500">Başarı</p>
             <p className="mt-2 text-3xl font-extrabold text-slate-900">{successRate}%</p>
           </article>
         </div>
@@ -601,10 +601,10 @@ export function AttentionMazeExerciseClient() {
         <div className="mt-5 rounded-2xl border border-violet-100 bg-white p-4 text-sm">
           <p><strong>Skor:</strong> {score}</p>
           <p className="mt-1"><strong>Toplam Net:</strong> {totalNet}</p>
-          <p className="mt-1"><strong>Baslangic Seviyesi:</strong> {startLevel}</p>
+          <p className="mt-1"><strong>Başlangıç Seviyesi:</strong> {startLevel}</p>
           <p className="mt-1"><strong>Ulasilan Seviye:</strong> {reachedLevel}</p>
           <p className="mt-1"><strong>Seviye Atlama:</strong> {levelUpCount}</p>
-          <p className="mt-1"><strong>Toplam Sure:</strong> {formatDuration(elapsedSeconds)}</p>
+          <p className="mt-1"><strong>Toplam Süre:</strong> {formatDuration(elapsedSeconds)}</p>
         </div>
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2">

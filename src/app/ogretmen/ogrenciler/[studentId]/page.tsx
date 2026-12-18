@@ -32,7 +32,7 @@ export default async function StudentDetailPage({ params }: StudentDetailPagePro
 
   return (
     <AppShell
-      title="Ogrenci Detayi"
+      title="Öğrenci Detayı"
       subtitle="Gamification ozeti, program durumu ve egzersiz gecmisi"
       navItems={TEACHER_NAV_ITEMS}
       wide

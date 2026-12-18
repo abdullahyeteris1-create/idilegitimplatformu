@@ -534,7 +534,7 @@ export function VisualPuzzleExerciseClient() {
         <FullscreenExerciseIntro
           title="Gorsel Puzzle Calismasi"
           description="Karismis kareleri birbiriyle degistirerek resmi tamamla; gorsel dikkatini, parca-butun algini ve odagini gelistir."
-          buttonLabel="Egitime Basla"
+          buttonLabel="Eğitime Başla"
           onStart={handleIntroStart}
         />
       </div>
@@ -546,13 +546,13 @@ export function VisualPuzzleExerciseClient() {
       <div className={themeRootClassName}>
       <FullscreenExerciseShell
         title="Gorsel Puzzle Calismasi"
-        subtitle="Hazirlik modu"
+        subtitle="Hazırlık modu"
         stats={stats}
         stageClassName="fx-slide-up flex min-h-[340px] w-full flex-col items-center justify-center rounded-3xl border border-white/80 bg-white/92 px-4 py-5 text-center shadow-[0_14px_42px_rgba(185,28,28,0.1)] backdrop-blur md:min-h-[420px]"
         footer={footerControls}
       >
-        <p className={`text-[11px] font-semibold uppercase tracking-[0.22em] text-red-700 ${styles.introEyebrow}`}>Hazirlik</p>
-        <h2 className={`mt-2 text-2xl font-black tracking-tight text-slate-950 md:text-4xl ${styles.introTitle}`}>Resmi incele, hazir olunca baslat.</h2>
+        <p className={`text-[11px] font-semibold uppercase tracking-[0.22em] text-red-700 ${styles.introEyebrow}`}>Hazırlık</p>
+        <h2 className={`mt-2 text-2xl font-black tracking-tight text-slate-950 md:text-4xl ${styles.introTitle}`}>Resmi incele, hazır olunca başlat.</h2>
         <p className={`mx-auto mt-4 max-w-2xl text-sm leading-6 text-slate-500 md:text-base ${styles.introBody}`}>
           Baslat dediginde bu gorsel {startGrid.cols}x{startGrid.rows} kareye ayrilip karistirilacak. Iki kare secerek yerlerini degistireceksin.
         </p>
@@ -623,7 +623,7 @@ export function VisualPuzzleExerciseClient() {
             <p className={`mt-2 text-3xl font-extrabold text-slate-900 ${styles.resultStatValue}`}>{result.net}</p>
           </article>
           <article className={`rounded-2xl border border-red-100 bg-red-50 p-4 text-center ${styles.resultStatTile}`}>
-            <p className={`text-xs uppercase tracking-[0.1em] text-slate-500 ${styles.resultStatLabel}`}>Sure</p>
+            <p className={`text-xs uppercase tracking-[0.1em] text-slate-500 ${styles.resultStatLabel}`}>Süre</p>
             <p className={`mt-2 text-3xl font-extrabold text-slate-900 ${styles.resultStatValue}`}>{formatElapsed(result.elapsedSeconds)}</p>
           </article>
         </div>
@@ -631,8 +631,8 @@ export function VisualPuzzleExerciseClient() {
         <div className={`mt-6 rounded-2xl border border-red-100 bg-white p-4 text-sm font-semibold ${styles.resultDetailCard}`}>
           <p>Ulasilan Seviye: <span className="text-slate-900">{result.reachedLevel}</span></p>
           <p className="mt-1">Toplam Hamle: <span className="text-slate-900">{result.totalMoves}</span></p>
-          <p className="mt-1">Dogru Hamle: <span className="text-[var(--ok)]">{result.correctCount}</span></p>
-          <p className="mt-1">Yanlis Hamle: <span className="text-[var(--bad)]">{result.wrongCount}</span></p>
+          <p className="mt-1">Doğru Hamle: <span className="text-[var(--ok)]">{result.correctCount}</span></p>
+          <p className="mt-1">Yanlış Hamle: <span className="text-[var(--bad)]">{result.wrongCount}</span></p>
           <p className="mt-1">Tamamlanan Puzzle: <span className="text-slate-900">{result.completedRounds}</span></p>
           <p className="mt-1">Seviye Atlama: <span className="text-slate-900">{result.levelUpCount}</span></p>
         </div>
@@ -662,7 +662,7 @@ export function VisualPuzzleExerciseClient() {
     <div className={themeRootClassName}>
     <FullscreenExerciseShell
       title="Gorsel Puzzle Calismasi"
-      subtitle={phase === "paused" ? "Duraklatildi" : "Iki kare secerek yerlerini degistir."}
+      subtitle={phase === "paused" ? "Duraklatildi" : "İki kare se?erek yerlerini de?i?tir."}
       stats={stats}
       finishButton={
         <button type="button" onClick={finishExercise} className={`min-h-[44px] rounded-full border border-red-200 bg-white/95 px-4 text-sm font-bold text-red-700 shadow-sm shadow-red-100/70 transition duration-200 hover:-translate-y-0.5 hover:bg-red-50 hover:shadow-md ${styles.secondaryButtonOverride}`} style={FULLSCREEN_TOUCH_STYLE}>
@@ -676,8 +676,8 @@ export function VisualPuzzleExerciseClient() {
         <div className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-left ${styles.instructionBanner}`}>
           <div>
             <p className={`text-xs font-black uppercase tracking-[0.16em] text-red-700 ${styles.instructionEyebrow}`}>YONERGE</p>
-            <p className={`mt-1 text-xl font-black text-slate-950 md:text-2xl ${styles.instructionTitle}`}>Iki kare secerek yerlerini degistir.</p>
-            <p className={`mt-1 text-sm font-semibold text-slate-500 ${styles.instructionBody}`}>Resmi tamamlamak icin karisan kareleri dogru siraya getir.</p>
+            <p className={`mt-1 text-xl font-black text-slate-950 md:text-2xl ${styles.instructionTitle}`}>İki kare se?erek yerlerini de?i?tir.</p>
+            <p className={`mt-1 text-sm font-semibold text-slate-500 ${styles.instructionBody}`}>Resmi tamamlamak için karışan kareleri doğru sıraya getir.</p>
           </div>
           {helpMode ? (
             <div className={`flex items-center gap-3 rounded-2xl border border-white/80 bg-white px-3 py-2 text-left shadow-sm ${styles.helpPreview}`}>

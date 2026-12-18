@@ -45,7 +45,7 @@ export default function HangmanTrialPage() {
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-red-700">Deneme Oyunu</p>
             <h1 className="mt-2 text-3xl font-bold tracking-tight">Adam Asmaca</h1>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Harf sec, kelimeyi bul, 6 yanlis hakki bitmeden oyunu kazan.
+              Harf seç, kelimeyi bul, 6 yanlış hakkın dolmadan oyunu kazan.
             </p>
           </div>
           <button
@@ -80,7 +80,7 @@ export default function HangmanTrialPage() {
                 <p className="mt-1 text-2xl">{remaining}</p>
               </div>
               <div className="rounded-xl border border-slate-200 bg-white p-3">
-                <p className="text-xs text-slate-500">Yanlis</p>
+                <p className="text-xs text-slate-500">Yanlış</p>
                 <p className="mt-1 text-2xl">{wrongGuesses.length}</p>
               </div>
             </div>
@@ -94,13 +94,13 @@ export default function HangmanTrialPage() {
             <div className="mt-4 min-h-[36px]">
               {isWon ? <p className="rounded-xl bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700">Kazandin!</p> : null}
               {isLost ? <p className="rounded-xl bg-red-50 px-4 py-2 text-sm font-semibold text-red-700">Kaybettin! Kelime: {word}</p> : null}
-              {!isFinished ? <p className="text-sm text-slate-600">Bir harf secerek tahmin yap.</p> : null}
+              {!isFinished ? <p className="text-sm text-slate-600">Bir harf seçerek tahmin yap.</p> : null}
             </div>
 
             <div className="mt-4">
               <p className="text-sm font-semibold text-slate-700">Kullanilan Harfler</p>
               <p className="mt-2 min-h-[28px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">
-                {guesses.length > 0 ? guesses.join(", ") : "Henuz harf secilmedi."}
+                {guesses.length > 0 ? guesses.join(", ") : "Henüz harf seçilmedi."}
               </p>
             </div>
 

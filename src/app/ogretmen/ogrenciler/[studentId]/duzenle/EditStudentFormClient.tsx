@@ -54,7 +54,7 @@ export function EditStudentFormClient() {
   if (!student) {
     return (
       <div className="grid gap-3">
-        <p className="rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-[var(--muted)]">Ogrenci bulunamadi.</p>
+        <p className="rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-[var(--muted)]">Öğrenci bulunamadı.</p>
         <Button type="button" variant="secondary" onClick={() => router.push("/ogretmen") }>
           Geri Don
         </Button>
@@ -326,19 +326,19 @@ function EditStudentForm({ studentId, student }: { studentId: string; student: S
         </label>
 
         <label className="flex flex-col gap-2 text-sm font-semibold">
-          Egitim Durumu (Opsiyonel)
+          Eğitim Durumu (İsteğe Bağlı)
           <select
             value={educationStatus}
             onChange={(event) => setEducationStatus(event.target.value as EducationStatus)}
             className="min-h-[56px] rounded-xl border border-red-200 bg-white px-4 py-3 text-base outline-none ring-red-200 transition focus:ring"
           >
             <option value="general">Genel</option>
-            <option value="speed-reading">Hizli Okuma</option>
+            <option value="speed-reading">Hızlı Okuma</option>
           </select>
         </label>
 
         <label className="flex flex-col gap-2 text-sm font-semibold">
-          Egitim Duzeyi (Zorunlu)
+          Eğitim Düzeyi (Zorunlu)
           <select
             value={educationLevel}
             onChange={(event) => setEducationLevel(event.target.value as EducationLevel | "")}

@@ -7,12 +7,12 @@ import { TeacherOnly } from "@/components/auth/TeacherOnly";
 export default function EditStudentPage() {
   return (
     <AppShell
-      title="Ogrenci Duzenle"
-      subtitle="Mevcut ogrenci bilgilerini guncelleyebilirsin. Opsiyonel alanlari bos birakabilirsin."
+      title="Öğrenciyi Düzenle"
+      subtitle="Mevcut öğrenci bilgilerini güncelleyebilirsin. İsteğe bağlı alanları boş bırakabilirsin."
       navItems={TEACHER_NAV_ITEMS}
     >
       <TeacherOnly>
-        <PanelCard title="Ogrenci Bilgileri" subtitle="Degisiklikler kaydedildikten sonra ogrenci listesine donersin.">
+        <PanelCard title="Öğrenci Bilgileri" subtitle="Değişiklikler kaydedildikten sonra öğrenci listesine dönersin.">
           <EditStudentFormClient />
         </PanelCard>
       </TeacherOnly>

@@ -26,7 +26,7 @@ export function TeacherRecentResultsClient() {
   if (!isMounted) {
     return (
       <p className="rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-[var(--muted)]">
-        Sonuclar yukleniyor...
+        Sonuçlar yükleniyor...
       </p>
     );
   }
@@ -34,7 +34,7 @@ export function TeacherRecentResultsClient() {
   if (results.length === 0) {
     return (
       <p className="rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-[var(--muted)]">
-        Henuz egzersiz sonucu yok.
+        Henüz egzersiz sonucu yok.
       </p>
     );
   }
@@ -63,8 +63,8 @@ export function TeacherRecentResultsClient() {
             <div className="mt-3 grid grid-cols-2 gap-2 text-sm font-semibold">
               <p>Puan: <span className="text-[var(--brand)]">{result.score}</span></p>
               <p>Basari: <span className="text-slate-900">{result.successRate}%</span></p>
-              <p>Dogru: <span className="text-[var(--ok)]">{result.correctCount}</span></p>
-              <p>Yanlis: <span className="text-[var(--bad)]">{result.wrongCount}</span></p>
+              <p>Doğru: <span className="text-[var(--ok)]">{result.correctCount}</span></p>
+              <p>Yanlış: <span className="text-[var(--bad)]">{result.wrongCount}</span></p>
             </div>
           </article>
         ))}

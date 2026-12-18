@@ -208,12 +208,12 @@ function formatDate(dateIso: string): string {
 
 function formatDateTime(dateIso: string | null): string {
   if (!dateIso) {
-    return "Henuz calisma yok";
+    return "Henüz çalışma yok";
   }
 
   const parsed = new Date(dateIso);
   if (Number.isNaN(parsed.getTime())) {
-    return "Henuz calisma yok";
+    return "Henüz çalışma yok";
   }
 
   return parsed.toLocaleString("tr-TR", {
@@ -279,9 +279,9 @@ function evaluateProgress(records: LessonRecord[]): {
 } {
   if (records.length < 2) {
     return {
-      speedText: "Degerlendirme icin yeterli kayit bulunmuyor.",
-      averageText: "Ortalama anlama icin en az 1 kayit gerekli.",
-      evaluationText: "Degerlendirme icin yeterli kayit bulunmuyor.",
+      speedText: "Değerlendirme için yeterli kayıt bulunmuyor.",
+      averageText: "Ortalama anlama için en az 1 kayıt gerekli.",
+      evaluationText: "Değerlendirme için yeterli kayıt bulunmuyor.",
       speedDiffPercent: null,
     };
   }
@@ -297,13 +297,13 @@ function evaluateProgress(records: LessonRecord[]): {
     sorted.reduce((total, record) => total + record.comprehensionScore, 0) / sorted.length,
   );
 
-  let evaluationText = "Ilerleme dengeli gorunuyor.";
+  let evaluationText = "İlerleme dengeli görünüyor.";
   if (speedDelta > 0 && averageComprehension >= 85) {
-    evaluationText = "Cok iyi ilerleme kaydediliyor.";
+    evaluationText = "Çok iyi ilerleme kaydediliyor.";
   } else if (speedDelta > 0 && averageComprehension < 70) {
-    evaluationText = "Hiz artiyor, anlama takibi onerilir.";
+    evaluationText = "Hız artıyor, anlama takibi önerilir.";
   } else if (speedDelta <= 0 && averageComprehension >= 85) {
-    evaluationText = "Anlama guclu, hiz artisi icin hedef calisma onerilir.";
+    evaluationText = "Anlama güçlü, hız artışı için hedef çalışma önerilir.";
   }
 
   const speedText = speedDiffPercent === null
@@ -382,11 +382,11 @@ function LessonProgressChart({ records, range }: { records: LessonRecord[]; rang
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-3">
       <div className="mb-3 flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-600">
-        <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-red-500" />Okuma Hizi (kelime/dk)</span>
+        <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-red-500" />Okuma Hızı (kelime/dk)</span>
         <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-blue-500" />Anlama (%)</span>
       </div>
 
-      <svg viewBox={`0 0 ${width} ${height}`} className="w-full" role="img" aria-label="Okuma hizi ve anlama gelisim grafigi">
+      <svg viewBox={`0 0 ${width} ${height}`} className="w-full" role="img" aria-label="Okuma hızı ve anlama gelişim grafiği">
         <rect x="0" y="0" width={width} height={height} fill="transparent" />
 
         {[0, 25, 50, 75, 100].map((tick) => (
@@ -938,7 +938,7 @@ function LessonRecordsContent() {
     }
 
     if (inlineEditForm.teacherNote.length > MAX_NOTE_LENGTH) {
-      setErrorMessage(`Ogretmen notu en fazla ${MAX_NOTE_LENGTH} karakter olabilir.`);
+      setErrorMessage(`Öğretmen notu en fazla ${MAX_NOTE_LENGTH} karakter olabilir.`);
       return;
     }
 
@@ -978,7 +978,7 @@ function LessonRecordsContent() {
     setSuccessMessage("");
 
     if (!form.studentId) {
-      setErrorMessage("Ogrenci secimi zorunludur.");
+      setErrorMessage("Öğrenci seçimi zorunludur.");
       return;
     }
 
@@ -1017,7 +1017,7 @@ function LessonRecordsContent() {
     }
 
     if (form.teacherNote.length > MAX_NOTE_LENGTH) {
-      setErrorMessage(`Ogretmen notu en fazla ${MAX_NOTE_LENGTH} karakter olabilir.`);
+      setErrorMessage(`Öğretmen notu en fazla ${MAX_NOTE_LENGTH} karakter olabilir.`);
       return;
     }
 
@@ -1053,7 +1053,7 @@ function LessonRecordsContent() {
       resetForm();
       await loadData();
     } catch {
-      setErrorMessage("Ders kaydi kaydedilemedi. Lutfen tekrar deneyin.");
+      setErrorMessage("Ders kaydı kaydedilemedi. Lütfen tekrar deneyin.");
     } finally {
       setIsSaving(false);
     }
@@ -1099,8 +1099,8 @@ function LessonRecordsContent() {
 
   return (
     <AppShell
-      title="Ders Kayitlari"
-      subtitle="Ogrencinin okuma hizi ve anlama gelisimini modern panelde takip edin."
+      title="Ders Kayıtları"
+      subtitle="Öğrencinin okuma hizi ve anlama gelisimini modern panelde takip edin."
       navItems={TEACHER_NAV_ITEMS}
       wide
     >
@@ -1120,8 +1120,8 @@ function LessonRecordsContent() {
         <PanelCard>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-[22px] font-semibold text-slate-950">Ders Kayitlari</h2>
-              <p className="mt-1 text-sm text-slate-600">Ogrencinin gelisim kayitlarini inceleyin, duzenleyin ve yeni kayit ekleyin.</p>
+              <h2 className="text-[22px] font-semibold text-slate-950">Ders Kayıtları</h2>
+              <p className="mt-1 text-sm text-slate-600">Öğrencinin gelişim kayıtlarını inceleyin, düzenleyin ve yeni kayıt ekleyin.</p>
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -1146,16 +1146,16 @@ function LessonRecordsContent() {
           </div>
         </PanelCard>
 
-        <PanelCard title="Ogrenci Secimi" subtitle="Kayitlari goruntulemek icin ogrenci secin">
+        <PanelCard title="Öğrenci Seçimi" subtitle="Kayıtları görüntülemek için öğrenci seçin">
           <div className="grid gap-3 md:grid-cols-[1fr_auto] md:items-center">
             <label className="block">
-              <span className="sr-only">Ogrenci sec</span>
+              <span className="sr-only">Öğrenci seç</span>
               <select
                 value={form.studentId}
                 onChange={(event) => handleStudentSelectChange(event.target.value)}
                 className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800"
               >
-                <option value="">Ogrenci secin</option>
+                <option value="">Öğrenci seçin</option>
                 {students.map((student) => (
                   <option key={student.id} value={student.id}>{student.name}</option>
                 ))}
@@ -1163,26 +1163,26 @@ function LessonRecordsContent() {
             </label>
 
             <Link href="/ogretmen/idil-panel/ogrenci-takip" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-800">
-              Ogrenci Takibe Git
+              Öğrenci Takibine Git
             </Link>
           </div>
 
           {!form.studentId ? (
             <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-4 text-sm text-slate-600">
-              Bir ogrenci secerek ders kayitlarini goruntuleyin.
+              Bir öğrenci seçerek ders kayıtlarını görüntüleyin.
             </div>
           ) : null}
 
           {isLoading ? (
             <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-4 text-sm text-slate-600">
-              Ders kayitlari yukleniyor...
+              Ders kayıtları yükleniyor...
             </div>
           ) : null}
         </PanelCard>
 
         {form.studentId ? (
           <>
-            <PanelCard title="Ogrenci Bilgisi" subtitle="Secilen ogrencinin temel bilgileri">
+            <PanelCard title="Öğrenci Bilgisi" subtitle="Seçilen öğrencinin temel bilgileri">
               <div className="grid gap-3 md:grid-cols-[auto_1fr_auto] md:items-center">
                 <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-900 text-lg font-semibold text-white">
                   {getStudentInitials(selectedStudent?.name ?? "?")}
@@ -1192,12 +1192,12 @@ function LessonRecordsContent() {
                   <p className="text-sm text-slate-600">Sinif: {formatStudentClass(selectedStudentDetail)}</p>
                 </div>
                 <span className={`inline-flex w-fit rounded-full border px-2.5 py-1 text-xs font-semibold ${getStudentStatus(selectedStudentDetail) === "Aktif" ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-slate-200 bg-slate-100 text-slate-600"}`}>
-                  {getStudentStatus(selectedStudentDetail)} Ogrenci · Toplam {selectedStudentLessons.length} Ders
+                  {getStudentStatus(selectedStudentDetail)} Öğrenci · Toplam {selectedStudentLessons.length} Ders
                 </span>
               </div>
             </PanelCard>
 
-            <PanelCard title="Genel Performans" subtitle="Egzersiz sonuclarindan hesaplanan ogrenci ozeti">
+            <PanelCard title="Genel Performans" subtitle="Egzersiz sonuçlarından hesaplanan öğrenci özeti">
               {performanceErrorMessage ? (
                 <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
                   {performanceErrorMessage}
@@ -1206,24 +1206,24 @@ function LessonRecordsContent() {
 
               {isPerformanceLoading ? (
                 <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-600">
-                  Genel performans yukleniyor...
+                  Genel performans yükleniyor...
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-3 max-[360px]:grid-cols-1 lg:grid-cols-4">
                   <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-                    <p className="text-xs font-semibold text-blue-600">Toplam Calisma</p>
+                    <p className="text-xs font-semibold text-blue-600">Toplam Çalışma</p>
                     <p className="mt-1 text-2xl font-semibold text-slate-950">{generalPerformance?.totalStudy ?? 0}</p>
                     <p className="text-xs text-slate-500">egzersiz kaydi</p>
                   </article>
 
                   <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-                    <p className="text-xs font-semibold text-emerald-600">Ortalama Basari</p>
+                    <p className="text-xs font-semibold text-emerald-600">Ortalama Başarı</p>
                     <p className="mt-1 text-2xl font-semibold text-slate-950">
                       {generalPerformance?.averageSuccess === null || generalPerformance?.averageSuccess === undefined
                         ? "-"
                         : `%${generalPerformance.averageSuccess}`}
                     </p>
-                    <p className="text-xs text-slate-500">tum sonuclar</p>
+                    <p className="text-xs text-slate-500">tüm sonuçlar</p>
                   </article>
 
                   <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
@@ -1233,7 +1233,7 @@ function LessonRecordsContent() {
                   </article>
 
                   <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-                    <p className="text-xs font-semibold text-amber-600">Son Calisma</p>
+                    <p className="text-xs font-semibold text-amber-600">Son Çalışma</p>
                     <p className="mt-1 text-sm font-semibold text-slate-900">{formatDateTime(generalPerformance?.lastStudyAt ?? null)}</p>
                     <p className="text-xs text-slate-500">son tamamlanan egzersiz</p>
                   </article>
@@ -1241,16 +1241,16 @@ function LessonRecordsContent() {
               )}
             </PanelCard>
 
-            <PanelCard title="Ders Kayitlari Ozeti" subtitle="Secili ogrencinin ders kayitlarindan uretilen metrikler">
+            <PanelCard title="Ders Kayıtları Özeti" subtitle="Secili ogrencinin ders kayitlarindan uretilen metrikler">
               <div className="grid grid-cols-2 gap-3 max-[360px]:grid-cols-1 lg:grid-cols-5">
                 <article className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-                  <p className="text-xs font-semibold text-red-600">Baslangic Hizi</p>
+                  <p className="text-xs font-semibold text-red-600">Başlangıç Hızı</p>
                   <p className="mt-1 text-2xl font-semibold text-slate-950">{firstLesson ? firstLesson.wordsPerMinute : "-"}</p>
                   <p className="text-xs text-slate-500">kelime/dk</p>
                 </article>
 
                 <article className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-                  <p className="text-xs font-semibold text-emerald-600">Guncel Hiz</p>
+                  <p className="text-xs font-semibold text-emerald-600">Güncel Hız</p>
                   <p className="mt-1 text-2xl font-semibold text-slate-950">{latestLesson ? latestLesson.wordsPerMinute : "-"}</p>
                   <p className="text-xs text-slate-500">kelime/dk</p>
                 </article>
@@ -1258,13 +1258,13 @@ function LessonRecordsContent() {
                 <article className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
                   <p className="text-xs font-semibold text-amber-600">Ortalama Anlama</p>
                   <p className="mt-1 text-2xl font-semibold text-slate-950">{averageComprehension === null ? "-" : `%${averageComprehension}`}</p>
-                  <p className="text-xs text-slate-500">tum dersler</p>
+                  <p className="text-xs text-slate-500">tüm dersler</p>
                 </article>
 
                 <article className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
                   <p className="text-xs font-semibold text-teal-600">Ortalama Odaklanma</p>
                   <p className="mt-1 text-2xl font-semibold text-slate-950">{averageFocus === null ? "-" : `%${averageFocus}`}</p>
-                  <p className="text-xs text-slate-500">tum dersler</p>
+                  <p className="text-xs text-slate-500">tüm dersler</p>
                 </article>
 
                 <article className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
@@ -1276,7 +1276,7 @@ function LessonRecordsContent() {
             </PanelCard>
 
             <section className="grid gap-4 xl:grid-cols-[2fr_1fr]">
-              <PanelCard title="Okuma Hizi ve Anlama Gelisimi" subtitle="Gercek ders kayitlarina gore trend grafigi">
+              <PanelCard title="Okuma Hızı ve Anlama Gelişimi" subtitle="Gerçek ders kayıtlarına göre eğilim grafiği">
                 <div className="mb-3 flex flex-wrap gap-2">
                   {[
                     { label: "Son 5 Ders", value: "5" as const },
@@ -1298,13 +1298,13 @@ function LessonRecordsContent() {
               </PanelCard>
 
               <div className="space-y-4">
-                <PanelCard title="Gelisim Ozeti" subtitle="Kural bazli hiz ve anlama yorumu">
+                <PanelCard title="Gelişim Özeti" subtitle="Kurala dayalı hız ve anlama yorumu">
                   <div className="space-y-2 text-sm text-slate-700">
                     <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">{progress.speedText}</p>
                     <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">{progress.averageText}</p>
                     <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-semibold text-slate-900">{progress.evaluationText}</p>
                     {progress.speedDiffPercent !== null ? (
-                      <p className="text-xs font-semibold text-slate-500">Hiz degisimi: {progress.speedDiffPercent >= 0 ? "Yukari" : "Asagi"} yonlu {Math.abs(progress.speedDiffPercent)}%</p>
+                      <p className="text-xs font-semibold text-slate-500">Hız değişimi: {progress.speedDiffPercent >= 0 ? "Yukarı" : "Aşağı"} yönlü {Math.abs(progress.speedDiffPercent)}%</p>
                     ) : null}
                   </div>
 
@@ -1312,13 +1312,13 @@ function LessonRecordsContent() {
                     href="/ogretmen/icerik-yonetimi/ai-icerik-ureticisi"
                     className="mt-3 inline-flex min-h-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-800"
                   >
-                    AI Gelisim Analizi Olustur
+                    Yapay Zekâ ile Gelişim Analizi Oluştur
                   </Link>
                 </PanelCard>
 
-                <PanelCard title="Son Ogretmen Notlari" subtitle="Son 5 ders notu">
+                <PanelCard title="Son Öğretmen Notları" subtitle="Son 5 ders notu">
                   {recentNotes.length === 0 ? (
-                    <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-600">Ogretmen notu bulunmuyor.</div>
+                    <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-600">Öğretmen notu bulunmuyor.</div>
                   ) : (
                     <div className="space-y-2">
                       {recentNotes.map((lesson) => (
@@ -1331,12 +1331,12 @@ function LessonRecordsContent() {
                     </div>
                   )}
 
-                  <a href="#lesson-records-list" className="mt-3 inline-flex text-sm font-semibold text-red-700 hover:underline">Butun Notlari Gor</a>
+                  <a href="#lesson-records-list" className="mt-3 inline-flex text-sm font-semibold text-red-700 hover:underline">Tüm Notları Gör</a>
                 </PanelCard>
               </div>
             </section>
 
-            <PanelCard title="Ders Kayitlari" subtitle="Arama, filtreleme ve islem aksiyonlari">
+            <PanelCard title="Ders Kayıtları" subtitle="Arama, filtreleme ve islem aksiyonlari">
               <div id="lesson-records-list" className="grid gap-2 md:grid-cols-4">
                 <label className="block md:col-span-2">
                   <span className="sr-only">Metin ara</span>
@@ -1404,7 +1404,7 @@ function LessonRecordsContent() {
                                   <p className="text-slate-600">{lesson.wordsPerMinute} kelime/dk · %{lesson.comprehensionScore} · Odaklanma: {lesson.focusScore === null ? "—" : `%${lesson.focusScore}`}</p>
                                 </div>
                                 <div className="flex gap-1.5">
-                                  <button type="button" onClick={() => setViewingLesson(lesson)} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700">Goruntule</button>
+                                  <button type="button" onClick={() => setViewingLesson(lesson)} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700">Görüntüle</button>
                                   <button
                                     type="button"
                                     onClick={() => {
@@ -1456,7 +1456,7 @@ function LessonRecordsContent() {
                             <p className="mt-1 truncate text-sm text-slate-600">Not: {lesson.teacherNote || "-"}</p>
 
                             <div className="mt-3 flex gap-2">
-                              <button type="button" onClick={() => setViewingLesson(lesson)} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">Goruntule</button>
+                              <button type="button" onClick={() => setViewingLesson(lesson)} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">Görüntüle</button>
                               <button type="button" onClick={() => openEditForm(lesson)} className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">Duzenle</button>
                               <button type="button" onClick={() => void handleDelete(lesson.id)} className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700">Sil</button>
                             </div>
@@ -1475,10 +1475,10 @@ function LessonRecordsContent() {
                       <th className="border-b border-slate-200 px-3 py-3 font-semibold">Ders Gunu</th>
                       <th className="border-b border-slate-200 px-3 py-3 font-semibold">Tarih</th>
                       <th className="border-b border-slate-200 px-3 py-3 font-semibold">Metnin Adi</th>
-                      <th className="border-b border-slate-200 px-3 py-3 font-semibold">Okuma Hizi</th>
+                      <th className="border-b border-slate-200 px-3 py-3 font-semibold">Okuma Hızı</th>
                       <th className="border-b border-slate-200 px-3 py-3 font-semibold">Anlama</th>
                       <th className="border-b border-slate-200 px-3 py-3 font-semibold">Odaklanma</th>
-                      <th className="border-b border-slate-200 px-3 py-3 font-semibold">Ogretmen Notu</th>
+                      <th className="border-b border-slate-200 px-3 py-3 font-semibold">Öğretmen Notu</th>
                       <th className="border-b border-slate-200 px-3 py-3 font-semibold">Islem</th>
                     </tr>
                   </thead>
@@ -1591,7 +1591,7 @@ function LessonRecordsContent() {
                                 <td className="max-w-[260px] truncate px-3 py-3 text-slate-700">{lesson.teacherNote || "-"}</td>
                                 <td className="px-3 py-3">
                                   <div className="flex flex-wrap gap-1.5">
-                                    <button type="button" onClick={() => setViewingLesson(lesson)} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700">Goruntule</button>
+                                    <button type="button" onClick={() => setViewingLesson(lesson)} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700">Görüntüle</button>
                                     <button type="button" onClick={() => beginInlineEdit(lesson)} className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">Duzenle</button>
                                     <button type="button" onClick={() => void handleDelete(lesson.id)} className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700">Sil</button>
                                   </div>
@@ -1620,7 +1620,7 @@ function LessonRecordsContent() {
                   <p><span className="font-semibold text-slate-900">Hiz:</span> {viewingLesson.wordsPerMinute} kelime/dk</p>
                   <p><span className="font-semibold text-slate-900">Anlama:</span> %{viewingLesson.comprehensionScore}</p>
                   <p><span className="font-semibold text-slate-900">Odaklanma:</span> {viewingLesson.focusScore === null ? "—" : `%${viewingLesson.focusScore}`}</p>
-                  <p><span className="font-semibold text-slate-900">Ogretmen Notu:</span> {viewingLesson.teacherNote || "-"}</p>
+                  <p><span className="font-semibold text-slate-900">Öğretmen Notu:</span> {viewingLesson.teacherNote || "-"}</p>
                 </div>
               </PanelCard>
             ) : null}
@@ -1645,14 +1645,14 @@ function LessonRecordsContent() {
               <form onSubmit={handleSubmit} className="space-y-3 px-4 py-4">
                 <div className="grid gap-3 md:grid-cols-2">
                   <label className="block">
-                    <span className="text-sm font-semibold text-slate-700">Ogrenci</span>
+                    <span className="text-sm font-semibold text-slate-700">Öğrenci</span>
                     <select
                       value={form.studentId}
                       onChange={(event) => setForm((previous) => ({ ...previous, studentId: event.target.value }))}
                       className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
                       required
                     >
-                      <option value="">Ogrenci secin</option>
+                      <option value="">Öğrenci seçin</option>
                       {students.map((student) => (
                         <option key={student.id} value={student.id}>{student.name}</option>
                       ))}
@@ -1709,11 +1709,11 @@ function LessonRecordsContent() {
 
                           <div className="mt-2 max-h-56 overflow-y-auto space-y-1">
                             {isTextLibraryLoading ? (
-                              <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">Metinler yukleniyor...</div>
+                              <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">Metinler yükleniyor...</div>
                             ) : textLibraryErrorMessage ? (
                               <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">Metin kutuphanesi yuklenemedi.</div>
                             ) : filteredLibraryTextOptions.length === 0 ? (
-                              <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">Anlama testi kutuphanesinde kullanilabilir metin bulunamadi.</div>
+                              <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">Anlama Testi Kütüphanesinde kullanılabilir metin bulunamadı.</div>
                             ) : (
                               filteredLibraryTextOptions.map((item) => (
                                 <button
@@ -1764,7 +1764,7 @@ function LessonRecordsContent() {
                   </label>
 
                   <label className="block">
-                    <span className="text-sm font-semibold text-slate-700">Okuma Hizi</span>
+                    <span className="text-sm font-semibold text-slate-700">Okuma Hızı</span>
                     <input
                       type="number"
                       min={1}
@@ -1802,7 +1802,7 @@ function LessonRecordsContent() {
                   </label>
 
                   <label className="block md:col-span-2">
-                    <span className="text-sm font-semibold text-slate-700">Ogretmen Notu</span>
+                    <span className="text-sm font-semibold text-slate-700">Öğretmen Notu</span>
                     <textarea
                       rows={4}
                       value={form.teacherNote}
@@ -1841,7 +1841,7 @@ function LessonRecordsContent() {
 
 export default function LessonRecordsPage() {
   return (
-    <Suspense fallback={<main className="min-h-screen bg-slate-100 px-4 py-6 text-slate-900">Yukleniyor...</main>}>
+    <Suspense fallback={<main className="min-h-screen bg-slate-100 px-4 py-6 text-slate-900">Yükleniyor...</main>}>
       <LessonRecordsContent />
     </Suspense>
   );

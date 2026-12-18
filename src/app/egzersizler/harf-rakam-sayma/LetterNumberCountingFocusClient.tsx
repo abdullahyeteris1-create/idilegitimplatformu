@@ -446,14 +446,14 @@ export function LetterNumberCountingFocusClient({
         </select>
       </label>
       <label className="flex shrink-0 flex-col gap-0.5">
-        <span className={`text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-500 ${styles.settingsLabel}`}>Hiz</span>
+        <span className={`text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-500 ${styles.settingsLabel}`}>Hız</span>
         <select value={speedSeconds} onChange={(e) => handleSettingChange(() => { const v = Number(e.target.value); setSpeedSeconds(v); setRemainingSeconds(v); })} disabled={isEducationProgramMode} className={`min-h-11 rounded-xl border border-slate-300 bg-white px-2 text-xs ${styles.selectOverride}`}>
           {SPEED_OPTIONS.map((v) => <option key={v} value={v}>{v}s</option>)}
         </select>
       </label>
       <div className="flex flex-wrap gap-1.5">
         {phase === "ready" ? (
-          <button type="button" className={`min-h-11 rounded-xl bg-indigo-600 px-3 text-xs font-bold text-white ${styles.startButtonOverride}`} style={FULLSCREEN_TOUCH_STYLE} onClick={handleStart}>Baslat</button>
+          <button type="button" className={`min-h-11 rounded-xl bg-indigo-600 px-3 text-xs font-bold text-white ${styles.startButtonOverride}`} style={FULLSCREEN_TOUCH_STYLE} onClick={handleStart}>Başlat</button>
         ) : (
           <>
             {phase === "paused" ? (
@@ -475,7 +475,7 @@ export function LetterNumberCountingFocusClient({
         <FullscreenExerciseIntro
           title="Harf / Rakam Sayma Odak Calismasi"
           description="Ekrandaki daginik harf veya rakamlar arasindan hedef karakterin kac tane oldugunu hizlica say."
-          buttonLabel="Egitime Basla"
+          buttonLabel="Eğitime Başla"
           onStart={handleIntroStart}
         />
       </div>
@@ -487,16 +487,16 @@ export function LetterNumberCountingFocusClient({
       <div className={themeRootClassName}>
       <FullscreenExerciseShell
         title="Harf / Rakam Sayma Odak Calismasi"
-        subtitle="Hazirlik modu"
+        subtitle="Hazırlık modu"
         stats={stats}
         stageClassName="fx-slide-up flex min-h-[320px] w-full flex-col items-center justify-center rounded-3xl border border-white/80 bg-white/92 px-4 py-5 text-center shadow-[0_14px_42px_rgba(185,28,28,0.1)] backdrop-blur md:min-h-[380px]"
         footer={footerControls}
         settings={footerControls}
       >
-        <p className={`text-[11px] font-semibold uppercase tracking-[0.22em] text-red-700 ${styles.introEyebrow}`}>Hazirlik</p>
-        <h2 className={`mt-2 text-2xl font-black tracking-tight text-slate-950 md:text-4xl ${styles.introTitle}`}>Ayarlarini sec, hazir oldugunda baslat.</h2>
+        <p className={`text-[11px] font-semibold uppercase tracking-[0.22em] text-red-700 ${styles.introEyebrow}`}>Hazırlık</p>
+        <h2 className={`mt-2 text-2xl font-black tracking-tight text-slate-950 md:text-4xl ${styles.introTitle}`}>Ayarlarını seç, hazır olduğunda başlat.</h2>
         <p className={`mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-500 ${styles.introBody}`}>
-          Mod, seviye, zorluk ve cevap suresini belirle. Baslat dediginde her turda hedef karakteri sayacaksin.
+          Modu, seviyeyi, zorluğu ve cevap süresini belirle. Başlat dediğinde her turda hedef karakteri sayacaksın.
         </p>
       </FullscreenExerciseShell>
       </div>
@@ -508,7 +508,7 @@ export function LetterNumberCountingFocusClient({
       <div className={themeRootClassName}>
       <section className={`idil-card mx-auto w-full max-w-5xl p-4 md:p-6 ${styles.resultCardOverride}`}>
         <h2 className={`text-2xl font-bold ${styles.resultTitle}`}>Harf / Rakam Sayma Odak Sonucu</h2>
-        <p className={`mt-1 text-sm text-[var(--muted)] ${styles.resultMuted}`}>{saveStatus === "success" ? "Calisma sonucu kaydedildi." : saveMessage}</p>
+        <p className={`mt-1 text-sm text-[var(--muted)] ${styles.resultMuted}`}>{saveStatus === "success" ? "Çalışma sonucu kaydedildi." : saveMessage}</p>
         {saveStatus !== "idle" ? <div className={`mt-3 rounded-xl border px-3 py-2 text-sm font-semibold ${saveStatus === "error" || saveMessage.includes("görev") ? `border-red-200 bg-red-50 text-red-800 ${styles.noticeError}` : `border-blue-200 bg-blue-50 text-blue-800 ${styles.noticeInfo}`}`}><p>{saveMessage}</p>{saveStatus === "error" ? <button type="button" className={`mt-2 min-h-11 rounded-xl bg-red-700 px-4 text-white ${styles.retryButtonOverride}`} onClick={() => pendingResultRef.current && void persistResult(pendingResultRef.current)}>Yeniden Dene</button> : null}</div> : null}
         {completionStatus.state !== "idle" ? (
           <div className={`mt-3 rounded-xl border px-3 py-2 text-sm font-semibold ${completionStatus.state === "error" ? `border-red-200 bg-red-50 text-red-800 ${styles.noticeError}` : `border-blue-200 bg-blue-50 text-blue-800 ${styles.noticeInfo}`}`}>
@@ -526,7 +526,7 @@ export function LetterNumberCountingFocusClient({
             <p className="mt-2 text-3xl font-extrabold text-[var(--brand)]">{result.score}</p>
           </article>
           <article className={`rounded-2xl border border-red-100 bg-red-50 p-4 text-center ${styles.resultStatTile}`}>
-            <p className={`text-xs uppercase tracking-[0.1em] text-slate-500 ${styles.resultStatLabel}`}>Basari</p>
+            <p className={`text-xs uppercase tracking-[0.1em] text-slate-500 ${styles.resultStatLabel}`}>Başarı</p>
             <p className={`mt-2 text-3xl font-extrabold text-slate-900 ${styles.resultStatValue}`}>{result.successRate}%</p>
           </article>
           <article className={`rounded-2xl border border-red-100 bg-red-50 p-4 text-center ${styles.resultStatTile}`}>
@@ -541,8 +541,8 @@ export function LetterNumberCountingFocusClient({
         <div className={`mt-6 rounded-2xl border border-red-100 bg-white p-4 text-sm font-semibold ${styles.resultDetailCard}`}>
           <p>Mod: <span className="text-slate-900">{getModeLabel(mode)}</span></p>
           <p className="mt-1">Toplam Tur: <span className="text-slate-900">{result.totalRounds}</span></p>
-          <p className="mt-1">Dogru: <span className="text-[var(--ok)]">{result.correctCount}</span></p>
-          <p className="mt-1">Yanlis: <span className="text-[var(--bad)]">{result.wrongCount}</span></p>
+          <p className="mt-1">Doğru: <span className="text-[var(--ok)]">{result.correctCount}</span></p>
+          <p className="mt-1">Yanlış: <span className="text-[var(--bad)]">{result.wrongCount}</span></p>
           <p className="mt-1">Cevapsiz: <span className="text-slate-900">{result.unansweredCount}</span></p>
           <p className="mt-1">Seviye Atlama: <span className="text-slate-900">{result.levelUpCount}</span></p>
         </div>

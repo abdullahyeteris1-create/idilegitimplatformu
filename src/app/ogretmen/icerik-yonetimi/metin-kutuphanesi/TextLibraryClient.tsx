@@ -588,7 +588,7 @@ export function TextLibraryClient() {
               </label>
 
               <label className="grid gap-1 text-sm font-medium text-slate-700">
-                Egitim Duzeyi
+                Eğitim Düzeyi
                 <select
                   value={form.level}
                   onChange={(event) => setForm((current) => ({ ...current, level: event.target.value as EducationLevel | "" }))}
@@ -849,7 +849,7 @@ export function TextLibraryClient() {
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               className="min-h-[42px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-red-400 focus:ring-4 focus:ring-red-100"
-              placeholder="Baslik veya icerik ara"
+              placeholder="Başlık veya içerik ara"
             />
           </label>
 
@@ -860,7 +860,7 @@ export function TextLibraryClient() {
               onChange={(event) => setCategoryFilter(event.target.value)}
               className="min-h-[42px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-red-400 focus:ring-4 focus:ring-red-100"
             >
-              <option value="all">Tum kategoriler</option>
+              <option value="all">Tüm kategoriler</option>
               {categories.map((category) => (
                 <option key={category} value={category}>
                   {category}
@@ -886,7 +886,7 @@ export function TextLibraryClient() {
         <div className="mt-4 grid gap-3">
           {filteredItems.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-5 text-center">
-              <p className="text-sm font-medium text-slate-600">Filtrelere uygun metin bulunamadi.</p>
+              <p className="text-sm font-medium text-slate-600">Filtrelere uygun metin bulunamadı.</p>
             </div>
           ) : (
             filteredItems.map((item) => (
@@ -908,7 +908,7 @@ export function TextLibraryClient() {
                     </div>
                     <p className="mt-1 text-sm font-medium text-slate-500">{normalizeTextCategory(item.category)}</p>
                     {item.level ? (
-                      <p className="mt-1 text-xs font-semibold text-slate-500">Egitim Duzeyi: {EDUCATION_LEVEL_LABELS[item.level as EducationLevel]}</p>
+                      <p className="mt-1 text-xs font-semibold text-slate-500">Eğitim Düzeyi: {EDUCATION_LEVEL_LABELS[item.level as EducationLevel]}</p>
                     ) : null}
                     <p className="mt-2 max-w-full overflow-hidden text-ellipsis break-words text-sm text-slate-600">
                       {getShortPreview(item.content)}

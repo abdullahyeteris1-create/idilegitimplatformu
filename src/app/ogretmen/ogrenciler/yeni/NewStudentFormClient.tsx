@@ -405,19 +405,19 @@ export function NewStudentFormClient() {
         </label>
 
         <label className="flex flex-col gap-2 text-sm font-semibold">
-          Egitim Durumu (Opsiyonel)
+          Eğitim Durumu (İsteğe Bağlı)
           <select
             value={educationStatus}
             onChange={(event) => setEducationStatus(event.target.value as EducationStatus)}
             className="min-h-[56px] rounded-xl border border-red-200 bg-white px-4 py-3 text-base outline-none ring-red-200 transition focus:ring"
           >
             <option value="general">Genel</option>
-            <option value="speed-reading">Hizli Okuma</option>
+            <option value="speed-reading">Hızlı Okuma</option>
           </select>
         </label>
 
         <label className="flex flex-col gap-2 text-sm font-semibold">
-          Egitim Duzeyi (Zorunlu)
+          Eğitim Düzeyi (Zorunlu)
           <select
             value={educationLevel}
             onChange={(event) => setEducationLevel(event.target.value as EducationLevel | "")}
@@ -439,7 +439,7 @@ export function NewStudentFormClient() {
           value={notes}
           onChange={(event) => setNotes(event.target.value)}
           className="min-h-[120px] rounded-xl border border-red-200 bg-white px-4 py-3 text-base outline-none ring-red-200 transition focus:ring"
-          placeholder="Ogrenciyle ilgili notlar"
+          placeholder="Öğrenciyle ilgili notlar"
         />
       </label>
 
@@ -465,7 +465,7 @@ export function NewStudentFormClient() {
           onClick={() => void handleCreate()}
           disabled={isSubmitting || isCompleted}
         >
-          {isSubmitting ? "Kaydediliyor..." : isCompleted ? "Öğrenci Kaydedildi" : "Ogrenciyi Kaydet"}
+          {isSubmitting ? "Kaydediliyor..." : isCompleted ? "Öğrenci Kaydedildi" : "Öğrenciyi Kaydet"}
         </Button>
         <Button
           type="button"

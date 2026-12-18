@@ -5,8 +5,8 @@ import { IdilThemeProvider } from "@/components/theme/IdilThemeProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Idil Hizli Okuma",
-  description: "Ogrenci ve ogretmenler icin hizli okuma egzersiz platformu",
+  title: "İdil Hızlı Okuma",
+  description: "Öğrenci ve öğretmenler için hızlı okuma egzersiz platformu",
 };
 
 const THEME_INIT_SCRIPT = `

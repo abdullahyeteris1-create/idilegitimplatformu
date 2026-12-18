@@ -264,7 +264,7 @@ export function SimilarWordsExerciseClient({
 
   const stageInfoText = useMemo(() => {
     if (phase !== "play") {
-      return "Ayarlarini sec, hazir oldugunda baslat.";
+      return "Ayarlarını seç, hazır olduğunda başlat.";
     }
 
     return `Tur: ${completedRounds + 1} | Kalan: ${remainingTarget}`;
@@ -508,22 +508,22 @@ export function SimilarWordsExerciseClient({
       <div className={themeRootClassName}>
         <FixedExerciseStage
           title="Benzer Kelimeler"
-          subtitle="Hazirlik modu"
+          subtitle="Hazırlık modu"
           topStats={
             <>
               <CategoryTag />
-              {!isEducationProgramMode ? <SwStat label="Sure" value={formatDuration(effectiveDurationSeconds)} tone="brand" /> : null}
+              {!isEducationProgramMode ? <SwStat label="Süre" value={formatDuration(effectiveDurationSeconds)} tone="brand" /> : null}
               <SwStat label="Kutu" value={boxCount} />
               <SwStat label="Hedef" value={targetDifferentCount} tone="progress" />
               <SwStat label="Kalan" value={targetDifferentCount} tone="progress" />
-              <SwStat label="Dogru" value={0} tone="ok" />
-              <SwStat label="Yanlis" value={0} tone="bad" />
+              <SwStat label="Doğru" value={0} tone="ok" />
+              <SwStat label="Yanlış" value={0} tone="bad" />
             </>
           }
           bottomSettings={
             <div className="grid gap-2 lg:grid-cols-5">
               <label className="flex min-w-0 flex-col gap-1" hidden={isAssignmentMode || isEducationProgramMode}>
-                <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${swStyles.settingsLabel}`}>Sure</span>
+                <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${swStyles.settingsLabel}`}>Süre</span>
                 <select
                   value={durationSeconds}
                   onChange={(event) => {
@@ -541,7 +541,7 @@ export function SimilarWordsExerciseClient({
                 </select>
               </label>
               <label className="flex min-w-0 flex-col gap-1">
-                <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${swStyles.settingsLabel}`}>Kutu Sayisi</span>
+                <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${swStyles.settingsLabel}`}>Kutu Sayısı</span>
                 <select
                   value={boxCount}
                   onChange={(event) => setBoxCount(Number(event.target.value) as BoxCount)}
@@ -571,10 +571,10 @@ export function SimilarWordsExerciseClient({
                 </select>
               </label>
               <button type="button" className={swStyles.primaryButton} style={TOUCH_STYLE} onClick={handleBeginPlay}>
-                Baslat
+                Başlat
               </button>
               <button type="button" className={swStyles.secondaryButton} style={TOUCH_STYLE} onClick={handleRetry}>
-                Yeniden Baslat
+                Yeniden Başlat
               </button>
             </div>
           }
@@ -584,10 +584,10 @@ export function SimilarWordsExerciseClient({
             <div
               className={`fx-slide-up flex h-full min-h-0 w-full flex-col items-center justify-center rounded-[28px] border px-3 py-3 text-center md:px-4 md:py-4 ${swStyles.introCard}`}
             >
-              <p className={`text-[11px] font-semibold uppercase tracking-[0.22em] ${swStyles.introEyebrow}`}>Hazirlik</p>
-              <h2 className={`mt-2 text-2xl font-black tracking-tight md:text-4xl ${swStyles.introTitle}`}>Ayarlarini sec, hazir oldugunda baslat.</h2>
+              <p className={`text-[11px] font-semibold uppercase tracking-[0.22em] ${swStyles.introEyebrow}`}>Hazırlık</p>
+              <h2 className={`mt-2 text-2xl font-black tracking-tight md:text-4xl ${swStyles.introTitle}`}>Ayarlarını seç, hazır olduğunda başlat.</h2>
               <p className={`mx-auto mt-3 max-w-2xl text-sm leading-6 ${swStyles.introBody}`}>
-                Sure, kutu sayisi ve hedef kelime ayarlarini yaptiktan sonra Baslat ile tura gec.
+                Süre, kutu sayısı ve hedef kelime ayarlarını yaptıktan sonra Başlat ile tura geç.
               </p>
             </div>
           </div>
@@ -603,7 +603,7 @@ export function SimilarWordsExerciseClient({
           <div className={swStyles.resultAccent} aria-hidden="true" />
           <h2 className={swStyles.resultTitle}>Benzer Kelimeler Sonucu</h2>
           <p className={swStyles.resultSubtitle}>
-            {saveStatus === "success" ? "Sure tamamlandi veya calisma Bitir ile sonlandirildi." : saveMessage}
+            {saveStatus === "success" ? "Süre tamamlandı veya çalışma Bitir düğmesiyle sonlandırıldı." : saveMessage}
           </p>
           {saveStatus !== "idle" ? (
             <div
@@ -637,11 +637,11 @@ export function SimilarWordsExerciseClient({
 
           <div className={swStyles.resultStatGrid}>
             <article className={swStyles.resultStatTile} style={{ "--tone": "var(--sw-green)" } as CSSProperties}>
-              <p>Dogru</p>
+              <p>Doğru</p>
               <p>{correctCount}</p>
             </article>
             <article className={swStyles.resultStatTile} style={{ "--tone": "var(--sw-pink)" } as CSSProperties}>
-              <p>Yanlis</p>
+              <p>Yanlış</p>
               <p>{wrongCount}</p>
             </article>
             <article className={swStyles.resultStatTile} style={{ "--tone": "var(--sw-purple)" } as CSSProperties}>
@@ -660,11 +660,11 @@ export function SimilarWordsExerciseClient({
               <p>{completedRounds}</p>
             </article>
             <article className={swStyles.resultStatTile}>
-              <p>Sure</p>
+              <p>Süre</p>
               <p>{formatDuration(resultDuration || durationSeconds)}</p>
             </article>
             <article className={swStyles.resultStatTile}>
-              <p>Basari</p>
+              <p>Başarı</p>
               <p>{successPercent}%</p>
             </article>
           </div>
@@ -702,16 +702,16 @@ export function SimilarWordsExerciseClient({
     <div className={themeRootClassName}>
       <FixedExerciseStage
         title="Benzer Kelimeler"
-        subtitle="Tam ekran calisma modu"
+        subtitle="Tam ekran çalışma modu"
         topStats={
           <>
             <CategoryTag />
-            {!isEducationProgramMode ? <SwStat label="Sure" value={formatDuration(remainingSeconds)} tone="brand" /> : null}
+            {!isEducationProgramMode ? <SwStat label="Süre" value={formatDuration(remainingSeconds)} tone="brand" /> : null}
             <SwStat label="Kutu" value={boxCount} />
             <SwStat label="Tur Hedefi" value={targetDifferentCount} tone="progress" />
             <SwStat label="Kalan" value={remainingTarget} tone="progress" />
-            <SwStat label="Dogru" value={correctCount} tone="ok" />
-            <SwStat label="Yanlis" value={wrongCount} tone="bad" />
+            <SwStat label="Doğru" value={correctCount} tone="ok" />
+            <SwStat label="Yanlış" value={wrongCount} tone="bad" />
             <SwStat label="Net" value={net} tone={net >= 0 ? "brand" : "bad"} />
             <SwStat label="Skor" value={score} tone="brand" />
           </>
@@ -719,7 +719,7 @@ export function SimilarWordsExerciseClient({
         bottomSettings={
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <label className="flex min-w-0 flex-col gap-1" hidden={isAssignmentMode || isEducationProgramMode}>
-              <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${swStyles.settingsLabel}`}>Sure</span>
+              <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${swStyles.settingsLabel}`}>Süre</span>
               <select
                 value={durationSeconds}
                 onChange={(event) => {
@@ -737,7 +737,7 @@ export function SimilarWordsExerciseClient({
               </select>
             </label>
             <label className="flex min-w-0 flex-col gap-1">
-              <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${swStyles.settingsLabel}`}>Kutu Sayisi</span>
+              <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${swStyles.settingsLabel}`}>Kutu Sayısı</span>
               <select
                 value={boxCount}
                 onChange={(event) => setBoxCount(Number(event.target.value) as BoxCount)}

@@ -919,7 +919,7 @@ export function BlockReadingExerciseClient({
             </p>
           </article>
           <article className={`rounded-2xl border border-red-100 bg-red-50 p-4 text-center ${styles.resultStatTile}`}>
-            <p className={`text-xs uppercase tracking-[0.1em] text-slate-500 ${styles.resultStatLabel}`}>Sure</p>
+            <p className={`text-xs uppercase tracking-[0.1em] text-slate-500 ${styles.resultStatLabel}`}>Süre</p>
             <p className={`mt-2 text-3xl font-extrabold text-slate-900 ${styles.resultStatValue}`}>{formatElapsed(result.durationSeconds)}</p>
           </article>
         </div>
@@ -930,8 +930,8 @@ export function BlockReadingExerciseClient({
           <p className="mt-1"><strong>Toplam Kelime:</strong> {result.totalWords}</p>
           <p className="mt-1"><strong>Blok Sayisi:</strong> {result.totalBlocks}</p>
           <p className="mt-1"><strong>Kelime / Blok:</strong> {blockSize}</p>
-          <p className="mt-1"><strong>Hiz Modu:</strong> {speedMode === "interval" ? "Atlama Hizi" : "Dakikadaki Kelime Hizi"}</p>
-          <p className="mt-1"><strong>Atlama Hizi:</strong> {result.intervalMs} ms</p>
+          <p className="mt-1"><strong>Hız Modu:</strong> {speedMode === "interval" ? "Atlama Hızı" : "Dakikadaki Kelime Hızı"}</p>
+          <p className="mt-1"><strong>Atlama Hızı:</strong> {result.intervalMs} ms</p>
           {speedMode === "wpm" ? <p className="mt-1"><strong>Kelime / Dakika:</strong> {safeWordsPerMinute}</p> : null}
           <p className="mt-1"><strong>Font Boyutu:</strong> {fontSize}px</p>
           <p className="mt-1"><strong>Tamamlandi:</strong> {result.completed ? "Evet" : "Hayir"}</p>

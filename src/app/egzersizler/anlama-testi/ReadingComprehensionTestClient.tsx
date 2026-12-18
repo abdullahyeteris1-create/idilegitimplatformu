@@ -430,7 +430,7 @@ export function ReadingComprehensionTestClient({
 
     saveReadingTestResult({
       studentId: student?.id ?? "no-student",
-      studentName: student?.name ?? "Secilmemis Ogrenci",
+      studentName: student?.name ?? "Seçilmemiş Öğrenci",
       username: student?.username,
       date: completedAt,
       category: selectedText.category,
@@ -467,16 +467,16 @@ export function ReadingComprehensionTestClient({
   };
 
   const readingStats = [
-    { label: "Sure", value: formatDuration(elapsedSeconds), tone: "brand" as const },
+    { label: "Süre", value: formatDuration(elapsedSeconds), tone: "brand" as const },
     { label: "Kelime", value: totalWords },
-    { label: "Hiz", value: `${liveReadingSpeed} kelime/dk` },
+    { label: "Hız", value: `${liveReadingSpeed} kelime/dk` },
     { label: "Font", value: `${fontSize}px` },
   ];
 
   const finalReadingStats = [
     { label: "Kelime", value: totalWords },
-    { label: "Okuma Suresi", value: formatDuration(readingDurationSeconds) },
-    { label: "Okuma Hizi", value: `${calculateReadingSpeed(totalWords, readingDurationSeconds)} kelime/dk`, tone: "brand" as const },
+    { label: "Okuma Süresi", value: formatDuration(readingDurationSeconds) },
+    { label: "Okuma Hızı", value: `${calculateReadingSpeed(totalWords, readingDurationSeconds)} kelime/dk`, tone: "brand" as const },
   ];
 
   const readyFooter = (
@@ -558,8 +558,8 @@ export function ReadingComprehensionTestClient({
       <div className={themeRootClassName}>
         <FullscreenExerciseIntro
           title="Anlama Testi"
-          description="Metni oku, hizini olc, ardindan sorulari cevaplayarak anlama oranini gor."
-          buttonLabel="Egitime Basla"
+          description="Metni oku, hızını ölç, ardından soruları cevaplayarak anlama oranını gör."
+          buttonLabel="Eğitime Başla"
           onStart={handleIntroStart}
         />
       </div>
@@ -571,7 +571,7 @@ export function ReadingComprehensionTestClient({
       <div className={themeRootClassName}>
       <FullscreenExerciseShell
         title="Anlama Testi"
-        subtitle="Hazirlik modu"
+        subtitle="Hazırlık modu"
         stats={[
           { label: "Kelime", value: totalWords },
           { label: "Karakter", value: totalCharacters },
@@ -591,8 +591,8 @@ export function ReadingComprehensionTestClient({
           </div>
         ) : hasQuestionTexts ? (
           <>
-            <p className={`text-[11px] font-semibold uppercase tracking-[0.22em] text-red-700 ${styles.introEyebrow}`}>Hazirlik</p>
-            <h2 className={`mt-3 text-2xl font-black tracking-tight text-slate-950 md:text-4xl ${styles.introTitle}`}>Ayarlarini sec, hazir oldugunda baslat.</h2>
+            <p className={`text-[11px] font-semibold uppercase tracking-[0.22em] text-red-700 ${styles.introEyebrow}`}>Hazırlık</p>
+            <h2 className={`mt-3 text-2xl font-black tracking-tight text-slate-950 md:text-4xl ${styles.introTitle}`}>Ayarlarını seç, hazır olduğunda başlat.</h2>
             <div className="mt-5 grid w-full max-w-2xl gap-3 text-left sm:grid-cols-3">
               <article className={`rounded-2xl border border-red-100 bg-red-50 p-4 ${styles.infoTile}`}>
                 <p className={`text-xs text-slate-500 ${styles.infoTileLabel}`}>Kategori</p>
@@ -632,7 +632,7 @@ export function ReadingComprehensionTestClient({
       <div className={themeRootClassName}>
       <FullscreenExerciseShell
         title="Anlama Testi"
-        subtitle={phase === "paused" ? "Calisma duraklatildi" : `${selectedText.category} - ${selectedText.title}`}
+        subtitle={phase === "paused" ? "Çalışma duraklatıldı" : `${selectedText.category} - ${selectedText.title}`}
         stats={readingStats}
         stageClassName="fx-slide-up flex min-h-[430px] w-full flex-col rounded-3xl border border-white/80 bg-white/92 p-3 text-left shadow-[0_14px_42px_rgba(185,28,28,0.09)] backdrop-blur md:min-h-[500px] md:p-4 lg:min-h-[540px]"
         footer={readingFooter}
@@ -655,7 +655,7 @@ export function ReadingComprehensionTestClient({
           {phase === "paused" ? (
             <div className={`absolute inset-0 flex items-center justify-center rounded-2xl bg-white/65 px-4 text-center backdrop-blur-[2px] ${styles.pausedOverlay}`}>
               <p className={`max-w-md rounded-2xl border border-red-100 bg-white/95 px-5 py-4 text-sm font-bold text-red-700 shadow-sm ${styles.pausedText}`}>
-                Calisma duraklatildi. Devam Et dugmesine basinca kaldigin yerden devam edeceksin.
+                Çalışma duraklatıldı. Devam Et düğmesine basınca kaldığın yerden devam edeceksin.
               </p>
             </div>
           ) : null}
@@ -695,9 +695,9 @@ export function ReadingComprehensionTestClient({
         <div className="w-full min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
           {selectedText.questions.length === 0 ? (
             <div className={`rounded-3xl border border-amber-200 bg-amber-50 p-6 text-center shadow-sm ${styles.noticeWarn}`}>
-              <p className="text-lg font-black text-amber-900">Bu metin icin henuz soru eklenmemis.</p>
+              <p className="text-lg font-black text-amber-900">Bu metin için henüz soru eklenmemiş.</p>
               <p className="mx-auto mt-2 max-w-xl text-sm font-semibold leading-6 text-amber-800">
-                Okuma suresi ve hiz olcumu tamamlandi, ancak soru olmadigi icin test sonucu olusturulmaz.
+                Okuma süresi ve hız ölçümü tamamlandı; ancak soru olmadığı için test sonucu oluşturulmaz.
               </p>
             </div>
           ) : (
@@ -781,12 +781,12 @@ export function ReadingComprehensionTestClient({
 
         <div className="mt-5 grid gap-3 md:grid-cols-4">
           <article className={`rounded-2xl border border-red-100 bg-red-50 p-4 text-center ${styles.resultStatTile}`}>
-            <p className={`text-xs uppercase tracking-[0.1em] text-slate-500 ${styles.resultStatLabel}`}>Okuma Hizi</p>
+            <p className={`text-xs uppercase tracking-[0.1em] text-slate-500 ${styles.resultStatLabel}`}>Okuma Hızı</p>
             <p className="mt-2 text-3xl font-extrabold text-[var(--brand)]">{result.readingSpeedWpm}</p>
             <p className={`text-xs text-slate-500 ${styles.resultStatLabel}`}>kelime/dk</p>
           </article>
           <article className={`rounded-2xl border border-red-100 bg-red-50 p-4 text-center ${styles.resultStatTile}`}>
-            <p className={`text-xs uppercase tracking-[0.1em] text-slate-500 ${styles.resultStatLabel}`}>Sure</p>
+            <p className={`text-xs uppercase tracking-[0.1em] text-slate-500 ${styles.resultStatLabel}`}>Süre</p>
             <p className={`mt-2 text-3xl font-extrabold text-slate-900 ${styles.resultStatValue}`}>{formatDuration(result.readingDurationSeconds)}</p>
           </article>
           <article className={`rounded-2xl border border-red-100 bg-red-50 p-4 text-center ${styles.resultStatTile}`}>
@@ -806,8 +806,8 @@ export function ReadingComprehensionTestClient({
               <p>Metin: <span className="text-slate-900">{result.textTitle}</span></p>
               <p>Kategori: <span className="text-slate-900">{result.category}</span></p>
               <p>Karakter Sayisi: <span className="text-slate-900">{result.totalCharacters}</span></p>
-              <p>Okuma Suresi: <span className="text-slate-900">{formatDuration(result.readingDurationSeconds)}</span></p>
-              <p>Okuma Hizi: <span className="text-slate-900">{result.readingSpeedWpm} kelime/dk</span></p>
+              <p>Okuma Süresi: <span className="text-slate-900">{formatDuration(result.readingDurationSeconds)}</span></p>
+              <p>Okuma Hızı: <span className="text-slate-900">{result.readingSpeedWpm} kelime/dk</span></p>
               <p>Font Boyutu: <span className="text-slate-900">{result.fontSize}px</span></p>
               <p>Duraklatma: <span className="text-slate-900">{result.pausedCount} kez / {result.totalPausedSeconds} sn</span></p>
             </div>
@@ -816,8 +816,8 @@ export function ReadingComprehensionTestClient({
             <h3 className={`font-extrabold text-red-700 ${styles.resultDetailHeading}`}>Anlama Bilgileri</h3>
             <div className="mt-3 grid gap-2 text-sm font-semibold">
               <p>Toplam Soru: <span className="text-slate-900">{result.totalQuestions}</span></p>
-              <p>Dogru Cevap: <span className="text-[var(--ok)]">{result.correctAnswers}</span></p>
-              <p>Yanlis Cevap: <span className="text-[var(--bad)]">{result.wrongAnswers}</span></p>
+              <p>Doğru Cevap: <span className="text-[var(--ok)]">{result.correctAnswers}</span></p>
+              <p>Yanlış Cevap: <span className="text-[var(--bad)]">{result.wrongAnswers}</span></p>
               <p>Bos Birakilan: <span className="text-slate-900">{result.emptyAnswers}</span></p>
               <p>Anlama Orani: <span className="text-[var(--ok)]">{result.comprehensionScore} puan</span></p>
             </div>

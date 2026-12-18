@@ -61,7 +61,7 @@ function getTaskActionLabel(status: string): string | null {
  * Ogretmenin atadigi 20 gunluk kilitli programdan "bugunku" (ilerleme bazli
  * belirlenen) gunun gorevlerini SALT-OKUNUR gosterir. Bu bilesen; gorev
  * baslatma, tamamlama veya program ilerletme ICERMEZ - yalniz bilgi
- * gosterir. Eski "Bugunku Gorevin" (daily_assignments) bolumunden tamamen
+ * gosterir. Eski "Bugünkü Görevin" (daily_assignments) bolumunden tamamen
  * bagimsizdir, ona hicbir sekilde dokunmaz.
  *
  * StudentPanelPreview'in ana icerik sutununda (mainColumn), diger kartlarla

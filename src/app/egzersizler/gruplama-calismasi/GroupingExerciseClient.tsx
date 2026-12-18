@@ -588,7 +588,7 @@ export function GroupingExerciseClient({
       </label>
 
       <label className="flex flex-col gap-1">
-        <span className={`text-[11px] font-semibold uppercase text-slate-500 ${styles.settingsLabel}`}>Hiz Menusu</span>
+        <span className={`text-[11px] font-semibold uppercase text-slate-500 ${styles.settingsLabel}`}>Hız Menüsü</span>
         <select
           className={`${FULLSCREEN_SELECT_CLASS} ${styles.selectOverride}`}
           value={speedMode}
@@ -602,8 +602,8 @@ export function GroupingExerciseClient({
             }
           }}
         >
-          <option value="milliseconds">Atlama Hizi</option>
-          <option value="wordsPerMinute">Okuma Hizi</option>
+          <option value="milliseconds">Atlama Hızı</option>
+          <option value="wordsPerMinute">Okuma Hızı</option>
         </select>
       </label>
 
@@ -629,7 +629,7 @@ export function GroupingExerciseClient({
         </label>
       ) : (
         <label className="flex flex-col gap-1">
-          <span className={`text-[11px] font-semibold uppercase text-slate-500 ${styles.settingsLabel}`}>Okuma Hizi (kelime/dk)</span>
+          <span className={`text-[11px] font-semibold uppercase text-slate-500 ${styles.settingsLabel}`}>Okuma Hızı (kelime/dk)</span>
           <input
             className={`${FULLSCREEN_SELECT_CLASS} ${styles.selectOverride}`}
             type="number"
@@ -753,7 +753,7 @@ export function GroupingExerciseClient({
         <FullscreenExerciseIntro
           title="Gruplama Calismasi"
           description="Kelime gruplarini tek bakista algilama ve okuma alanini gelistirme calismasi."
-          buttonLabel="Egitime Basla"
+          buttonLabel="Eğitime Başla"
           onStart={() => {
             savedRef.current = false;
             setPhase("ready");
@@ -768,7 +768,7 @@ export function GroupingExerciseClient({
     return (
       <div className={themeRootClassName}>
       <section className={`idil-card p-5 md:p-7 ${styles.resultCardOverride}`}>
-        <h2 className={`text-2xl font-bold ${styles.resultTitle}`}>Gruplama Calismasi Sonucu</h2>
+        <h2 className={`text-2xl font-bold ${styles.resultTitle}`}>Gruplama Çalışması Sonucu</h2>
         <p className={`mt-1 text-sm text-[var(--muted)] ${styles.resultMuted}`}>
           {saveStatus === "success"
             ? result.completed
@@ -876,12 +876,12 @@ export function GroupingExerciseClient({
       stageClassName={`exercise-stage-fit flex h-full min-h-0 w-full flex-col items-center justify-center overflow-hidden rounded-[20px] border border-white/80 bg-white p-2 shadow-lg md:rounded-[28px] md:p-4 ${styles.stageOverride}`}
     >
       {loading ? (
-        <p className="font-bold">Metinler yukleniyor...</p>
+        <p className="font-bold">Metinler yükleniyor...</p>
       ) : loadError ? (
         <p className="rounded-2xl border border-red-200 bg-red-50 p-5 font-bold text-red-900">{loadError}</p>
       ) : !texts.length ? (
         <div className="text-center">
-          <p className="font-bold">Aktif metin bulunamadi.</p>
+          <p className="font-bold">Etkin metin bulunamadı.</p>
           {isTeacher ? (
             <Link
               href="/ogretmen/icerik-yonetimi/metin-kutuphanesi"
@@ -913,7 +913,7 @@ export function GroupingExerciseClient({
               </div>
             </div>
           ) : null}
-          <h2 className="text-xl font-black md:text-3xl">Ayarlarini sec, hazir oldugunda baslat.</h2>
+          <h2 className="text-xl font-black md:text-3xl">Ayarlarını seç, hazır olduğunda başlat.</h2>
           <p className="mx-auto mt-2 max-w-2xl text-sm text-slate-500">
             Aktif grubun orta noktasina odaklan. Golge kalktikca kelimeleri tek bakista gormeye calis.
           </p>

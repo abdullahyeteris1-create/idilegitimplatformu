@@ -544,7 +544,7 @@ export function FocusedReadingExerciseClient() {
         <FullscreenExerciseIntro
           title="Odakli Okuma"
           description="Golgeleme calismasiyla ayni ritimde ilerler. Sadece aktif kelime grubu gorunur, metnin diger bolumleri gizlenir."
-          buttonLabel="Egitime Basla"
+          buttonLabel="Eğitime Başla"
           onStart={handleStart}
         />
       </div>
@@ -556,7 +556,7 @@ export function FocusedReadingExerciseClient() {
       <div className={themeRootClassName}>
         <FullscreenExerciseShell
           title="Odakli Okuma"
-          subtitle="Hazirlik modu"
+          subtitle="Hazırlık modu"
           stats={[
             { label: "Hiz", value: speedLabel, tone: "brand" },
             { label: "Kelime", value: totalWords },
@@ -568,7 +568,7 @@ export function FocusedReadingExerciseClient() {
         >
           {isLoadingTexts ? (
             <div className={`mx-auto flex w-full max-w-2xl flex-col items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-5 text-center ${styles.noticeInfo}`}>
-              <p className="text-sm font-bold text-slate-900">Metinler yukleniyor...</p>
+              <p className="text-sm font-bold text-slate-900">Metinler yükleniyor...</p>
             </div>
           ) : textLoadError ? (
             <div className={`mx-auto flex w-full max-w-2xl flex-col items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-5 text-center ${styles.noticeError}`}>
@@ -581,8 +581,8 @@ export function FocusedReadingExerciseClient() {
           ) : hasActiveTexts ? (
             <>
               <div>
-                <p className={`text-[11px] font-semibold uppercase tracking-[0.22em] text-red-700 ${styles.introEyebrow}`}>Hazirlik</p>
-                <h2 className={`mt-2 text-2xl font-black tracking-tight text-slate-950 md:text-4xl ${styles.introTitle}`}>Ayarlarini sec, hazir oldugunda baslat.</h2>
+                <p className={`text-[11px] font-semibold uppercase tracking-[0.22em] text-red-700 ${styles.introEyebrow}`}>Hazırlık</p>
+                <h2 className={`mt-2 text-2xl font-black tracking-tight text-slate-950 md:text-4xl ${styles.introTitle}`}>Ayarlarını seç, hazır olduğunda başlat.</h2>
                 <p className={`mx-auto mt-4 max-w-2xl text-sm leading-6 text-slate-500 md:text-base ${styles.introBody}`}>
                   Odakli Okuma, Golgeleme ile ayni hiz ve blok mantigini kullanir. Baslat dediginde yalnizca siradaki boyali kelime grubu gorunur.
                 </p>
@@ -591,7 +591,7 @@ export function FocusedReadingExerciseClient() {
             </>
           ) : (
             <div className={`mx-auto flex w-full max-w-2xl flex-col items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-5 text-center ${styles.noticeWarn}`}>
-              <p className="text-sm font-bold text-amber-900">Metin Kutuphanesinde aktif metin bulunamadi.</p>
+              <p className="text-sm font-bold text-amber-900">Metin Kütüphanesinde etkin metin bulunamadı.</p>
               {process.env.NODE_ENV !== "production" && textDiagnostics ? (
                 <p className="text-xs text-amber-800">
                   Teshis: Supabase {textDiagnostics.supabaseCount}, localStorage {textDiagnostics.localStorageCount}, filtre {textDiagnostics.activeFilter}, kaynak {textDiagnostics.source}
@@ -637,7 +637,7 @@ export function FocusedReadingExerciseClient() {
               <p className="mt-2 text-3xl font-extrabold text-[var(--brand)]">{result.score}</p>
             </article>
             <article className={`rounded-2xl border border-red-100 bg-red-50 p-4 text-center ${styles.resultStatTile}`}>
-              <p className={`text-xs uppercase tracking-[0.1em] text-slate-500 ${styles.resultStatLabel}`}>Basari</p>
+              <p className={`text-xs uppercase tracking-[0.1em] text-slate-500 ${styles.resultStatLabel}`}>Başarı</p>
               <p className="mt-2 text-3xl font-extrabold text-slate-900">{result.successRate}%</p>
             </article>
             <article className={`rounded-2xl border border-red-100 bg-red-50 p-4 text-center ${styles.resultStatTile}`}>
@@ -645,7 +645,7 @@ export function FocusedReadingExerciseClient() {
               <p className="mt-2 text-3xl font-extrabold text-slate-900">{result.completedBlocks}/{result.totalBlocks}</p>
             </article>
             <article className={`rounded-2xl border border-red-100 bg-red-50 p-4 text-center ${styles.resultStatTile}`}>
-              <p className={`text-xs uppercase tracking-[0.1em] text-slate-500 ${styles.resultStatLabel}`}>Sure</p>
+              <p className={`text-xs uppercase tracking-[0.1em] text-slate-500 ${styles.resultStatLabel}`}>Süre</p>
               <p className="mt-2 text-3xl font-extrabold text-slate-900">{formatDuration(result.durationSeconds)}</p>
             </article>
           </div>
@@ -660,7 +660,7 @@ export function FocusedReadingExerciseClient() {
             <p className="mt-1"><strong>Hiz Modu:</strong> {speedMode === "interval" ? "Atlama Hizi" : "Okuma Hizi"}</p>
             <p className="mt-1"><strong>Aralik:</strong> {result.intervalMs} ms</p>
             {speedMode === "wpm" ? <p className="mt-1"><strong>Kelime / Dakika:</strong> {safeWordsPerMinute}</p> : null}
-            <p className="mt-1"><strong>Tahmini Sure:</strong> {formatDuration(result.estimatedDurationSeconds)}</p>
+            <p className="mt-1"><strong>Tahmini Süre:</strong> {formatDuration(result.estimatedDurationSeconds)}</p>
             <p className="mt-1"><strong>Font Boyutu:</strong> {fontSize}px</p>
             <p className="mt-1"><strong>Tamamlandi:</strong> {result.completed ? "Evet" : "Hayir"}</p>
           </div>

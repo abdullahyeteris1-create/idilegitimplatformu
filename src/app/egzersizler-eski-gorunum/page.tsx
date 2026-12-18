@@ -23,7 +23,7 @@ export default async function ExercisesOldViewPage({ searchParams }: ExercisesPa
   return (
     <AppShell
       title="Egzersizler"
-      subtitle="Dikkat, okuma, hafiza ve anlama calismalarini tek merkezden baslat."
+      subtitle="Dikkat, okuma, hafıza ve anlama çalışmalarını tek merkezden başlat."
       navItems={EXERCISES_NAV_ITEMS}
       compactHeader
       wide

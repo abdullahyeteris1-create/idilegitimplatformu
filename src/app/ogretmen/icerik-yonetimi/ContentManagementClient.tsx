@@ -49,7 +49,7 @@ export function ContentManagementClient() {
         <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-center">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-red-700">Yonetim Merkezi</p>
-            <h2 className="mt-0.5 text-[24px] font-semibold tracking-tight text-slate-950 md:text-[28px]">Icerik Yonetimi</h2>
+            <h2 className="mt-0.5 text-[24px] font-semibold tracking-tight text-slate-950 md:text-[28px]">İçerik Yönetimi</h2>
             <p className="mt-0.5 max-w-4xl text-sm leading-5 text-slate-600">
               Metinleri, kelime havuzlarini ve soru setlerini yonetin.
             </p>

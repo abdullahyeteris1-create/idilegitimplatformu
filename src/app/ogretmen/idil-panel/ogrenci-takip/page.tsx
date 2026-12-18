@@ -18,8 +18,8 @@ export default async function StudentTrackingPage() {
 
   return (
     <AppShell
-      title="Ogrenci Takip"
-      subtitle="XP, seviye, son aktivite ve aktif program gorunumu"
+      title="Öğrenci Takip"
+      subtitle="XP, seviye, son etkinlik ve etkin program görünümü"
       navItems={TEACHER_NAV_ITEMS}
       wide
     >

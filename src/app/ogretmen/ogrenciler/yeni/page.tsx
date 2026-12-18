@@ -7,12 +7,12 @@ import { TeacherOnly } from "@/components/auth/TeacherOnly";
 export default function NewStudentPage() {
   return (
     <AppShell
-      title="Yeni Ogrenci Olustur"
+      title="Yeni Öğrenci Oluştur"
       subtitle="Zorunlu alanlar: Ad Soyad, Kullanici Adi, Sifre. Diger alanlar opsiyoneldir."
       navItems={TEACHER_NAV_ITEMS}
     >
       <TeacherOnly>
-        <PanelCard title="Ogrenci Bilgileri" subtitle="Kayit sonrasi ogrenci listesinde gorunur.">
+        <PanelCard title="Öğrenci Bilgileri" subtitle="Kayıt sonrası öğrenci listesinde görünür.">
           <NewStudentFormClient />
         </PanelCard>
       </TeacherOnly>

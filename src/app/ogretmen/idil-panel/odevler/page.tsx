@@ -293,7 +293,7 @@ export default function AssignmentManagementPage() {
 
     const definition = ASSIGNMENT_EXERCISE_BY_SLUG.get(editor.exerciseSlug);
     if (!definition) {
-      setMessage("Gecersiz egzersiz secimi.");
+      setMessage("Geçersiz egzersiz seçimi.");
       setBusyItemId(null);
       return;
     }
@@ -368,7 +368,7 @@ export default function AssignmentManagementPage() {
 
     const definition = ASSIGNMENT_EXERCISE_BY_SLUG.get(newItemSlug);
     if (!definition) {
-      setMessage("Gecersiz egzersiz secimi.");
+      setMessage("Geçersiz egzersiz seçimi.");
       setBusyItemId(null);
       return;
     }
@@ -405,7 +405,7 @@ export default function AssignmentManagementPage() {
   return (
     <AppShell
       title="Gunluk Odevler"
-      subtitle="Guvenli gunluk odev planlarini olustur, duzenle ve takip et."
+      subtitle="Güvenli günlük ödev planlarını oluştur, düzenle ve takip et."
       navItems={TEACHER_NAV_ITEMS}
       wide
     >
@@ -413,7 +413,7 @@ export default function AssignmentManagementPage() {
         <PanelCard title="Plan Secimi" subtitle="Tarih ve ogrenciye gore plan getir veya olustur">
           <div className="grid gap-3 md:grid-cols-4">
             <label className="grid gap-1 text-sm font-semibold text-slate-700 md:col-span-2">
-              <span>Ogrenci</span>
+              <span>Öğrenci</span>
               <select
                 aria-label="Öğrenci seç"
                 value={selectedStudentId}
@@ -451,11 +451,11 @@ export default function AssignmentManagementPage() {
 
           {selectedStudent?.educationLevel ? (
             <p className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
-              Egitim Duzeyi: {EDUCATION_LEVEL_LABELS[selectedStudent.educationLevel]}
+              Eğitim Düzeyi: {EDUCATION_LEVEL_LABELS[selectedStudent.educationLevel]}
             </p>
           ) : (
             <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800">
-              Egitim duzeyi secilmemis.
+              Eğitim düzeyi seçilmemiş.
             </p>
           )}
 
@@ -464,7 +464,7 @@ export default function AssignmentManagementPage() {
 
         {isLoading ? (
           <PanelCard>
-            <p className="text-sm text-slate-600">Plan yukleniyor...</p>
+            <p className="text-sm text-slate-600">Plan yükleniyor...</p>
           </PanelCard>
         ) : null}
 
@@ -477,7 +477,7 @@ export default function AssignmentManagementPage() {
                   <input value={assignmentTitle} onChange={(event) => setAssignmentTitle(event.target.value)} className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3" />
                 </label>
                 <label className="grid gap-1 text-sm font-semibold text-slate-700">
-                  <span>Ogretmen Notu</span>
+                  <span>Öğretmen Notu</span>
                   <input value={assignmentTeacherNote} onChange={(event) => setAssignmentTeacherNote(event.target.value)} className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3" />
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -627,7 +627,7 @@ export default function AssignmentManagementPage() {
 
                       <div className="grid gap-3">
                         <label className="grid gap-1 text-sm font-semibold text-slate-700">
-                          <span>Ogretmen Notu</span>
+                          <span>Öğretmen Notu</span>
                           <textarea
                             value={editor.teacherNote}
                             onChange={(event) => setItemEditors((current) => ({
