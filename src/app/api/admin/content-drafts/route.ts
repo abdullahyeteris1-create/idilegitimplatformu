@@ -1,7 +1,8 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { isAdminSessionValid } from "@/lib/auth/adminSession";
+import { getSupabaseServiceRoleClient } from "@/lib/supabase/server";
 import {
   CONTENT_TYPES,
   DIFFICULTIES,
@@ -126,10 +127,7 @@ function parseDraft(value: unknown, requireDraftId: boolean): ParsedDraft | null
 }
 
 function getSupabaseClient(): SupabaseClient | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
-  if (!url || !key) return null;
-  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  return getSupabaseServiceRoleClient();
 }
 
 function questionRows(draft: ParsedDraft, textId: string, questionIds?: string[]) {

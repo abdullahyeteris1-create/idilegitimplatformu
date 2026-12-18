@@ -4,6 +4,7 @@ import test from "node:test";
 
 const textStorage = await readFile("src/lib/settings/textLibraryStorage.ts", "utf8");
 const questionStorage = await readFile("src/lib/settings/questionLibraryStorage.ts", "utf8");
+const contentRoute = await readFile("src/app/api/content-library/route.ts", "utf8");
 const blockReading = await readFile("src/app/egzersizler/blok-okuma/BlockReadingExerciseClient.tsx", "utf8");
 const shadowReading = await readFile("src/app/egzersizler/golgeleme/ShadowReadingExerciseClient.tsx", "utf8");
 const focusedReading = await readFile("src/app/egzersizler/odakli-okuma/FocusedReadingExerciseClient.tsx", "utf8");
@@ -26,19 +27,21 @@ const withOneQuestion = {
 };
 
 test("öğrenci metin akışları ortak text_library kaynağını kullanır", () => {
-  assert.match(textStorage, /from\(TEXT_LIBRARY_TABLE\)/);
+  assert.match(textStorage, /fetch\("\/api\/content-library\?"\+params/);
+  assert.match(contentRoute, /getSupabaseServiceRoleClient\(\)/);
   assert.match(focusedReading, /loadActiveReadingPracticeTextItems/);
   assert.match(comprehension, /loadActiveTextLibraryItems/);
 });
 
 test("remote metin hatası yerel cache ile sessizce başarıya çevrilmez", () => {
-  assert.match(textStorage, /items: remoteResult\.error \? \[\] : remoteResult\.items/);
-  assert.match(textStorage, /error: remoteResult\.error/);
+  assert.match(textStorage, /items: remoteResult\.error \? localActiveItems : remoteResult\.items/);
+  assert.match(textStorage, /error: remoteResult\.error && localActiveItems\.length === 0/);
 });
 
 test("Anlama Testi aktif soruları aynı remote soru kaynağından alır ve hatayı gösterir", () => {
   assert.match(questionStorage, /loadActiveQuestionLibraryItems/);
-  assert.match(questionStorage, /eq\("is_active", true\)/);
+  assert.match(questionStorage, /table=questions&active=true/);
+  assert.match(contentRoute, /query = query\.eq\("is_active", true\)/);
   assert.match(comprehension, /loadActiveQuestionLibraryItems/);
   assert.match(comprehension, /questionResult\.error/);
 });
@@ -51,7 +54,7 @@ test("uzak kategori değerleri ortak kategori normalizasyonundan geçer", () => 
 test("storage erişimi başarısız olsa bile remote metin sorgusu engellenmez", () => {
   assert.match(textStorage, /readTextLibraryStorageValue/);
   assert.match(textStorage, /writeTextLibraryStorageValue/);
-  assert.match(textStorage, /catch \{\n    textLibraryStorageAccess = false;/);
+  assert.match(textStorage, /catch \{\r?\n    textLibraryStorageAccess = false;/);
   assert.match(textStorage, /stage=\$\{fields\.stage\}.*storageAccess=/s);
 });
 
@@ -128,8 +131,8 @@ test("diğer metin egzersizleri ve Anlama Testleri ortak filtreden etkilenmez", 
 });
 
 test("metin çalışma sorgusu tek anti-join kullanır ve ortak cache'i daraltmaz", () => {
-  assert.match(textStorage, /\$\{COMPREHENSION_QUESTIONS_RELATION\}:\$\{QUESTION_LIBRARY_TABLE\}\(id\)/);
-  assert.match(textStorage, /query = query\.is\(COMPREHENSION_QUESTIONS_RELATION, null\)/);
+  assert.match(textStorage, /excludeQuestions:"true"/);
+  assert.match(contentRoute, /query = query\.is\(relation, null\)/);
   assert.match(textStorage, /fetchTextLibraryFromSupabase\(true, true\)/);
 
   const practiceLoader = textStorage.slice(
