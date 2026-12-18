@@ -309,6 +309,15 @@ export const ASSIGNMENT_EXERCISE_CATALOG: AssignmentExerciseDefinition[] = [
     supportedSettings: ["level", "durationMinutes", "targetCorrect"],
   },
   {
+    slug: "parca-dedektifi",
+    title: "Parça Dedektifi",
+    route: "/egzersizler/parca-dedektifi",
+    resultExerciseType: "parca-dedektifi",
+    category: "attention",
+    assignmentEnabled: true,
+    supportedSettings: ["puzzleType", "category", "pieces"],
+  },
+  {
     slug: "anlama-testi",
     title: "Anlama Testi",
     route: "/egzersizler/anlama-testi",

@@ -100,6 +100,7 @@ export const categories: Category[] = [
       { title: "Kelime Tahmin", href: "/egzersizler/kelime-tahmin" },
       { title: "Adam Asmaca", href: "/egzersizler/adam-asmaca" },
       { title: "Görsel Puzzle", href: "/egzersizler/gorsel-puzzle" },
+      { title: "Parça Dedektifi", href: "/egzersizler/parca-dedektifi" },
       { title: "Dikkat Labirenti", href: "/egzersizler/dikkat-labirenti" },
     ],
   },

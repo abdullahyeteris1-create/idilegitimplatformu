@@ -44,6 +44,7 @@ function parseExerciseType(value: string | undefined): ExerciseType | undefined 
     value === "letter-number-counting-focus" ||
     value === "card-matching" ||
     value === "visual-puzzle" ||
+    value === "parca-dedektifi" ||
     value === "eye-brain" ||
     value === "growing-shapes-hexagon" ||
     value === "word-guess" ||
