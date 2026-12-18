@@ -102,9 +102,7 @@ export async function POST(request: NextRequest) {
     if (typeof values.student_id !== "string" || !VALID_ID.test(values.student_id)) return errorResponse("Geçersiz öğrenci kimliği.", 400);
   }
 
-  const supabase = tableKey === "texts" || tableKey === "readingTests"
-    ? getSupabaseServiceRoleClient()
-    : getSupabaseServerClient();
+  const supabase = getSupabaseServerClient();
   if (!supabase) return errorResponse("Sunucu yapılandırması eksik.", 500);
   if ((operation === "insert" || operation === "update") && typeof values.student_id === "string") {
     const { data: student, error } = await supabase.from(TABLES.students).select("id").eq("id", values.student_id).maybeSingle();
