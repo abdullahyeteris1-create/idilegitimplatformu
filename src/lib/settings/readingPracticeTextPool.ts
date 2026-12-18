@@ -1,3 +1,4 @@
+// The API aliases the actual FK relation to this stable response property.
 export const COMPREHENSION_QUESTIONS_RELATION = "comprehension_questions";
 
 export function hasComprehensionQuestions(row: Record<string, unknown>): boolean {

@@ -9,6 +9,7 @@ import type {
 import { normalizeEducationLevel } from "@/lib/assignments/educationLevels";
 import { ASSIGNMENT_EXERCISE_BY_SLUG } from "@/lib/assignments/exerciseCatalog";
 import { getSupabaseServiceRoleClient } from "@/lib/supabase/server";
+import { fetchAllSupabasePages } from "@/lib/supabase/fetchAllPages";
 
 const DAILY_ASSIGNMENTS_TABLE = "daily_assignments";
 const DAILY_ASSIGNMENT_ITEMS_TABLE = "daily_assignment_items";
@@ -196,22 +197,30 @@ export async function listComprehensionTextCandidates(
   const contentClient = getSupabaseServiceRoleClient();
   if (!contentClient) return [];
 
-  const { data: texts, error: textError } = await contentClient
+  const textResult = await fetchAllSupabasePages((from, to) => contentClient
     .from(TEXT_LIBRARY_TABLE)
     .select("id,title,category,is_active,education_level,updated_at")
     .eq("is_active", true)
-    .order("title", { ascending: true });
+    .order("title", { ascending: true })
+    .order("id", { ascending: true })
+    .range(from, to));
+  const texts = textResult.data as unknown as Array<Record<string, unknown>> | null;
+  const textError = textResult.error;
 
   if (textError || !Array.isArray(texts) || texts.length === 0) {
     return [];
   }
 
   const textIds = texts.map((row) => String((row as Record<string, unknown>).id));
-  const { data: questionRows, error: questionError } = await contentClient
+  const questionResult = await fetchAllSupabasePages((from, to) => contentClient
     .from(QUESTION_LIBRARY_TABLE)
     .select("text_id,id")
     .in("text_id", textIds)
-    .eq("is_active", true);
+    .eq("is_active", true)
+    .order("id", { ascending: true })
+    .range(from, to));
+  const questionRows = questionResult.data as unknown as Array<Record<string, unknown>> | null;
+  const questionError = questionResult.error;
 
   if (questionError || !Array.isArray(questionRows)) {
     return [];

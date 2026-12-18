@@ -132,8 +132,10 @@ test("diğer metin egzersizleri ve Anlama Testleri ortak filtreden etkilenmez", 
 
 test("metin çalışma sorgusu tek anti-join kullanır ve ortak cache'i daraltmaz", () => {
   assert.match(textStorage, /excludeQuestions:"true"/);
-  assert.match(contentRoute, /select \+= `,\$\{relation\}\(id\)`/);
-  assert.match(contentRoute, /query = query\.is\(relation, null\)/);
+  assert.match(contentRoute, /select \+= `,comprehension_questions:\$\{relation\}\(id\)`/);
+  assert.match(contentRoute, /query = query\.is\("comprehension_questions", null\)/);
+  assert.match(contentRoute, /NEXT_PUBLIC_SUPABASE_COMPREHENSION_QUESTIONS_RELATION \?\? "question_library"/);
+  assert.match(contentRoute, /fetchAllSupabasePages\(\(from, to\) => query\.range\(from, to\)\)/);
   assert.match(textStorage, /fetchTextLibraryFromSupabase\(true, true\)/);
 
   const practiceLoader = textStorage.slice(

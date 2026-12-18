@@ -2,12 +2,13 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { isAdminSessionValid } from "@/lib/auth/adminSession";
 import { getSupabaseServiceRoleClient } from "@/lib/supabase/server";
+import { fetchAllSupabasePages } from "@/lib/supabase/fetchAllPages";
 
 export const runtime = "nodejs";
 const TABLES = { texts: process.env.NEXT_PUBLIC_SUPABASE_TEXT_LIBRARY_TABLE ?? "text_library", questions: process.env.NEXT_PUBLIC_SUPABASE_QUESTION_LIBRARY_TABLE ?? "question_library" } as const;
 type Key = keyof typeof TABLES;
 const TEXT_FIELDS = new Set(["id", "title", "category", "content", "is_active", "education_level", "created_at", "updated_at"]);
-const QUESTION_FIELDS = new Set(["id", "text_id", "question", "options", "correct_answer", "explanation", "is_active", "question_order", "created_at", "updated_at"]);
+const QUESTION_FIELDS = new Set(["id", "text_id", "question", "options", "correct_answer", "explanation", "is_active", "created_at", "updated_at"]);
 const response = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
 const keyOf = (key: string): key is Key => Object.hasOwn(TABLES, key);
 
@@ -20,17 +21,18 @@ export async function GET(request: NextRequest) {
   if (!db) return response({ error: "Server configuration unavailable" }, 500);
   let select = "*";
   if (key === "texts" && request.nextUrl.searchParams.get("excludeQuestions") === "true") {
-    const relation = process.env.NEXT_PUBLIC_SUPABASE_COMPREHENSION_QUESTIONS_RELATION ?? "comprehension_questions";
+    const relation = process.env.NEXT_PUBLIC_SUPABASE_COMPREHENSION_QUESTIONS_RELATION ?? "question_library";
     if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(relation)) return response({ error: "Invalid relation" }, 400);
-    select += `,${relation}(id)`;
+    select += `,comprehension_questions:${relation}(id)`;
   }
-  let query = db.from(TABLES[key]).select(select).order(key === "texts" ? "updated_at" : "created_at", { ascending: key === "questions" });
+  const sortField = key === "texts" ? "updated_at" : "created_at";
+  const ascending = key === "questions";
+  let query = db.from(TABLES[key]).select(select).order(sortField, { ascending }).order("id", { ascending: true });
   if (!admin || request.nextUrl.searchParams.get("active") === "true") query = query.eq("is_active", true);
   if (key === "texts" && request.nextUrl.searchParams.get("excludeQuestions") === "true") {
-    const relation = process.env.NEXT_PUBLIC_SUPABASE_COMPREHENSION_QUESTIONS_RELATION ?? "comprehension_questions";
-    query = query.is(relation, null);
+    query = query.is("comprehension_questions", null);
   }
-  const { data, error } = await query.limit(5000);
+  const { data, error } = await fetchAllSupabasePages((from, to) => query.range(from, to));
   if (error || !Array.isArray(data)) return response({ error: "Content unavailable" }, 503);
   return response({ rows: data });
 }

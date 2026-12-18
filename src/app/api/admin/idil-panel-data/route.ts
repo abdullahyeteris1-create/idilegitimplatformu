@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { isAdminSessionValid } from "@/lib/auth/adminSession";
 import { getSupabaseServerClient, getSupabaseServiceRoleClient } from "@/lib/supabase/server";
+import { fetchAllSupabasePages } from "@/lib/supabase/fetchAllPages";
 
 export const runtime = "nodejs";
 
@@ -70,6 +71,17 @@ export async function GET(request: NextRequest) {
   if (tableKey === "students") query = query.order("name", { ascending: true });
   if (tableKey === "schedules") query = query.order("lesson_date", { ascending: true }).order("start_time", { ascending: true });
   if (tableKey === "lessons") query = query.order("lesson_date", { ascending: false }).order("created_at", { ascending: false });
+  if (!countOnly && (tableKey === "texts" || tableKey === "readingTests")) {
+    const orderedQuery = query.order("id", { ascending: true });
+    const { data, error } = await fetchAllSupabasePages((from, to) => orderedQuery.range(from, to));
+    if (error || !Array.isArray(data)) {
+      console.error("Admin panel data query failed", { tableKey, code: error && "code" in error ? error.code : undefined });
+      return errorResponse("Veriler al?namad?.", 500);
+    }
+    return NextResponse.json({ ok: true, rows: data }, {
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  }
   if (!countOnly) query = query.limit(5000);
 
   const { data, count, error } = await query;
