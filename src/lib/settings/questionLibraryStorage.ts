@@ -232,12 +232,23 @@ async function fetchQuestionsFromSupabase(): Promise<ComprehensionQuestion[] | n
 }
 
 export async function loadActiveQuestionLibraryItems(): Promise<QuestionLibraryLoadResult> {
+  const cachedQuestions = getQuestions().filter((question) => question.isActive);
+  const fallback = (error: string): QuestionLibraryLoadResult => cachedQuestions.length > 0
+    ? { items: cachedQuestions, error: null }
+    : { items: [], error };
+
   try {
-    const response=await fetch("/api/content-library?table=questions&active=true",{credentials:"same-origin",cache:"no-store"});
-    if(!response.ok)return {items:[],error:"Sorular y?klenemedi. L?tfen tekrar deneyin."};
-    const payload=await response.json() as {rows?:Record<string,unknown>[]};
-    return Array.isArray(payload.rows)?{items:normalizeQuestionLibrary(payload.rows.map(mapSupabaseRowToQuestion)),error:null}:{items:[],error:"Sorular y?klenemedi. L?tfen tekrar deneyin."};
-  } catch { return {items:[],error:"Sorular y?klenemedi. L?tfen tekrar deneyin."}; }
+    const response = await fetch("/api/content-library?table=questions&active=true", {
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+    if (!response.ok) return fallback("Sorular yüklenemedi.");
+    const payload = await response.json() as { rows?: Record<string, unknown>[] };
+    if (!Array.isArray(payload.rows)) return fallback("Sorular yüklenemedi.");
+    return { items: normalizeQuestionLibrary(payload.rows.map(mapSupabaseRowToQuestion)), error: null };
+  } catch {
+    return fallback("Sorular yüklenemedi.");
+  }
 }
 
 async function upsertQuestionToSupabase(question: ComprehensionQuestion): Promise<void> {

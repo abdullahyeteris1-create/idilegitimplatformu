@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { isAdminSessionValid } from "@/lib/auth/adminSession";
-import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { getSupabaseServiceRoleClient } from "@/lib/supabase/server";
 import {
   CONTENT_TYPES,
   DIFFICULTIES,
@@ -28,6 +28,10 @@ type DraftInput = GeneratedContent & {
 };
 
 type ParsedDraft = DraftInput & { draftId?: string };
+
+function getSupabaseClient(): SupabaseClient | null {
+  return getSupabaseServiceRoleClient();
+}
 
 const CATEGORY_BY_CONTENT_TYPE: Record<ContentType, string> = {
   informative: "Genel Kültür",
@@ -180,7 +184,7 @@ export async function POST(request: NextRequest) {
 
   const draft = await readPayload(request, false);
   if (!draft) return errorResponse("Taslak bilgilerini kontrol edin.", 400);
-  const supabase = getSupabaseServerClient();
+  const supabase = getSupabaseServiceRoleClient();
   if (!supabase) return errorResponse("İçerik kayıt sistemi yapılandırılmamış.", 500);
 
   const now = new Date().toISOString();
@@ -227,7 +231,7 @@ export async function PATCH(request: NextRequest) {
 
   const draft = await readPayload(request, true);
   if (!draft?.draftId) return errorResponse("Taslak bilgilerini kontrol edin.", 400);
-  const supabase = getSupabaseServerClient();
+  const supabase = getSupabaseServiceRoleClient();
   if (!supabase) return errorResponse("İçerik kayıt sistemi yapılandırılmamış.", 500);
 
   const { data: existingQuestions, error: questionLookupError } = await supabase
