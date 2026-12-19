@@ -28,6 +28,8 @@
 .cardGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .exerciseCard{--tone:#38a9ff;display:flex;flex-direction:column;min-height:220px;border:1px solid color-mix(in srgb,var(--tone) 55%,#26334a);border-radius:18px;padding:16px;background:linear-gradient(150deg,color-mix(in srgb,var(--tone) 14%,#0b1425),#0a1425 74%);box-shadow:0 0 16px color-mix(in srgb,var(--tone) 16%,transparent);transition:transform .2s,box-shadow .2s,border-color .2s}
 .exerciseCard:hover{transform:translateY(-3px);border-color:var(--tone);box-shadow:0 14px 30px -8px color-mix(in srgb,var(--tone) 50%,transparent),0 0 20px color-mix(in srgb,var(--tone) 30%,transparent)}
+.exerciseCardCover{position:relative;height:112px;overflow:hidden;border:1px solid color-mix(in srgb,var(--tone) 35%,transparent);border-radius:12px;background:color-mix(in srgb,var(--tone) 10%,#0b1425)}
+.exerciseCardCover img{object-fit:contain;padding:8px}
 .exerciseCardHead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .exerciseIcon{width:38px;height:38px;flex:0 0 auto;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--tone) 28%,transparent);color:var(--tone)}
 .exerciseIcon svg{width:19px;height:19px}

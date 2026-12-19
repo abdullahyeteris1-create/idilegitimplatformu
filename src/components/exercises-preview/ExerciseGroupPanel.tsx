@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import type { CSSProperties } from "react";
 import { Icon } from "@/components/student-panel-preview/icons";
 import type { PreviewExerciseGroup } from "./exercisePreviewGroups";
@@ -34,6 +35,11 @@ export function ExerciseGroupPanel({ group }: { group: PreviewExerciseGroup }) {
               className={previewStyles.exerciseCard}
               style={{ "--tone": group.toneColor } as CSSProperties}
             >
+              {exercise.image ? (
+                <div className={previewStyles.exerciseCardCover}>
+                  <Image src={exercise.image} alt="" fill sizes="(min-width: 1250px) 33vw, (min-width: 640px) 50vw, 100vw" />
+                </div>
+              ) : null}
               <div className={previewStyles.exerciseCardHead}>
                 <span className={previewStyles.exerciseIcon}>
                   <Icon name={group.icon} />

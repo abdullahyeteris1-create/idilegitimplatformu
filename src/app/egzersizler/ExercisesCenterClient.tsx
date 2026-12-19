@@ -248,7 +248,7 @@ const EXERCISE_GROUPS: ExerciseGroup[] = [
       },
       {
         title: "Par\u00e7a Dedektifi",
-        description: "G\u00f6rselleri par\u00e7alardan birle\u015ftir; \u00fc\u00e7 puzzle t\u00fcr\u00fcnde g\u00f6rsel alg\u0131n\u0131 ve dikkatini \u00e7al\u0131\u015ft\u0131r.",
+        description: "Par\u00e7alar\u0131 birle\u015ftir, g\u00f6rsel dikkatini ve problem \u00e7\u00f6zme becerilerini geli\u015ftir.",
         href: "/egzersizler/parca-dedektifi",
         icon: "PD",
         image: "/exercise-visuals/exercises/parca-dedektifi.svg",
