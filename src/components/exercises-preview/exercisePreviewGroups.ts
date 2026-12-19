@@ -46,12 +46,12 @@ const CATEGORY_DESCRIPTIONS: Record<string, string> = {
 
 export const CATEGORY_EXERCISE_SLUGS: Record<string, string[]> = {
   eye: ["goz-beyin", "goz-kaslari", "13-nokta-emoji-takip", "buyuyen-sekiller-altigen"],
-  attention: ["takistoskop", "anlik-goruntu", "benzer-kelimeler", "kelime-bulma", "goz-egzersizleri-kolonlar", "kare-gorme-alani", "saray-dedektifi", "parca-dedektifi"],
+  attention: ["takistoskop", "anlik-goruntu", "benzer-kelimeler", "kelime-bulma", "goz-egzersizleri-kolonlar", "kare-gorme-alani", "saray-dedektifi"],
 
   fluency: ["blok-okuma", "golgeleme", "odakli-okuma", "gruplama-calismasi"],
   focus: ["cift-tarafli-odak", "harf-rakam-sayma", "ayni-olani-yakala", "sayi-tablosu"],
   "brain-exercises": ["renk-uyumu", "yeni-karti-bul"],
-  "word-games": ["kelime-tahmin", "adam-asmaca", "gorsel-puzzle", "dikkat-labirenti", "kelime-yarisi", "hafiza-yarisi", "tatli-dukkani", "kayip-nesne", "moda-hafizasi"],
+  "word-games": ["kelime-tahmin", "adam-asmaca", "gorsel-puzzle", "parca-dedektifi", "dikkat-labirenti", "kelime-yarisi", "hafiza-yarisi", "tatli-dukkani", "kayip-nesne", "moda-hafizasi"],
   assessment: ["anlama-testi", "okuma-hizi-testi", "bir-dakika-sesli-okuma", "hecele-dinle-oku", "dinle-sen-oku", "duygulu-okuma"],
   memory: ["hafiza-gelistirme", "kart-hafiza", "kart-eslestirme"],
 };
@@ -83,7 +83,7 @@ const EXERCISE_CARD_TEXT: Record<string, { description: string; tags: string[] }
   "kelime-tahmin": { description: "Gizli kelimeyi tahmin ederek kelime farkındalığını geliştir.", tags: ["Kelime", "Tahmin"] },
   "adam-asmaca": { description: "Gizli kelimeyi harf tahminleriyle bul, kelime hafızanı güçlendir.", tags: ["Hafıza", "Kelime"] },
   "gorsel-puzzle": { description: "Parçalara ayrılmış görselleri tamamlayarak parça-bütün algını geliştir.", tags: ["Puzzle", "Görsel"] },
-  "parca-dedektifi": { description: "61 görsel, üç puzzle türü ve 4–400 parçalı seviyelerle görsel algını çalıştır.", tags: ["Görsel Algı", "Puzzle", "Dikkat"] },
+  "parca-dedektifi": { description: "Parçaları birleştir, görsel dikkatini ve problem çözme becerilerini geliştir.", tags: ["Görsel Algı", "Puzzle", "Dikkat"] },
   "dikkat-labirenti": { description: "Yolu gözlerinle takip et, doğru çıkışı bularak dikkatini güçlendir.", tags: ["Takip", "Odak"] },
   "anlama-testi": { description: "Metni oku, hızını ölç ve sorularla anlama oranını gör.", tags: ["Anlama", "Hız"] },
   "okuma-hizi-testi": { description: "Okuma sürenizi ve dakikadaki kelime hızınızı ölçün.", tags: ["Hız", "Okuma"] },
