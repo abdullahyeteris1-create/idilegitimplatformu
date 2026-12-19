@@ -16,6 +16,7 @@ test("Parça Dedektifi sadece Akıl ve Zekâ Oyunları kataloğunda gösterilir"
   assert.equal(cards[0].title, "Parça Dedektifi");
   assert.equal(cards[0].href, "/egzersizler/parca-dedektifi");
   assert.equal(cards[0].description, "Parçaları birleştir, görsel dikkatini ve problem çözme becerilerini geliştir.");
+  assert.equal(cards[0].image, "/exercise-visuals/exercises/parca-dedektifi.svg");
 
   const assignment = ASSIGNMENT_EXERCISE_BY_SLUG.get(slug);
   assert.equal(assignment?.route, "/egzersizler/parca-dedektifi");

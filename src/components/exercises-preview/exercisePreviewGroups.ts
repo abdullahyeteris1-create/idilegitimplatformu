@@ -10,6 +10,7 @@ export type PreviewExerciseCard = {
   href: string;
   description: string;
   tags: string[];
+  image?: string;
 };
 
 export type PreviewExerciseGroup = {
@@ -101,6 +102,10 @@ const EXERCISE_CARD_TEXT: Record<string, { description: string; tags: string[] }
   "anlik-goruntu": { description: "Bir anlığına beliren kelimeyi tek bakışta algıla ve dört seçenek arasından bul.", tags: ["Algı", "Hız"] },
 };
 
+const EXERCISE_CARD_IMAGE: Record<string, string> = {
+  "parca-dedektifi": "/exercise-visuals/exercises/parca-dedektifi.svg",
+};
+
 const FALLBACK_ROUTE_BY_SLUG: Record<string, { title: string; route: string }> = {
   "sayi-tablosu": { title: "Sayı Tablosu", route: "/egzersizler/sayi-tablosu" },
   "yeni-karti-bul": { title: "Yeni Kartı Bul", route: "/egzersizler/yeni-karti-bul" },
@@ -129,7 +134,7 @@ function buildExerciseCard(slug: string): PreviewExerciseCard | null {
     return null;
   }
 
-  return { slug, title, href, description: text.description, tags: text.tags };
+  return { slug, title, href, description: text.description, tags: text.tags, image: EXERCISE_CARD_IMAGE[slug] };
 }
 
 export const PREVIEW_EXERCISE_GROUPS: PreviewExerciseGroup[] = panelCategories.map((category) => {
