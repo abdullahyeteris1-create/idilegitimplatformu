@@ -38,9 +38,8 @@ export function StudentCatalogAppearance({ studentId, paragraphExercisesEnabled 
   // Read this student's preference before mounting any view, including Classic.
   // This avoids loading Classic's components and images for a saved new view.
   if (!preference || preference.studentId !== studentId) return <div role="status" className="min-h-screen p-8 text-sm">Görünüm hazırlanıyor…</div>;
-  if (appearance === "classic") return dashboardProps
-    ? <ClassicDashboard {...dashboardProps} catalogAppearanceSelector={selector} />
-    : <ClassicCatalog paragraphExercisesEnabled={paragraphExercisesEnabled} catalogAppearanceSelector={selector} />;
+  if (dashboardProps) return <ClassicDashboard {...dashboardProps} catalogAppearanceSelector={selector} />;
+  if (appearance === "classic") return <ClassicCatalog paragraphExercisesEnabled={paragraphExercisesEnabled} catalogAppearanceSelector={selector} />;
   const selectGroup = (id: string) => {
     if (!groups.some(g => g.id === id)) return;
     const next = new URLSearchParams(searchParams.toString()); next.set("category", id);
@@ -48,5 +47,5 @@ export function StudentCatalogAppearance({ studentId, paragraphExercisesEnabled 
     window.setTimeout(() => document.getElementById("catalog-tasks")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" }), 100);
   };
   const Component = appearance === "dynamic" ? DynamicCatalog : appearance === "modern" ? ModernCatalog : ExplorationCatalog;
-  return <Component groups={groups} activeGroup={activeGroup} onSelect={selectGroup} selector={selector} showArena={dashboardProps?.showArena ?? showArena} studentName={dashboardProps?.authenticatedStudent.name} />;
+  return <Component groups={groups} activeGroup={activeGroup} onSelect={selectGroup} selector={selector} showArena={showArena} />;
 }

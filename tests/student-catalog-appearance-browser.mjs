@@ -69,6 +69,10 @@ try{
     for(const [label,href]of expected)assert.equal(await nav.getByRole('link',{name:label,exact:true}).getAttribute('href'),href,view+' '+label);
     assert.equal(await nav.getByRole('button',{name:'İstatistiklerim'}).getAttribute('aria-expanded'),'true');
     assert.equal(await nav.getByRole('link',{name:'Ayarlar',exact:true}).getAttribute('href'),'/ogrenci/profil');
+    assert.equal(await nav.getByRole('link',{name:'Ana Sayfa',exact:true}).getAttribute('href'),'/ogrenci');
+    assert.equal(await nav.getByRole('link',{name:'Egzersizler',exact:true}).getAttribute('href'),'/egzersizler');
+    assert.equal(await nav.getByRole('link',{name:'Mental Aritmetik',exact:true}).getAttribute('href'),'/egzersizler/mental-aritmetik');
+    assert.equal(await nav.getByRole('link',{name:'Oyun Odaları',exact:true}).getAttribute('href'),'/ogrenci/oyun-odalari');
     assert.equal(await nav.getByRole('link',{name:/Zihin Arenası/}).count(),0);
     if(width<=900)await capture(view+'-'+(width<=760?'mobile':'tablet')+'-menu');
     if(view==='classic'&&width<=900)await page.getByRole('button',{name:'Açık paneli kapat'}).evaluate(button=>button.click());
@@ -90,6 +94,23 @@ try{
       }
       await page.goto(base+'/egzersizler?category=word-games');await page.locator('[data-view="'+view+'"]').waitFor();
       assert.equal(await page.evaluate(key=>localStorage.getItem(key),catalogAppearanceKey(ids.a)),view);
+      const studentNav=page.getByRole('navigation',{name:'Öğrenci menüsü'}).first();
+      assert.equal(await studentNav.getByRole('link',{name:'Egzersizler',exact:true}).getAttribute('aria-current'),'page');
+      await studentNav.getByRole('link',{name:'Ana Sayfa',exact:true}).click();
+      await page.waitForURL(url=>url.pathname==='/ogrenci');
+      await page.getByRole('heading',{name:/Öğrenci Paneli/}).waitFor();
+      assert.equal(await page.getByRole('navigation',{name:'Öğrenci menüsü'}).first().getByRole('link',{name:'Ana Sayfa',exact:true}).getAttribute('aria-current'),'page');
+      assert.equal(await picker().getAttribute('aria-label').then(value=>value?.includes(label)),true,view+' preference after home navigation');
+      await page.getByRole('link',{name:'Egzersizler',exact:true}).first().click();
+      await page.waitForURL(url=>url.pathname==='/egzersizler');
+      await page.locator('[data-view="'+view+'"]').waitFor();
+      assert.equal(await page.getByRole('navigation',{name:'Öğrenci menüsü'}).first().getByRole('link',{name:'Egzersizler',exact:true}).getAttribute('aria-current'),'page');
+      await page.locator('a[href="/ogrenci"]').first().click();
+      await page.waitForURL(url=>url.pathname==='/ogrenci');
+      await page.getByRole('heading',{name:/Öğrenci Paneli/}).waitFor();
+      await page.getByRole('link',{name:'Egzersizler',exact:true}).first().click();
+      await page.waitForURL(url=>url.pathname==='/egzersizler');
+      await page.locator('[data-view="'+view+'"]').waitFor();
     }
     await page.evaluate(()=>window.scrollTo(0,0));await capture(view+'-desktop');
     for(const [size,width,height]of [['tablet',820,1180],['mobile',390,844]]){
@@ -103,9 +124,13 @@ try{
   }
   await choose('Modern');await student('b');await page.reload();await picker().waitFor();assert.match(await picker().getAttribute('aria-label'),/Klasik/);
   await picker().click();await page.screenshot({path:path.join(out,'appearance-picker.png')});await page.keyboard.press('Escape');
-  await choose('Keşif');await page.locator('[data-view="explore"]').waitFor();
+  await choose('Keşif');
+  await page.getByRole('link',{name:'Egzersizler',exact:true}).first().click();
+  await page.waitForURL(url=>url.pathname==='/egzersizler');
+  await page.locator('[data-view="explore"]').waitFor();
   assert.equal(await page.getByRole('button',{name:/Paragraf Çalışmaları/}).count()>0,true);
-  await student('a');await page.goto(base+'/ogrenci');await page.locator('[data-view="modern"]').waitFor();
+  await student('a');await page.goto(base+'/ogrenci');await page.getByRole('heading',{name:/Paneli/}).waitFor();
+  assert.match(await picker().getAttribute('aria-label'),/Modern/);
   assert.equal(await page.getByRole('button',{name:/Paragraf Çalışmaları/}).count(),0);
   await choose('Klasik');await page.getByRole('heading',{name:/Öğrenci Paneli/}).waitFor();
   assert.deepEqual(await page.evaluate(()=>[localStorage.getItem('idil-theme'),localStorage.getItem('idil-accent'),localStorage.getItem('idil-student-hero-theme-v1')]),['light','blue',JSON.stringify({mode:'fixed',id:'live-sunrise'})]);
@@ -114,14 +139,26 @@ try{
     const saved=JSON.stringify({mode:'fixed',id:theme.id});const color=i%2?'dark':'light';const accent=['red','orange','purple','blue','green'][i%5];
     await page.evaluate(({saved,color,accent})=>{localStorage.setItem('idil-student-hero-theme-v1',saved);localStorage.setItem('idil-theme',color);localStorage.setItem('idil-accent',accent);},{saved,color,accent});
     await page.reload();await picker().waitFor();await page.getByRole('heading',{name:/Öğrenci Paneli/}).waitFor();
-    await choose('Dinamik');await page.locator('[data-view="dynamic"]').waitFor();await choose('Klasik');await page.getByRole('heading',{name:/Öğrenci Paneli/}).waitFor();
+    await choose('Dinamik');
+    await page.getByRole('link',{name:'Egzersizler',exact:true}).first().click();
+    await page.waitForURL(url=>url.pathname==='/egzersizler');
+    await page.locator('[data-view="dynamic"]').waitFor();
+    await page.getByRole('link',{name:'Ana Sayfa',exact:true}).first().click();
+    await page.waitForURL(url=>url.pathname==='/ogrenci');
+    await page.getByRole('heading',{name:/Öğrenci Paneli/}).waitFor();
+    await choose('Klasik');await page.getByRole('heading',{name:/Öğrenci Paneli/}).waitFor();
     assert.deepEqual(await page.evaluate(()=>[localStorage.getItem('idil-theme'),localStorage.getItem('idil-accent'),localStorage.getItem('idil-student-hero-theme-v1')]),[color,accent,saved]);
   }
+  await page.evaluate(()=>localStorage.setItem('idil-theme','dark'));
+  await page.reload();await picker().waitFor();await page.getByRole('heading',{name:/Paneli/}).waitFor();
+  await capture('classic-dark-desktop');
+  await page.setViewportSize({width:390,height:844});await assertSidebar('classic',390);
+  await page.setViewportSize({width:1600,height:1100});
   await capture('classic-student-panel');
   assert.deepEqual(errors,[]);
   assert.ok(fixtureRequests.length>0);assert.ok(fixtureRequests.every(r=>r.method==='GET'),'no fixture writes');
   await fs.writeFile(path.join(out,'browser-report.json'),JSON.stringify({views:report,studentIsolation:true,persistenceAcrossRoutes:true,themePreserved:true,heroThemesChecked:HERO_THEMES.length,accessFiltered:true,fixtureOnly:true,pageErrors:errors},null,2));
-  const galleryItems=[['Klasik','classic-desktop'],['Dinamik','dynamic-desktop'],['Modern','modern-desktop'],['Keşif','explore-desktop'],['Klasik · mobil menü','classic-mobile-menu'],['Dinamik · mobil menü','dynamic-mobile-menu'],['Modern · mobil menü','modern-mobile-menu'],['Keşif · mobil menü','explore-mobile-menu']];
+  const galleryItems=[['Klasik','classic-desktop'],['Klasik · karanlık tema','classic-dark-desktop'],['Dinamik','dynamic-desktop'],['Modern','modern-desktop'],['Keşif','explore-desktop'],['Klasik · mobil menü','classic-mobile-menu'],['Dinamik · mobil menü','dynamic-mobile-menu'],['Modern · mobil menü','modern-mobile-menu'],['Keşif · mobil menü','explore-mobile-menu']];
   await fs.writeFile(path.join(out,'index.html'),`<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Öğrenci sol menü önizlemesi</title><style>body{margin:0;background:#f4f7fb;color:#172033;font:15px/1.5 Segoe UI,Arial,sans-serif}header{padding:28px clamp(18px,4vw,64px);background:#fff;border-bottom:1px solid #dce4ed}h1{margin:0;font-size:28px}p{margin:6px 0 0;color:#526076}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:22px;padding:26px clamp(18px,4vw,64px)}article{overflow:hidden;border:1px solid #d9e2ed;border-radius:18px;background:#fff;box-shadow:0 8px 24px #19365312}h2{margin:14px 18px;font-size:18px}img{display:block;width:100%;height:auto;border-top:1px solid #e5eaf0}a{color:inherit;text-decoration:none}a:focus-visible{outline:3px solid #1385d4;outline-offset:3px}</style><header><h1>İdil Eğitim · Sol navigasyon</h1><p>Klasik, Dinamik, Modern ve Keşif görünümleri ile mobil menü ekran görüntüleri</p></header><main class="gallery">${galleryItems.map(([label,file])=>`<article><h2>${label}</h2><a href="${file}.png"><img src="${file}.png" alt="${label} öğrenci paneli"></a></article>`).join('')}</main></html>`);
   console.log('PASS: four views, every category/route, saved per-student choices, themes, access filters, responsive screenshots.');
 }catch(e){await fs.writeFile(path.join(out,'failure-server.log'),logs);throw e;}
