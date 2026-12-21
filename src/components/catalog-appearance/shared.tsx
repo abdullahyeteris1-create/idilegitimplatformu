@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import type { PreviewExerciseGroup } from "@/components/exercises-preview/exercisePreviewGroups";
-import { navItems } from "@/components/student-panel-preview/data";
+import { StudentSidebarBrand, StudentSidebarNavigation } from "@/components/student-panel-preview/StudentSidebarNavigation";
 import { exerciseCovers } from "./visuals";
 export type CatalogViewProps = { groups: PreviewExerciseGroup[]; activeGroup: PreviewExerciseGroup; onSelect: (id: string) => void; selector: ReactNode; studentName?: string; showArena?: boolean };
 const categoryIds = ["eye", "brain-exercises", "attention", "focus", "word-games", "fluency", "memory", "assessment", "paragraph-exercises"];
@@ -15,13 +15,13 @@ export function categoryArt(kind: "island" | "object", id: string) { return `/ca
 export function Art({ src, alt = "", className, eager = false }: { src: string; alt?: string; className?: string; eager?: boolean }) {
   return <Image src={src} alt={alt} className={className} width={480} height={420} unoptimized loading={eager ? "eager" : "lazy"} />;
 }
-export function Brand() { return <Link href="/ogrenci" className="brand" aria-label="İdil Eğitim öğrenci paneli"><span className="brand-symbol" aria-hidden="true">i</span><span>İdil<span className="brand-sub">EĞİTİM</span></span></Link>; }
+export function Brand() { return <StudentSidebarBrand placement="header" />; }
 export function CategoryLinks({ groups, activeGroup, onSelect }: CatalogViewProps) { return <>{groups.map(group => <button type="button" key={group.id} aria-pressed={group.id === activeGroup.id} className={`side-category ${group.id === activeGroup.id ? "selected" : ""}`} onClick={() => onSelect(group.id)}><span className="nav-mark" style={categoryStyle(group.id)} />{group.title}</button>)}</>; }
 export function StudentLinks({ showArena }: { showArena?: boolean }) {
-  return <nav className="student-links" aria-label="Öğrenci bağlantıları">{navItems.filter(item => item.href && item.href !== "/ogrenci-paneli-onizleme" && (item.label !== "Zihin Arenası" || showArena)).map(item => <Link key={item.label} href={item.href!} prefetch={false}>{item.label}</Link>)}</nav>;
+  return <StudentSidebarNavigation className="catalog-student-navigation" showArena={showArena} />;
 }
 export function MobileStudentNavigation({ showArena }: { showArena?: boolean }) {
-  return <details className="appearance-mobile-nav"><summary aria-label="Öğrenci menüsü">☰</summary><StudentLinks showArena={showArena} /></details>;
+  return <details className="appearance-mobile-nav"><summary aria-label="Öğrenci menüsünü aç">☰</summary><StudentLinks showArena={showArena} /></details>;
 }
 export function GameCovers({ group, style }: { group: PreviewExerciseGroup; style: "store-game" | "studio-game" | "mission-game" }) {
   return <>{group.exercises.map(exercise => <Link href={exercise.href} prefetch={false} key={exercise.slug} className={style} aria-label={`${exercise.title} · Çalışmaya başla`} data-exercise-slug={exercise.slug}>

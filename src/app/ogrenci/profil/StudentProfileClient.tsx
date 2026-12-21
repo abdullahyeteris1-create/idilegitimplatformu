@@ -185,7 +185,7 @@ export function StudentProfileClient() {
             <h1>Profilim</h1>
             <p className={styles.subtitle}>Kişisel bilgilerini güncel tut, hesabını güvenle kullan.</p>
           </div>
-          <div className={styles.headerActions}><ThemeSwitcher /><AccentPicker /><Link href="/ogrenci" className={styles.backLink}><Icon name="arrow" className={styles.backIcon} /> Panele Dön</Link></div>
+          <div className={styles.headerActions}><ThemeSwitcher /><AccentPicker /><Link href="/ogrenci/rozetlerim" className={styles.backLink}><Icon name="badge" className={styles.backIcon} /> Rozetlerim</Link><Link href="/ogrenci" className={styles.backLink}><Icon name="arrow" className={styles.backIcon} /> Panele Dön</Link></div>
         </header>
 
         <div className={styles.grid}>

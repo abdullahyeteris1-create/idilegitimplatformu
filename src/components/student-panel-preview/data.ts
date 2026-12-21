@@ -138,19 +138,17 @@ export type NavItem = { label: string; icon: IconName; href?: string };
 
 export const navItems: NavItem[] = [
   { label: "Eğitim Programım", icon: "bookOpen", href: "/ogrenci/egitim-programim" },
-  { label: "Öğrenci Paneli", icon: "home", href: "/ogrenci-paneli-onizleme" },
   { label: "Ana Sayfa", icon: "house", href: "/ogrenci" },
   { label: "Egzersizler", icon: "checkbox", href: "/egzersizler" },
   { label: "Mental Aritmetik", icon: "calculator", href: "/egzersizler/mental-aritmetik" },
   { label: "Oyun Odaları", icon: "puzzle", href: "/ogrenci/oyun-odalari" },
-  { label: "Zihin Arenası", icon: "target", href: "/ogrenci/zihin-arenasi" },
-  { label: "Çalışmalarım", icon: "clock" },
-  { label: "Sonuçlarım", icon: "medal", href: "/sonuc" },
+  { label: "Ayarlar", icon: "settings", href: "/ogrenci/profil" },
+];
+
+export const statisticsNavItems: NavItem[] = [
   { label: "Okuma Testlerim", icon: "bookOpen", href: "/ogrenci/okuma-testlerim" },
   { label: "Raporlarım", icon: "chart", href: "/ogrenci/istatistikler" },
-  { label: "Rozetlerim", icon: "badge", href: "/ogrenci/rozetlerim" },
-  { label: "Profilim", icon: "user", href: "/ogrenci/profil" },
-  { label: "Ayarlar", icon: "settings", href: "/ogrenci/profil" },
+  { label: "Sonuçlarım", icon: "medal", href: "/sonuc" },
 ];
 
 export const stats: { label: string; value: string; note: string; icon: IconName; tone: string }[] = [

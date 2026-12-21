@@ -69,7 +69,10 @@ export function StudentAccountMenu({
       </div>
       <div className={styles.profileMenu}>
         <Link href="/ogrenci/profil" className={styles.profileMenuLink} role="menuitem" onClick={onClose}>
-          <Icon name="user" /> Profil
+          <Icon name="user" /> Profilim
+        </Link>
+        <Link href="/ogrenci/rozetlerim" className={styles.profileMenuLink} role="menuitem" onClick={onClose}>
+          <Icon name="badge" /> Rozetlerim
         </Link>
         <button
           type="button"
