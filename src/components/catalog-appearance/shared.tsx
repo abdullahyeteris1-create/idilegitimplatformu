@@ -7,9 +7,7 @@ import { exerciseCovers } from "./visuals";
 export type CatalogViewProps = { groups: PreviewExerciseGroup[]; activeGroup: PreviewExerciseGroup; onSelect: (id: string) => void; selector: ReactNode; studentName?: string; showArena?: boolean };
 const categoryIds = ["eye", "brain-exercises", "attention", "focus", "word-games", "fluency", "memory", "assessment", "paragraph-exercises"];
 const palette = ["#009dcc", "#f57d15", "#e143a6", "#8f50e3", "#00aa65", "#228ae8", "#dc4c94", "#0ba9aa", "#598f89"];
-const worlds = ["Göz Adası", "Beyin Kalesi", "Algı Gözlemevi", "Odak Tapınağı", "Zekâ Kasabası", "Metin Ormanı", "Hafıza Labirenti", "Anlama Vadisi", "Paragraf Kanyonu"];
 export function categoryIndex(id: string) { return Math.max(0, categoryIds.indexOf(id)); }
-export function worldName(id: string) { return worlds[categoryIndex(id)]; }
 export function categoryStyle(id: string): CSSProperties { return { "--color": palette[categoryIndex(id)] } as CSSProperties; }
 export function categoryArt(kind: "island" | "object", id: string) { return `/catalog-appearance/${kind}-${String(categoryIndex(id) + 1).padStart(2, "0")}.webp`; }
 export function Art({ src, alt = "", className, eager = false }: { src: string; alt?: string; className?: string; eager?: boolean }) {

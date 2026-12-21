@@ -78,6 +78,15 @@ try{
     if(view==='classic'&&width<=900)await page.getByRole('button',{name:'Açık paneli kapat'}).evaluate(button=>button.click());
     if(view!=='classic'&&width<=760)await page.getByLabel('Öğrenci menüsünü aç',{exact:true}).click();
   }
+  async function assertModernCardSpacing(){
+    const gaps=await page.locator('.organic-area').evaluateAll(cards=>cards.map(card=>{
+      const art=card.querySelector('.medallion').getBoundingClientRect();
+      const copy=card.querySelector('.organic-copy').getBoundingClientRect();
+      return {gap:copy.left-art.right,textRight:copy.right,cardRight:card.getBoundingClientRect().right};
+    }));
+    assert.ok(gaps.length>0,'modern category cards present');
+    for(const item of gaps){assert.ok(item.gap>=15,'modern illustration and copy have a clear gap');assert.ok(item.textRight<=item.cardRight-10,'modern category copy stays inside the card');}
+  }
   await page.goto(base+'/egzersizler?category=word-games');await picker().waitFor();
   assert.match(await picker().getAttribute('aria-label'),/Klasik/);
   assert.equal(await page.locator('img[src*="/catalog-appearance/island-"]').count(),0);
@@ -86,6 +95,10 @@ try{
     if(view==='classic'){await page.goto(base+'/ogrenci');await page.getByRole('heading',{name:/Öğrenci Paneli/}).waitFor();}
     if(view!=='classic'){
       await page.locator('[data-view="'+view+'"]').waitFor();
+      if(view==='explore'){
+        assert.deepEqual(await page.locator('.island-label strong').allTextContents(),buildPreviewExerciseGroups(false).map(group=>group.title));
+        assert.equal(await page.locator('.island-label span').count(),0,'exploration labels show category names once');
+      }
       for(const group of buildPreviewExerciseGroups(false)){
         await page.locator('main button[aria-pressed]').filter({hasText:group.title}).first().click();
         await page.waitForURL(url=>url.searchParams.get('category')===group.id);
@@ -117,6 +130,7 @@ try{
       await page.setViewportSize({width,height});await capture(view+'-'+size);
       assert.equal(await picker().count(),1,'one visible appearance picker on '+size);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,view+' overflow '+size);
+      if(view==='modern')await assertModernCardSpacing();
       await assertSidebar(view,width);
     }
     await page.setViewportSize({width:1600,height:1100});
