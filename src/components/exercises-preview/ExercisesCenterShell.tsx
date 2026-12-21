@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/student-panel-preview/icons";
 import panelStyles from "@/components/student-panel-preview/student-panel-preview.module.css";
@@ -20,7 +20,7 @@ const CLASS_LABEL = "Hızlı Okuma";
 const COMING_SOON_MESSAGE = "Bu özellik yakında eklenecek.";
 const EXERCISES_HREF = "/egzersizler";
 
-export function ExercisesCenterShell({ paragraphExercisesEnabled = false }: { paragraphExercisesEnabled?: boolean }) {
+export function ExercisesCenterShell({ paragraphExercisesEnabled = false, catalogAppearanceSelector }: { paragraphExercisesEnabled?: boolean; catalogAppearanceSelector?: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -123,7 +123,9 @@ export function ExercisesCenterShell({ paragraphExercisesEnabled = false }: { pa
             </button>
           </div>
 
+          <div className={panelStyles.catalogAppearanceMobile}>{catalogAppearanceSelector}</div>
           <PreviewHeader
+            catalogAppearanceSelector={catalogAppearanceSelector}
             light={light}
             onToggleTheme={() => setTheme(light ? "dark" : "light")}
             onNotify={() => showToast(COMING_SOON_MESSAGE)}

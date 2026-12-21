@@ -1,9 +1,11 @@
 "use client";
+import type { ReactNode } from "react";
 
 import { Icon } from "@/components/student-panel-preview/icons";
 import panelStyles from "@/components/student-panel-preview/student-panel-preview.module.css";
 
 type PreviewHeaderProps = {
+  catalogAppearanceSelector?: ReactNode;
   light: boolean;
   onToggleTheme: () => void;
   onNotify: () => void;
@@ -13,7 +15,7 @@ type PreviewHeaderProps = {
   classLabel: string;
 };
 
-export function PreviewHeader({ light, onToggleTheme, onNotify, profileOpen, onProfileMenu, studentName, classLabel }: PreviewHeaderProps) {
+export function PreviewHeader({ light, onToggleTheme, onNotify, profileOpen, onProfileMenu, studentName, classLabel, catalogAppearanceSelector }: PreviewHeaderProps) {
   return (
     <header className={panelStyles.header}>
       <div>
@@ -23,6 +25,7 @@ export function PreviewHeader({ light, onToggleTheme, onNotify, profileOpen, onP
         <p>Dikkat, okuma, hafıza ve anlama becerilerini geliştiren çalışmalar.</p>
       </div>
       <div className={panelStyles.headerActions}>
+        {catalogAppearanceSelector}
         <button
           type="button"
           className={panelStyles.themeButton}

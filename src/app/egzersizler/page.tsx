@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ExercisesCenterShell } from "@/components/exercises-preview/ExercisesCenterShell";
+import { StudentCatalogAppearance } from "@/components/catalog-appearance/StudentCatalogAppearance";
 import { getParagraphExerciseAccess } from "@/lib/paragraph-exercises/paragraphAccess";
 
 export const metadata: Metadata = {
@@ -12,7 +12,7 @@ export default async function ExercisesPage() {
   const paragraphAccess = await getParagraphExerciseAccess();
   return (
     <Suspense fallback={null}>
-      <ExercisesCenterShell paragraphExercisesEnabled={paragraphAccess.authenticated && paragraphAccess.enabled} />
+      <StudentCatalogAppearance studentId={paragraphAccess.studentId} paragraphExercisesEnabled={paragraphAccess.authenticated && paragraphAccess.enabled} />
     </Suspense>
   );
 }

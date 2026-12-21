@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { StudentPanelPreview } from "@/components/student-panel-preview/StudentPanelPreview";
+import { StudentCatalogAppearance } from "@/components/catalog-appearance/StudentCatalogAppearance";
 import { STUDENT_SESSION_COOKIE_NAME } from "@/lib/auth/studentSession";
 import { verifyStudentAccessToken } from "@/lib/auth/verifyStudentAccess";
 import { canAccessArenaStudent } from "@/lib/zihin-arenasi/access";
@@ -34,18 +34,19 @@ export default async function StudentDashboardPage() {
 
   return (
     <div className="min-h-screen bg-[var(--idil-page-bg)] text-[var(--idil-text)]">
-      <StudentPanelPreview
-        showReadingTestsCard={true}
-        showStatisticsCard={true}
-        showArena={canAccessArenaStudent(access.studentId)}
-        showParagraphAnalyticsCard={access.paragraphExercisesEnabled === true}
-        xpSnapshot={xpSnapshot}
-        authenticatedStudent={{
+      <StudentCatalogAppearance studentId={access.studentId} paragraphExercisesEnabled={access.paragraphExercisesEnabled === true} dashboardProps={{
+        showReadingTestsCard: true,
+        showStatisticsCard: true,
+        showArena: canAccessArenaStudent(access.studentId),
+        showParagraphAnalyticsCard: access.paragraphExercisesEnabled === true,
+        xpSnapshot,
+        authenticatedStudent: {
           id: access.studentId,
           name: studentName,
           username: student.username ?? access.username,
           classLevel: typeof student.class_name === "string" && student.class_name.trim() ? student.class_name.trim() : null,
-        }}
+        },
+      }}
       />
     </div>
   );
