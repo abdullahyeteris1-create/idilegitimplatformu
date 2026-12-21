@@ -12,8 +12,8 @@ const ClassicCatalog = dynamic(() => import("@/components/exercises-preview/Exer
 const DynamicCatalog = dynamic(() => import("./DynamicCatalog"));
 const ModernCatalog = dynamic(() => import("./ModernCatalog"));
 const ExplorationCatalog = dynamic(() => import("./ExplorationCatalog"));
-type Props = { studentId: string | null; paragraphExercisesEnabled?: boolean; dashboardProps?: ComponentProps<typeof StudentPanelPreview> };
-export function StudentCatalogAppearance({ studentId, paragraphExercisesEnabled = false, dashboardProps }: Props) {
+type Props = { studentId: string | null; paragraphExercisesEnabled?: boolean; showArena?: boolean; dashboardProps?: ComponentProps<typeof StudentPanelPreview> };
+export function StudentCatalogAppearance({ studentId, paragraphExercisesEnabled = false, showArena = false, dashboardProps }: Props) {
   const [preference, setPreference] = useState<{ studentId: string | null; value: CatalogAppearance } | null>(null);
   const appearance = preference?.studentId === studentId ? preference.value : "classic";
   const router = useRouter(); const pathname = usePathname(); const searchParams = useSearchParams();
@@ -48,5 +48,5 @@ export function StudentCatalogAppearance({ studentId, paragraphExercisesEnabled 
     window.setTimeout(() => document.getElementById("catalog-tasks")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" }), 100);
   };
   const Component = appearance === "dynamic" ? DynamicCatalog : appearance === "modern" ? ModernCatalog : ExplorationCatalog;
-  return <Component groups={groups} activeGroup={activeGroup} onSelect={selectGroup} selector={selector} showArena={dashboardProps?.showArena} studentName={dashboardProps?.authenticatedStudent.name} />;
+  return <Component groups={groups} activeGroup={activeGroup} onSelect={selectGroup} selector={selector} showArena={dashboardProps?.showArena ?? showArena} studentName={dashboardProps?.authenticatedStudent.name} />;
 }

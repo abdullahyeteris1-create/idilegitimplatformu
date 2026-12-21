@@ -1,9 +1,9 @@
 "use client";
-import { Art, Brand, CategoryLinks, GameCovers, JumpButton, StudentLinks, categoryArt, categoryStyle, type CatalogViewProps } from "./shared";
+import { Art, Brand, CategoryLinks, GameCovers, JumpButton, MobileStudentNavigation, StudentLinks, categoryArt, categoryStyle, type CatalogViewProps } from "./shared";
 import styles from "./views.module.css";
 export default function ModernCatalog(props: CatalogViewProps) {
   const {groups, activeGroup, onSelect, selector} = props;
-  return <div className={styles.surface} data-view="modern"><div className="studio-shell"><header className="studio-top"><Brand /><span className="studio-top-note">Merakla başla. Kendin için keşfet.</span>{selector}</header><div className="studio-body">
+  return <div className={styles.surface} data-view="modern"><div className="studio-shell"><header className="studio-top"><Brand /><span className="studio-top-note">Merakla başla. Kendin için keşfet.</span><MobileStudentNavigation showArena={props.showArena} />{selector}</header><div className="studio-body">
     <aside className="studio-sidebar"><a className="studio-home" href="/ogrenci">⌂ &nbsp; Öğrenci panelim</a><CategoryLinks {...props} /><StudentLinks showArena={props.showArena} /><div className="studio-side-note"><p>Biraz merak.<br />Biraz odak.<br /><strong>Yepyeni olasılıklar.</strong></p></div></aside>
     <main className="studio-main"><section className="studio-welcome"><Art src={categoryArt("object","brain-exercises")} eager /><div><span className="section-kicker">ZİHNİNE İYİ GELEN BİR ALAN</span><h1>Kendine bir keşif molası ver.</h1><p>Becerilerini geliştirmenin en keyifli yolunu bul.</p></div><JumpButton>Başlayalım <span>↗</span></JumpButton></section>
       <div className="studio-title"><div><span className="section-kicker">MERAKIN SANA YOL GÖSTERSİN</span><h2>Bugün neye odaklanalım?</h2></div><span>{groups.length} öğrenme alanı</span></div>

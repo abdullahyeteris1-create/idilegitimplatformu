@@ -46,7 +46,11 @@ try{
   await page.addInitScript(()=>{if(!localStorage.getItem('idil-theme')){localStorage.setItem('idil-theme','light');localStorage.setItem('idil-accent','blue');localStorage.setItem('idil-student-hero-theme-v1',JSON.stringify({mode:'fixed',id:'live-sunrise'}));}});
   const capture=async(name)=>{await page.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(im=>{im.loading='eager';return im.decode().catch(()=>{})})));await page.screenshot({path:path.join(out,name+'.png'),fullPage:true});};
   const picker=()=>page.getByRole('button',{name:/^Görünüm seç:/}).filter({visible:true});
-  async function choose(name){await picker().click();await page.getByRole('button',{name:new RegExp('^'+name+' ')}).click();await picker().filter({hasText:name}).waitFor();}
+  async function choose(name){
+    const marker=await page.evaluate(()=>window.__appearanceTestMarker??=Math.random());
+    const url=page.url();await picker().click();await page.getByRole('button',{name:new RegExp('^'+name+' ')}).click();await picker().filter({hasText:name}).waitFor();
+    assert.equal(page.url(),url);assert.equal(await page.evaluate(()=>window.__appearanceTestMarker),marker,'view changes must not reload the page');
+  }
   await page.goto(base+'/egzersizler?category=word-games');await picker().waitFor();
   assert.match(await picker().getAttribute('aria-label'),/Klasik/);
   await capture('classic-desktop');
@@ -70,11 +74,19 @@ try{
       await page.setViewportSize({width,height});await capture(view+'-'+size);
       assert.equal(await picker().count(),1,'one visible appearance picker on '+size);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,view+' overflow '+size);
+      if(view!=='classic' && size==='mobile'){
+        await page.getByLabel('Öğrenci menüsü',{exact:true}).click();
+        const menu=page.locator('details[open]');
+        assert.equal(await menu.getByRole('link',{name:'Eğitim Programım',exact:true}).getAttribute('href'),'/ogrenci/egitim-programim');
+        assert.equal(await menu.getByRole('link',{name:'Profilim',exact:true}).getAttribute('href'),'/ogrenci/profil');
+        await page.getByLabel('Öğrenci menüsü',{exact:true}).click();
+      }
     }
     await page.setViewportSize({width:1600,height:1100});
     report.push({view,categoryLinks:'all unchanged',desktop:true,tablet:true,mobile:true});
   }
   await choose('Modern');await student('b');await page.reload();await picker().waitFor();assert.match(await picker().getAttribute('aria-label'),/Klasik/);
+  await picker().click();await page.screenshot({path:path.join(out,'appearance-picker.png')});await page.keyboard.press('Escape');
   await choose('Keşif');await page.locator('[data-view="explore"]').waitFor();
   assert.equal(await page.getByRole('button',{name:/Paragraf Çalışmaları/}).count()>0,true);
   await student('a');await page.goto(base+'/ogrenci');await page.locator('[data-view="modern"]').waitFor();

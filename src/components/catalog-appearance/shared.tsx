@@ -20,6 +20,9 @@ export function CategoryLinks({ groups, activeGroup, onSelect }: CatalogViewProp
 export function StudentLinks({ showArena }: { showArena?: boolean }) {
   return <nav className="student-links" aria-label="Öğrenci bağlantıları">{navItems.filter(item => item.href && item.href !== "/ogrenci-paneli-onizleme" && (item.label !== "Zihin Arenası" || showArena)).map(item => <Link key={item.label} href={item.href!} prefetch={false}>{item.label}</Link>)}</nav>;
 }
+export function MobileStudentNavigation({ showArena }: { showArena?: boolean }) {
+  return <details className="appearance-mobile-nav"><summary aria-label="Öğrenci menüsü">☰</summary><StudentLinks showArena={showArena} /></details>;
+}
 export function GameCovers({ group, style }: { group: PreviewExerciseGroup; style: "store-game" | "studio-game" | "mission-game" }) {
   return <>{group.exercises.map(exercise => <Link href={exercise.href} prefetch={false} key={exercise.slug} className={style} aria-label={`${exercise.title} · Çalışmaya başla`} data-exercise-slug={exercise.slug}>
     <div className="art"><Art src={exerciseCovers[exercise.slug]} alt={`${exercise.title} kapak illüstrasyonu`} /><span className="play" aria-hidden="true">▶</span></div>

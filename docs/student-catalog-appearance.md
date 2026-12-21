@@ -2,6 +2,8 @@
 
 Klasik, Dinamik, Modern ve Keşif seçenekleri `/ogrenci` ve `/egzersizler` sayfalarının sağ üstündeki görünüm seçicisindedir. Küçük ekranda Klasik'in mevcut mobil başlığının hemen altında gösterilir. İlk kullanımda Klasik seçilir. Görünüm tercihi `idil-student-catalog-appearance-v1:<studentId>` anahtarında tutulur; öğrenci kimliği mevcut sunucu oturum doğrulamasından gelir. Oturum kimliği olmayan ziyaretçinin tercihi yalnızca o sayfa açıkken yaşar. Eski prototip tercihleri aktarılmaz.
 
+Yeni görünümlerin küçük ekran başlığındaki öğrenci menüsünden eğitim programı, sonuçlar, profil ve diğer mevcut öğrenci bağlantıları açılır. Zihin Arenası bağlantısı sunucunun mevcut erişim politikası izin verdiğinde sunulur.
+
 Renk modu, vurgu rengi ve hero tema anahtarlarına görünüm sistemi yazmaz. Klasik'e dönmek mevcut paneli ve kendi tema motorunu tekrar açar. İki ayrı tema sistemi birleştirilmemiştir.
 
 ## Katalog ve erişim
