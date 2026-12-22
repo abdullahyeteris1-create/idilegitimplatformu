@@ -125,8 +125,11 @@ export const ASSIGNMENT_EXERCISE_CATALOG: AssignmentExerciseDefinition[] = [
     route: "/egzersizler/dikkat-labirenti",
     resultExerciseType: "attention-maze",
     category: "attention",
-    assignmentEnabled: true,
+    assignmentEnabled: false,
     supportedSettings: ["level", "durationMinutes", "difficulty"],
+    // GECICI ASKIYA ALMA: yeni kataloglarda ve yeni günlük ödevlerde
+    // gösterilmez; eski atanmış görevler için katalog kaydı korunur.
+    isStudentCatalogVisible: false,
   },
   {
     slug: "benzer-kelimeler",
@@ -305,8 +308,11 @@ export const ASSIGNMENT_EXERCISE_CATALOG: AssignmentExerciseDefinition[] = [
     route: "/egzersizler/gorsel-puzzle",
     resultExerciseType: "visual-puzzle",
     category: "memory",
-    assignmentEnabled: true,
+    assignmentEnabled: false,
     supportedSettings: ["level", "durationMinutes", "targetCorrect"],
+    // GECICI ASKIYA ALMA: yeni kataloglarda ve yeni günlük ödevlerde
+    // gösterilmez; eski atanmış görevler için katalog kaydı korunur.
+    isStudentCatalogVisible: false,
   },
   {
     slug: "parca-dedektifi",

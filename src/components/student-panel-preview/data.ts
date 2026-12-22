@@ -90,7 +90,7 @@ export const categories: Category[] = [
   {
     id: "word-games",
     title: "Akıl ve Zeka Oyunları",
-    count: 4,
+    count: 3,
     countLabel: "egzersiz",
     progress: 70,
     icon: "puzzle",
@@ -99,9 +99,7 @@ export const categories: Category[] = [
     examples: [
       { title: "Kelime Tahmin", href: "/egzersizler/kelime-tahmin" },
       { title: "Adam Asmaca", href: "/egzersizler/adam-asmaca" },
-      { title: "Görsel Puzzle", href: "/egzersizler/gorsel-puzzle" },
       { title: "Parça Dedektifi", href: "/egzersizler/parca-dedektifi" },
-      { title: "Dikkat Labirenti", href: "/egzersizler/dikkat-labirenti" },
     ],
   },
   {
