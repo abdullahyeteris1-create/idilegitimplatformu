@@ -510,3 +510,32 @@
 .light .quickActionAssignments{border-color:#6d4dc2;background:linear-gradient(105deg,#5030b2,#6941c9 58%,#8055d0);box-shadow:0 8px 22px #7044dd1c}
 @media(max-width:560px){.quickActions{gap:8px;margin:12px 0 16px}.quickAction{grid-template-columns:42px minmax(0,1fr) 15px;gap:10px;min-height:74px;padding:9px 12px;border-radius:14px}.quickActionIcon{width:42px;height:42px;border-radius:13px}.quickActionIcon svg{width:25px;height:25px}.quickActionCopy strong{font-size:17px}.quickActionCopy small{font-size:11px;line-height:1.25}}
 @media(prefers-reduced-motion:reduce){.quickAction,.quickAction>svg{transition:none}}
+
+/* Compact home layout: keep the main and side columns independent. */
+.dashboardThemeShell .dashboardGrid{display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1fr) 300px;align-items:start;gap:16px;margin-top:0}
+.dashboardThemeShell .mainColumn{grid-column:auto;min-width:0;margin-top:0}
+.dashboardThemeShell .dashboardGrid>.rightColumn{grid-column:auto;grid-row:auto;align-self:start;min-width:0}
+.dashboardThemeShell .hero{min-height:214px}
+.dashboardThemeShell .heroCopy{padding:24px}
+.dashboardThemeShell .heroCopy>p{margin-bottom:16px}
+.dashboardThemeShell .resumePanel{margin-top:10px;padding:9px 11px}
+.dashboardThemeShell .resumePanel+.heroActions{margin-top:10px}
+.dashboardThemeShell .heroActions{margin-top:18px}
+.dashboardThemeShell .heroThemePicker{margin-top:10px}
+.usageGuideCard{margin-top:12px;padding:4px;border-radius:15px}
+.usageGuideLink{min-height:58px;padding:8px 12px;gap:11px;border-radius:12px}
+.usageGuideIcon{width:36px;height:36px;border-radius:11px}
+.usageGuideCopy{display:block}
+.dashboardThemeShell .smartRecommendations{margin-bottom:12px;padding:14px}
+.dashboardThemeShell .smartRecommendationsHead{align-items:center;margin-bottom:10px}
+.dashboardThemeShell .smartRecommendationsHead p{display:none}
+.dashboardThemeShell .smartTarget{font-size:26px}
+.dashboardThemeShell .smartRecommendationGrid{display:flex;gap:9px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:1px 1px 7px;scrollbar-width:thin}
+.dashboardThemeShell .smartRecommendation{flex:0 0 min(250px,78%);scroll-snap-align:start;padding:10px}
+.dashboardThemeShell .smartRecommendationBody p{display:-webkit-box;min-height:0;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.dashboardDetailLinks{display:flex;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 1px 7px;margin:0 0 12px;scrollbar-width:thin}
+.dashboardDetailLinks a{flex:0 0 auto;min-height:34px;display:inline-flex;align-items:center;padding:0 11px;border:1px solid var(--dashboard-surface-border,#334155);border-radius:999px;background:var(--dashboard-surface-secondary,#111c32);color:var(--dashboard-text-primary,#e5e7eb);font-size:11px;font-weight:700;white-space:nowrap;transition:background-color .18s ease,border-color .18s ease}
+.dashboardDetailLinks a:hover{border-color:var(--dashboard-accent,#8b5cf6);background:var(--dashboard-accent-soft,#2b1f53)}
+@media(max-width:1250px){.dashboardThemeShell .dashboardGrid{grid-template-columns:minmax(0,1fr) 260px}}
+@media(max-width:900px){.dashboardThemeShell .dashboardGrid{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:16px}.dashboardThemeShell .rightColumn{grid-column:auto}.dashboardThemeShell .hero{min-height:268px}.dashboardThemeShell .heroCopy{padding:19px}}
+@media(max-width:560px){.dashboardThemeShell .dashboardGrid{margin-top:12px}.dashboardThemeShell .hero{min-height:282px}.dashboardThemeShell .heroCopy{padding:17px}.dashboardThemeShell .heroActions{margin-top:12px}.dashboardThemeShell .heroThemePicker{margin-top:9px}.usageGuideLink{min-height:56px;padding:7px 10px}.usageGuideIcon{width:34px;height:34px}.dashboardThemeShell .smartRecommendations{padding:12px}.dashboardThemeShell .smartRecommendation{flex-basis:min(245px,86%)}.dashboardDetailLinks{margin-bottom:10px}}
