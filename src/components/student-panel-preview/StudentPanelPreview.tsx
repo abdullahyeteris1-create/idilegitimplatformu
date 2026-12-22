@@ -663,9 +663,9 @@ function StudentUsageGuideCard() {
 function StudentQuickActions() {
   return (
     <nav className={styles.quickActions} aria-label="Hızlı erişim">
-      <Link className={`${styles.quickAction} ${styles.quickActionEducation}`} href="/ogrenci/egitim-programim?resume=1">
+      <Link className={`${styles.quickAction} ${styles.quickActionEducation}`} href="/egzersizler">
         <span className={styles.quickActionIcon} aria-hidden="true"><Icon name="bookOpen" /></span>
-        <span className={styles.quickActionCopy}><strong>Eğitime Başla</strong><small>Eğitim programına başla, becerilerini geliştir.</small></span>
+        <span className={styles.quickActionCopy}><strong>Eğitime Başla</strong><small>Egzersizlerini keşfet, becerilerini geliştir.</small></span>
         <Icon name="arrow" />
       </Link>
       <Link className={`${styles.quickAction} ${styles.quickActionAssignments}`} href="/ogrenci/egitim-programim">
