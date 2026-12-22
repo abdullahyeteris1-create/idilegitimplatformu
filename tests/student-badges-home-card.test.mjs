@@ -11,10 +11,11 @@ const badgesPageSource = await readFile(
   "utf8",
 );
 
-test("ana sayfa Rozetlerim kartı yalnızca ilk 3 rozeti gösterir", () => {
+test("ana sayfa son çalışma listesini üç kayıtla sınırlar ve tüm rozetlere giden sayfayı korur", () => {
   assert.match(homeCardSource, /TodaysProgramTasksCard/);
-  assert.match(homeCardSource, /const recentResults = useMemo\(\(\) => resultsState\.results\.slice\(0, 3\)/);
-  assert.doesNotMatch(homeCardSource, /getStudentXpBadges|const badgeStates/);
+  assert.match(homeCardSource, /const recentResults = useMemo<ExerciseResult\[]>\(\(\) => allResults\.slice\(0, 3\)/);
+  assert.match(homeCardSource, /href="\/ogrenci\/rozetlerim"/);
+  assert.match(homeCardSource, /function BadgeSummary/);
 });
 
 test("Rozetlerim sayfası tam badge listesini korur", () => {

@@ -59,17 +59,16 @@ test("game scores return each game best score and missing-score fallback", () =>
   assert.equal(scores.find((item) => item.slug === "kayip-nesne")?.href, "/egzersizler/kayip-nesne");
 });
 
-test("dashboard source renders Phase 2 sections, existing badge route and one results fetch", async () => {
+test("dashboard links to detailed Phase 2 pages without repeating their sections and uses one results fetch", async () => {
   const { readFile } = await import("node:fs/promises");
   const source = await readFile("src/components/student-panel-preview/StudentPanelPreview.tsx", "utf8");
-  assert.match(source, /WeeklyProgressCard/);
-  assert.match(source, /AchievementsCard/);
-  assert.match(source, /GameScoresCard/);
+  const renderedDashboard = source.slice(source.lastIndexOf("return <HeroThemeProvider>"));
+  assert.doesNotMatch(renderedDashboard, /<(?:WeeklyProgressCard|AchievementsCard|GameScoresCard|ParagraphAnalyticsCard|ReadingTestsCard)\b/);
   assert.match(source, /BadgeSummary/);
-  assert.match(source, /haftalık değişim/);
-  assert.match(source, /ortalama anlama oranı/);
-  assert.match(source, /Günlük çalışma/);
-  assert.match(source, /phase2NewBadge/);
-  assert.match(source, /href="\/ogrenci\/rozetlerim"/);
+  assert.match(renderedDashboard, /href="\/ogrenci\/istatistikler">Haftal/);
+  assert.match(renderedDashboard, /href="\/ogrenci\/rozetlerim">/);
+  assert.match(renderedDashboard, /href="\/sonuc">Oyun skorlar/);
+  assert.match(renderedDashboard, /href="\/ogrenci\/okuma-testlerim">/);
+  assert.match(renderedDashboard, /href="\/ogrenci\/paragraf-analizim">/);
   assert.equal((source.match(/fetch\("\/api\/student\/results"/g) ?? []).length, 1);
 });

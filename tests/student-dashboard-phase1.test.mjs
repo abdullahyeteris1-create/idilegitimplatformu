@@ -14,11 +14,13 @@ test("öğrenci paneli recommendation aynı gün deterministik ve katalog route 
 test("ana sayfa gerçek iki kolonlu grid kullanır ve mobilde normal akışa döner", async () => {
   const css = await readFile("src/components/student-panel-preview/student-panel-preview.module.css", "utf8");
   assert.match(css, /\.dashboardThemeShell \.content\{display:grid;grid-template-columns:minmax\(0,1fr\) 300px;column-gap:16px;align-content:start\}/);
-  assert.match(css, /\.dashboardThemeShell \.usageGuideCard\{grid-column:1;min-width:0\}/);
-  assert.match(css, /\.dashboardThemeShell \.dashboardGrid\{display:contents\}/);
-  assert.match(css, /\.dashboardThemeShell \.dashboardGrid>\.rightColumn\{grid-column:2;grid-row:2\/span 3;align-self:start;min-width:0\}/);
+  assert.match(css, /\.dashboardThemeShell \.dashboardGrid\{display:grid;grid-column:1\/-1;grid-template-columns:minmax\(0,1fr\) 300px;align-items:start/);
+  assert.match(css, /\.dashboardThemeShell \.mainColumn\{grid-column:auto;min-width:0;margin-top:0\}/);
+  assert.match(css, /\.dashboardThemeShell \.dashboardGrid>\.rightColumn\{grid-column:auto;grid-row:auto;align-self:start;min-width:0\}/);
   assert.doesNotMatch(css, /margin-top:-421px/);
-  assert.match(css, /@media\(max-width:900px\)\{\.dashboardThemeShell \.content\{display:block\}\.dashboardThemeShell \.dashboardGrid\{display:grid;grid-template-columns:minmax\(0,1fr\);gap:12px;margin-top:16px\}/);
+  assert.match(css, /@media\(max-width:900px\)\{\.dashboardThemeShell \.dashboardGrid\{grid-template-columns:minmax\(0,1fr\);gap:12px;margin-top:16px\}/);
+  assert.match(css, /\.usageGuideLink\{min-height:58px;padding:8px 12px/);
+  assert.match(css, /\.dashboardThemeShell \.smartRecommendationGrid\{display:flex;[^}]*overflow-x:auto/);
 });
 
 test("Seviye + recommendation kartÄ± recommendation alanÄ±nÄ± okunabilir tutar", async () => {

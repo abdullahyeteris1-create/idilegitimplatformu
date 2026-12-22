@@ -17,8 +17,9 @@ test("student analytics route is a server-only verified-identity flow", () => {
 test("dashboard entry point is strictly boolean feature-flagged", () => {
   assert.match(dashboard, /showParagraphAnalyticsCard=\{access\.paragraphExercisesEnabled === true\}/);
   assert.match(panel, /showParagraphAnalyticsCard\?: boolean/);
-  assert.match(panel, /showParagraphAnalyticsCard \? <ParagraphAnalyticsCard \/> : null/);
-  assert.match(panel, /href="\/ogrenci\/paragraf-analizim"/);
+  const renderedDashboard = panel.slice(panel.lastIndexOf("return <HeroThemeProvider>"));
+  assert.doesNotMatch(renderedDashboard, /<ParagraphAnalyticsCard\b/);
+  assert.match(renderedDashboard, /showParagraphAnalyticsCard \? <Link href="\/ogrenci\/paragraf-analizim">/);
 });
 
 test("presentation includes the required supportive, low-data-safe sections", () => {
