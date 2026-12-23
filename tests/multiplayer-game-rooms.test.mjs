@@ -96,7 +96,7 @@ test("Realtime oda UUID topic'ine sinirli invalidation broadcast ile snapshot ye
   const lobby = await read(lobbyPath);
   assert.match(server, /channel\(`game-room:\$\{roomId\}`\)/);
   assert.match(server, /httpSend\("room_changed"/);
-  assert.match(server, /try \{[\s\S]*broadcastGameRoomChange\(roomId, action\)[\s\S]*catch \(error\)/);
+  assert.match(server, /try \{[\s\S]*broadcastGameRoomChange\(roomId, action, undefined, details\)[\s\S]*catch \(error\)/);
   assert.match(lobby, /client\.channel\(`game-room:\$\{roomId\}`/);
   assert.match(lobby, /\.on\("broadcast", \{ event: "room_changed" \}/);
   assert.match(lobby, /requestRoomRefresh\(\)/);
@@ -157,7 +157,7 @@ test("room snapshot API ve action API UUID route parametresini dogrular, rate li
 
 test("public broadcast state degistiremez ve payload minimal kalir", async () => {
   const server = await read(serverPath);
-  assert.match(server, /httpSend\("room_changed", \{ action \}\)/);
+  assert.match(server, /httpSend\("room_changed", \{ action, \.\.\.details \}\)/);
   assert.doesNotMatch(server, /studentId:.*httpSend|hostHash:.*httpSend|email:.*httpSend|avatar.*httpSend/);
   assert.match(server, /getGameRoomView/);
 });
@@ -259,4 +259,26 @@ test("Bilgi Karting lobby and game routes preserve teacher and student session g
   assert.match(client, /api\/game-rooms\/\$\{roomId\}\/bilgi-karting/);
   assert.match(client, /game\.phase === "results"/);
   assert.match(client, /game\.phase === "race"/);
+});
+
+test("Bilgi Karting answers are locked per question and updates drive the live race track", async () => {
+  const client = await read("src/components/bilgi-karting/BilgiKartingMultiplayerClient.tsx");
+  const server = await read("src/lib/bilgi-karting/server.ts");
+  const roomServer = await read("src/lib/multiplayer/server.ts");
+  const route = await read("src/app/api/game-rooms/[roomId]/bilgi-karting/route.ts");
+  assert.match(client, /answerLock = useRef<string \| null>/);
+  assert.match(client, /answerLock\.current === `\$\{roomId\}:\$\{questionIndex\}`/);
+  assert.match(client, /answeredCurrentQuestion\) \|\| secondsLeft === 0/);
+  assert.match(client, /<RaceTrack players=\{game\.players\}/);
+  assert.match(client, /transition-\[left\] duration-700/);
+  assert.match(client, /answer button clicked/);
+  assert.match(client, /answer HTTP response/);
+  assert.match(client, /Realtime answer\/player update payload/);
+  assert.match(client, /if \(process\.env\.NODE_ENV === "development"\) console\.info/);
+  assert.match(server, /if \(process\.env\.NODE_ENV === "development"\) console\.error/);
+  assert.match(route, /if \(process\.env\.NODE_ENV === "development"\) console\.info/);
+  assert.match(roomServer, /if \(process\.env\.NODE_ENV === "development"\) console\.error/);
+  assert.match(server, /submit_bilgi_karting_answer_v1/);
+  assert.match(server, /Supabase answer RPC error/);
+  assert.match(roomServer, /httpSend\("room_changed", \{ action, \.\.\.details \}\)/);
 });

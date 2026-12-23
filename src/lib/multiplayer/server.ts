@@ -240,24 +240,24 @@ export async function runGameRoomAction(actor: GameRoomActor, roomId: string, ac
   return result.data;
 }
 
-export async function notifyGameRoomChange(roomId: string, action: string): Promise<void> {
+export async function notifyGameRoomChange(roomId: string, action: string, details: Record<string, unknown> = {}): Promise<void> {
   try {
-    await broadcastGameRoomChange(roomId, action);
+    await broadcastGameRoomChange(roomId, action, undefined, details);
   } catch (error) {
     // DB islemi tamamlandiysa gecici Realtime kesintisi API sonucunu hataya
     // cevirmemeli. Istemci kendi mutasyonundan sonra snapshot'i zaten yeniler.
-    console.error("Game room Realtime notification failed", error);
+    if (process.env.NODE_ENV === "development") console.error("Game room Realtime notification failed", error);
   }
 }
 
-export async function broadcastGameRoomChange(roomId: string, action: string, version?: number): Promise<void> {
+export async function broadcastGameRoomChange(roomId: string, action: string, version?: number, details: Record<string, unknown> = {}): Promise<void> {
   const client = db();
   const channel = client.channel(`game-room:${roomId}`);
   try {
     if (typeof version === "number") {
-      await channel.httpSend("room_changed", { action, version });
+      await channel.httpSend("room_changed", { action, version, ...details });
     } else {
-      await channel.httpSend("room_changed", { action });
+      await channel.httpSend("room_changed", { action, ...details });
     }
   } finally {
     await client.removeChannel(channel);

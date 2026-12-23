@@ -4,11 +4,34 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { GameRoomRole } from "@/lib/multiplayer/types";
-import type { BilgiKartingSnapshot } from "@/lib/bilgi-karting/types";
+import type { BilgiKartingPlayerView, BilgiKartingSnapshot } from "@/lib/bilgi-karting/types";
 
 type ApiResult = { ok: boolean; message?: string; game?: BilgiKartingSnapshot };
 
 const roomListPath = (role: GameRoomRole) => role === "teacher" ? "/ogretmen/idil-panel/oyun-odalari" : "/ogrenci/oyun-odalari";
+const debugLog = (label: string, details: unknown) => {
+  if (process.env.NODE_ENV === "development") console.info(`[BilgiKarting] ${label}`, details);
+};
+
+function RaceTrack({ players, questionIndex }: { players: BilgiKartingPlayerView[]; questionIndex: number }) {
+  return (
+    <section aria-label="Oyuncuların Bilgi Karting pisti" className="overflow-hidden rounded-3xl border border-indigo-200 bg-gradient-to-br from-sky-100 via-indigo-50 to-orange-50 p-4 shadow-inner [data-idil-theme=dark]:border-indigo-300/20 [data-idil-theme=dark]:from-slate-900 [data-idil-theme=dark]:via-indigo-950/60 [data-idil-theme=dark]:to-slate-900 sm:p-5 lg:col-span-2">
+      <div className="mb-4 flex items-center justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-[.18em] text-indigo-700 [data-idil-theme=dark]:text-indigo-200">Grand Prix</p><h2 className="text-lg font-black">Soru {questionIndex + 1} · Yarış pisti</h2></div><span aria-hidden="true" className="rounded-lg bg-slate-900 px-2 py-1 text-xs font-black text-white">FINISH</span></div>
+      <div className="space-y-3">
+        {players.map((player, index) => <div key={player.id} className="rounded-2xl border border-white/70 bg-white/65 p-3 [data-idil-theme=dark]:border-white/10 [data-idil-theme=dark]:bg-black/20">
+          <div className="mb-2 flex items-center justify-between gap-3"><div className="min-w-0"><p className="truncate text-sm font-black">{player.displayName}{player.isSelf ? " · Sen" : ""}</p><p className="text-xs text-slate-600 [data-idil-theme=dark]:text-slate-300">{player.totalScore} puan · {player.correctCount} doğru</p></div><span className="shrink-0 rounded-full bg-indigo-100 px-2.5 py-1 text-xs font-black text-indigo-800 [data-idil-theme=dark]:bg-indigo-400/15 [data-idil-theme=dark]:text-indigo-100">#{index + 1}</span></div>
+          <div className="relative h-12 overflow-hidden rounded-xl border border-slate-300/70 bg-[repeating-linear-gradient(90deg,#334155_0_2px,transparent_2px_36px),linear-gradient(#475569_0_48%,#f8fafc_48%_52%,#475569_52%)] [data-idil-theme=dark]:border-slate-600" role="img" aria-label={`${player.displayName}: ${Math.round(player.position)} yüzde pist ilerlemesi`}>
+            <div className="absolute inset-y-0 left-0 border-r-2 border-dashed border-white/70" />
+            <div className="absolute inset-y-0 right-0 w-2 bg-[repeating-linear-gradient(0deg,#fff_0_5px,#111827_5px_10px)] opacity-90" />
+            <div className="absolute inset-y-0 left-1/2 border-l border-dashed border-white/40" />
+            <span aria-hidden="true" className="absolute top-1/2 -translate-y-1/2 transition-[left] duration-700 ease-out motion-reduce:transition-none" style={{ left: `${Math.max(5, Math.min(95, player.position))}%` }}><span className="block h-5 w-9 rounded-xl border-2 border-white bg-gradient-to-r from-orange-500 to-rose-600 shadow-lg"><span className="mx-auto mt-0.5 block h-2 w-4 rounded bg-sky-100/90" /></span></span>
+          </div>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200 [data-idil-theme=dark]:bg-slate-700"><div className="h-full rounded-full bg-gradient-to-r from-sky-400 via-violet-500 to-orange-400 transition-[width] duration-700 motion-reduce:transition-none" style={{ width: `${player.position}%` }} /></div>
+        </div>)}
+      </div>
+    </section>
+  );
+}
 
 async function readGame(roomId: string): Promise<BilgiKartingSnapshot> {
   const response = await fetch(`/api/game-rooms/${roomId}/bilgi-karting`, { credentials: "same-origin", cache: "no-store" });
@@ -25,11 +48,13 @@ export function BilgiKartingMultiplayerClient({ roomId, role }: { roomId: string
   const [realtimeStatus, setRealtimeStatus] = useState("CONNECTING");
   const [now, setNow] = useState(() => Date.now());
   const tickedQuestion = useRef<string | null>(null);
+  const answerLock = useRef<string | null>(null);
   const home = roomListPath(role);
 
   const refresh = useCallback(async () => {
     try {
       const next = await readGame(roomId);
+      debugLog("React snapshot state update", { roomId, phase: next.phase, questionIndex: next.questionIndex, players: next.players.map(({ id, answeredCurrentQuestion, totalScore, position }) => ({ id, answeredCurrentQuestion, totalScore, position })) });
       setGame(next);
       setMessage("");
     } catch (error) {
@@ -45,19 +70,26 @@ export function BilgiKartingMultiplayerClient({ roomId, role }: { roomId: string
       body: JSON.stringify({ action, ...detail }),
     });
     const result = await response.json() as ApiResult;
+    debugLog("answer HTTP response", { roomId, action, status: response.status, body: result });
     if (!response.ok || !result.ok || !result.game) throw new Error(result.message || "Yarış işlemi tamamlanamadı.");
     setGame(result.game);
+    debugLog("React mutation state update", { roomId, action, phase: result.game.phase, questionIndex: result.game.questionIndex, players: result.game.players.map(({ id, answeredCurrentQuestion, totalScore, position }) => ({ id, answeredCurrentQuestion, totalScore, position })) });
     setMessage("");
   }, [roomId]);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
   useEffect(() => {
+    if (!game) return;
+    debugLog("React game state committed", { roomId, phase: game.phase, questionIndex: game.questionIndex, players: game.players.map(({ id, answeredCurrentQuestion, totalScore, position }) => ({ id, answeredCurrentQuestion, totalScore, position })) });
+  }, [game, roomId]);
+
+  useEffect(() => {
     const client = getSupabaseBrowserClient();
     if (!client) return;
     const channel = client.channel(`game-room:${roomId}`);
     channel
-      .on("broadcast", { event: "room_changed" }, () => { void refresh(); })
+      .on("broadcast", { event: "room_changed" }, (event) => { debugLog("Realtime answer/player update payload", { roomId, payload: event.payload }); void refresh(); })
       .subscribe((status) => {
         setRealtimeStatus(status);
         if (status === "SUBSCRIBED") void refresh();
@@ -84,13 +116,20 @@ export function BilgiKartingMultiplayerClient({ roomId, role }: { roomId: string
   }, [game, mutate, roomId, secondsLeft]);
 
   const answer = async (selected: number) => {
-    if (!game || busy) return;
+    const questionIndex = game?.questionIndex;
+    const playerId = game?.players.find((player) => player.isSelf)?.id ?? null;
+    debugLog("answer button clicked", { roomId, playerId, questionIndex, selected, phase: game?.phase, busy });
+    if (!game || game.phase !== "race" || busy || answerLock.current === `${roomId}:${questionIndex}` || game.players.find((player) => player.isSelf)?.answeredCurrentQuestion) return;
+    const lockKey = `${roomId}:${questionIndex}`;
+    answerLock.current = lockKey;
     setBusy(true);
     try {
       await mutate("answer", { questionIndex: game.questionIndex, selected });
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Yanıt kaydedilemedi.");
+      await refresh();
     } finally {
+      if (answerLock.current === lockKey) answerLock.current = null;
       setBusy(false);
     }
   };
@@ -145,11 +184,12 @@ export function BilgiKartingMultiplayerClient({ roomId, role }: { roomId: string
 
         {game.phase === "race" && currentQuestion ? (
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(260px,.8fr)]">
+            <RaceTrack players={game.players} questionIndex={game.questionIndex} />
             <article className="rounded-3xl border border-violet-200 bg-white/90 p-5 shadow-sm [data-idil-theme=dark]:border-violet-400/20 [data-idil-theme=dark]:bg-slate-950/35 md:p-7">
               <div className="flex flex-wrap items-center justify-between gap-2"><span className="rounded-full bg-violet-100 px-3 py-1 text-xs font-black text-violet-800 [data-idil-theme=dark]:bg-violet-400/15 [data-idil-theme=dark]:text-violet-200">{currentQuestion.category}</span><span className="text-xs font-bold uppercase tracking-wider text-slate-500 [data-idil-theme=dark]:text-slate-400">{currentQuestion.type === "Easy" ? "Kolay" : currentQuestion.type === "Medium" ? "Orta" : "Zor"}</span></div>
               <h2 className="mt-5 text-2xl font-black leading-tight md:text-3xl">{currentQuestion.question}</h2>
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                {currentQuestion.options.map((option, index) => <button key={`${index}-${option}`} type="button" disabled={busy || Boolean(self?.answer) || secondsLeft === 0} onClick={() => void answer(index)} className="group flex min-h-14 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left font-bold text-slate-800 transition hover:-translate-y-0.5 hover:border-violet-500 hover:bg-violet-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-65 [data-idil-theme=dark]:border-slate-700 [data-idil-theme=dark]:bg-slate-900 [data-idil-theme=dark]:text-slate-100 [data-idil-theme=dark]:hover:bg-violet-950/50"><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-violet-100 text-sm font-black text-violet-800 group-hover:bg-violet-700 group-hover:text-white [data-idil-theme=dark]:bg-violet-400/15 [data-idil-theme=dark]:text-violet-200">{String.fromCharCode(65 + index)}</span><span>{option}</span></button>)}
+                {currentQuestion.options.map((option, index) => <button key={`${index}-${option}`} type="button" disabled={role !== "student" || busy || Boolean(self?.answeredCurrentQuestion) || secondsLeft === 0} onClick={() => void answer(index)} className="group flex min-h-14 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left font-bold text-slate-800 transition hover:-translate-y-0.5 hover:border-violet-500 hover:bg-violet-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-65 [data-idil-theme=dark]:border-slate-700 [data-idil-theme=dark]:bg-slate-900 [data-idil-theme=dark]:text-slate-100 [data-idil-theme=dark]:hover:bg-violet-950/50"><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-violet-100 text-sm font-black text-violet-800 group-hover:bg-violet-700 group-hover:text-white [data-idil-theme=dark]:bg-violet-400/15 [data-idil-theme=dark]:text-violet-200">{String.fromCharCode(65 + index)}</span><span>{option}</span></button>)}
               </div>
               {self?.answer ? <p className={`mt-5 rounded-xl px-4 py-3 text-sm font-black ${self.answer.correct ? "bg-emerald-100 text-emerald-900 [data-idil-theme=dark]:bg-emerald-400/15 [data-idil-theme=dark]:text-emerald-100" : "bg-amber-100 text-amber-900 [data-idil-theme=dark]:bg-amber-400/15 [data-idil-theme=dark]:text-amber-100"}`}>{self.answer.timedOut ? "Süre doldu · araç ilerlemedi" : self.answer.correct ? `Doğru! +${self.answer.points} puan · hız bonusu +${self.answer.speedBonus}` : "Yanlış yanıt · araç ilerlemedi"}</p> : null}
             </article>

@@ -8,6 +8,12 @@ import type { BilgiKartingAnswerView, BilgiKartingPhase, BilgiKartingQuestionVie
 const GAME_TABLE = "bilgi_karting_games";
 const ANSWERS_TABLE = "bilgi_karting_answers";
 const SECONDS_PER_QUESTION = 15;
+const debugLog = (label: string, details: unknown) => {
+  if (process.env.NODE_ENV === "development") console.info(`[BilgiKarting] ${label}`, details);
+};
+const debugError = (label: string, details: unknown) => {
+  if (process.env.NODE_ENV === "development") console.error(`[BilgiKarting] ${label}`, details);
+};
 
 function db() {
   const client = getSupabaseServiceRoleClient();
@@ -114,18 +120,24 @@ export async function getBilgiKartingSnapshot(actor: GameRoomActor, roomId: stri
 
 export async function submitBilgiKartingAnswer(actor: GameRoomActor, roomId: string, questionIndex: number, selected: number) {
   if (actor.role !== "student") throw new GameRoomError(403, "Yalnızca öğrenci oyuncular yanıt verebilir.");
-  await assertKartingRoom(actor, roomId);
+  const room = await assertKartingRoom(actor, roomId);
+  const playerId = room.players.find((player) => player.isSelf)?.id ?? null;
   if (!Number.isInteger(questionIndex) || !Number.isInteger(selected) || selected < 0 || selected > 3) {
     throw new GameRoomError(400, "Yanıt seçimi geçersiz.");
   }
+  debugLog("answer RPC request", { roomId, playerId, studentId: actor.studentId, questionIndex, selected });
   const { data, error } = await db().rpc("submit_bilgi_karting_answer_v1", {
     p_room_id: roomId,
     p_student_id: actor.studentId,
     p_question_index: questionIndex,
     p_selected: selected,
   });
-  if (error) mapKartingError(error);
-  await notifyGameRoomChange(roomId, "bilgi_karting_answer");
+  if (error) {
+    debugError("Supabase answer RPC error", { roomId, playerId, studentId: actor.studentId, questionIndex, selected, error });
+    mapKartingError(error);
+  }
+  debugLog("answer RPC saved", { roomId, playerId, questionIndex, result: data });
+  await notifyGameRoomChange(roomId, "bilgi_karting_answer", { playerId, questionIndex });
   return data;
 }
 
