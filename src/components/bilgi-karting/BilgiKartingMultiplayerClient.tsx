@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { GameRoomRole } from "@/lib/multiplayer/types";
 import type { BilgiKartingPlayerView, BilgiKartingSnapshot } from "@/lib/bilgi-karting/types";
+import { getSnapshotSecondsLeft } from "@/lib/bilgi-karting/timer";
 
 type ApiResult = { ok: boolean; message?: string; game?: BilgiKartingSnapshot };
 
@@ -16,7 +17,7 @@ const debugLog = (label: string, details: unknown) => {
 function RaceTrack({ players, questionIndex }: { players: BilgiKartingPlayerView[]; questionIndex: number }) {
   return (
     <section aria-label="Oyuncuların Bilgi Karting pisti" className="overflow-hidden rounded-3xl border border-indigo-200 bg-gradient-to-br from-sky-100 via-indigo-50 to-orange-50 p-4 shadow-inner [data-idil-theme=dark]:border-indigo-300/20 [data-idil-theme=dark]:from-slate-900 [data-idil-theme=dark]:via-indigo-950/60 [data-idil-theme=dark]:to-slate-900 sm:p-5 lg:col-span-2">
-      <div className="mb-4 flex items-center justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-[.18em] text-indigo-700 [data-idil-theme=dark]:text-indigo-200">Grand Prix</p><h2 className="text-lg font-black">Soru {questionIndex + 1} · Yarış pisti</h2></div><span aria-hidden="true" className="rounded-lg bg-slate-900 px-2 py-1 text-xs font-black text-white">FINISH</span></div>
+      <div className="mb-4 flex items-center justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-[.18em] text-indigo-700 [data-idil-theme=dark]:text-indigo-200">Grand Prix</p><h2 className="text-lg font-black">Soru {questionIndex + 1} · Yarış pisti</h2></div><span aria-hidden="true" className="rounded-lg bg-slate-900 px-2 py-1 text-xs font-black text-white">Bitiş çizgisi</span></div>
       <div className="space-y-3">
         {players.map((player, index) => <div key={player.id} className="rounded-2xl border border-white/70 bg-white/65 p-3 [data-idil-theme=dark]:border-white/10 [data-idil-theme=dark]:bg-black/20">
           <div className="mb-2 flex items-center justify-between gap-3"><div className="min-w-0"><p className="truncate text-sm font-black">{player.displayName}{player.isSelf ? " · Sen" : ""}</p><p className="text-xs text-slate-600 [data-idil-theme=dark]:text-slate-300">{player.totalScore} puan · {player.correctCount} doğru</p></div><span className="shrink-0 rounded-full bg-indigo-100 px-2.5 py-1 text-xs font-black text-indigo-800 [data-idil-theme=dark]:bg-indigo-400/15 [data-idil-theme=dark]:text-indigo-100">#{index + 1}</span></div>
@@ -46,23 +47,34 @@ export function BilgiKartingMultiplayerClient({ roomId, role }: { roomId: string
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [realtimeStatus, setRealtimeStatus] = useState("CONNECTING");
-  const [now, setNow] = useState(() => Date.now());
-  const tickedQuestion = useRef<string | null>(null);
+  const [now, setNow] = useState(0);
+  const snapshotReceivedAt = useRef<number | null>(null);
+  const snapshotRequest = useRef(0);
+  const lastTickAttempt = useRef<{ key: string; at: number } | null>(null);
   const answerLock = useRef<string | null>(null);
   const home = roomListPath(role);
+  const applySnapshot = useCallback((next: BilgiKartingSnapshot) => {
+    const receivedAt = performance.now();
+    snapshotReceivedAt.current = receivedAt;
+    setNow(receivedAt);
+    setGame(next);
+  }, []);
 
   const refresh = useCallback(async () => {
+    const requestId = ++snapshotRequest.current;
     try {
       const next = await readGame(roomId);
+      if (requestId !== snapshotRequest.current) return;
       debugLog("React snapshot state update", { roomId, phase: next.phase, questionIndex: next.questionIndex, players: next.players.map(({ id, answeredCurrentQuestion, totalScore, position }) => ({ id, answeredCurrentQuestion, totalScore, position })) });
-      setGame(next);
+      applySnapshot(next);
       setMessage("");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Yarış durumu yenilenemedi.");
     }
-  }, [roomId]);
+  }, [applySnapshot, roomId]);
 
   const mutate = useCallback(async (action: "answer" | "tick", detail: Record<string, number> = {}) => {
+    const requestId = ++snapshotRequest.current;
     const response = await fetch(`/api/game-rooms/${roomId}/bilgi-karting`, {
       method: "POST",
       credentials: "same-origin",
@@ -72,10 +84,11 @@ export function BilgiKartingMultiplayerClient({ roomId, role }: { roomId: string
     const result = await response.json() as ApiResult;
     debugLog("answer HTTP response", { roomId, action, status: response.status, body: result });
     if (!response.ok || !result.ok || !result.game) throw new Error(result.message || "Yarış işlemi tamamlanamadı.");
-    setGame(result.game);
+    if (requestId !== snapshotRequest.current) return;
+    applySnapshot(result.game);
     debugLog("React mutation state update", { roomId, action, phase: result.game.phase, questionIndex: result.game.questionIndex, players: result.game.players.map(({ id, answeredCurrentQuestion, totalScore, position }) => ({ id, answeredCurrentQuestion, totalScore, position })) });
     setMessage("");
-  }, [roomId]);
+  }, [applySnapshot, roomId]);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
@@ -98,20 +111,22 @@ export function BilgiKartingMultiplayerClient({ roomId, role }: { roomId: string
   }, [refresh, roomId]);
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 250);
+    const timer = window.setInterval(() => setNow(performance.now()), 250);
     return () => window.clearInterval(timer);
   }, []);
 
   const secondsLeft = useMemo(() => {
     if (!game || game.phase !== "race") return game?.secondsLeft ?? 15;
-    return Math.max(0, 15 - Math.floor((now - game.questionStartedAt) / 1000));
+    const receivedAt = snapshotReceivedAt.current;
+    return getSnapshotSecondsLeft(game.secondsLeft, receivedAt === null ? 0 : now - receivedAt);
   }, [game, now]);
 
   useEffect(() => {
     if (!game || game.phase !== "race" || secondsLeft > 0) return;
     const key = `${roomId}:${game.questionIndex}`;
-    if (tickedQuestion.current === key) return;
-    tickedQuestion.current = key;
+    const attemptAt = performance.now();
+    if (lastTickAttempt.current?.key === key && attemptAt - lastTickAttempt.current.at < 1000) return;
+    lastTickAttempt.current = { key, at: attemptAt };
     void mutate("tick").catch((error) => setMessage(error instanceof Error ? error.message : "Soru süresi güncellenemedi."));
   }, [game, mutate, roomId, secondsLeft]);
 
@@ -189,7 +204,7 @@ export function BilgiKartingMultiplayerClient({ roomId, role }: { roomId: string
               <div className="flex flex-wrap items-center justify-between gap-2"><span className="rounded-full bg-violet-100 px-3 py-1 text-xs font-black text-violet-800 [data-idil-theme=dark]:bg-violet-400/15 [data-idil-theme=dark]:text-violet-200">{currentQuestion.category}</span><span className="text-xs font-bold uppercase tracking-wider text-slate-500 [data-idil-theme=dark]:text-slate-400">{currentQuestion.type === "Easy" ? "Kolay" : currentQuestion.type === "Medium" ? "Orta" : "Zor"}</span></div>
               <h2 className="mt-5 text-2xl font-black leading-tight md:text-3xl">{currentQuestion.question}</h2>
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                {currentQuestion.options.map((option, index) => <button key={`${index}-${option}`} type="button" disabled={role !== "student" || busy || Boolean(self?.answeredCurrentQuestion) || secondsLeft === 0} onClick={() => void answer(index)} className="group flex min-h-14 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left font-bold text-slate-800 transition hover:-translate-y-0.5 hover:border-violet-500 hover:bg-violet-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-65 [data-idil-theme=dark]:border-slate-700 [data-idil-theme=dark]:bg-slate-900 [data-idil-theme=dark]:text-slate-100 [data-idil-theme=dark]:hover:bg-violet-950/50"><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-violet-100 text-sm font-black text-violet-800 group-hover:bg-violet-700 group-hover:text-white [data-idil-theme=dark]:bg-violet-400/15 [data-idil-theme=dark]:text-violet-200">{String.fromCharCode(65 + index)}</span><span>{option}</span></button>)}
+                {currentQuestion.options.map((option, index) => <button key={`${index}-${option}`} type="button" disabled={role !== "student" || busy || Boolean(self?.answeredCurrentQuestion) || secondsLeft <= 0} onClick={() => void answer(index)} className="group flex min-h-14 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left font-bold text-slate-800 transition hover:-translate-y-0.5 hover:border-violet-500 hover:bg-violet-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-65 [data-idil-theme=dark]:border-slate-700 [data-idil-theme=dark]:bg-slate-900 [data-idil-theme=dark]:text-slate-100 [data-idil-theme=dark]:hover:bg-violet-950/50"><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-violet-100 text-sm font-black text-violet-800 group-hover:bg-violet-700 group-hover:text-white [data-idil-theme=dark]:bg-violet-400/15 [data-idil-theme=dark]:text-violet-200">{String.fromCharCode(65 + index)}</span><span>{option}</span></button>)}
               </div>
               {self?.answer ? <p className={`mt-5 rounded-xl px-4 py-3 text-sm font-black ${self.answer.correct ? "bg-emerald-100 text-emerald-900 [data-idil-theme=dark]:bg-emerald-400/15 [data-idil-theme=dark]:text-emerald-100" : "bg-amber-100 text-amber-900 [data-idil-theme=dark]:bg-amber-400/15 [data-idil-theme=dark]:text-amber-100"}`}>{self.answer.timedOut ? "Süre doldu · araç ilerlemedi" : self.answer.correct ? `Doğru! +${self.answer.points} puan · hız bonusu +${self.answer.speedBonus}` : "Yanlış yanıt · araç ilerlemedi"}</p> : null}
             </article>

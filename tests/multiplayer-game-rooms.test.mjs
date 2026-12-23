@@ -255,7 +255,7 @@ test("Bilgi Karting lobby and game routes preserve teacher and student session g
   assert.match(teacher, /requireTeacherSession\(\)/);
   assert.match(student, /verifyStudentAccessToken/);
   assert.match(client, /client\.channel\(`game-room:\$\{roomId\}`\)/);
-  assert.match(client, /15 - Math\.floor/);
+  assert.match(client, /getSnapshotSecondsLeft\(game\.secondsLeft/);
   assert.match(client, /api\/game-rooms\/\$\{roomId\}\/bilgi-karting/);
   assert.match(client, /game\.phase === "results"/);
   assert.match(client, /game\.phase === "race"/);
@@ -268,7 +268,7 @@ test("Bilgi Karting answers are locked per question and updates drive the live r
   const route = await read("src/app/api/game-rooms/[roomId]/bilgi-karting/route.ts");
   assert.match(client, /answerLock = useRef<string \| null>/);
   assert.match(client, /answerLock\.current === `\$\{roomId\}:\$\{questionIndex\}`/);
-  assert.match(client, /answeredCurrentQuestion\) \|\| secondsLeft === 0/);
+  assert.match(client, /answeredCurrentQuestion\) \|\| secondsLeft <= 0/);
   assert.match(client, /<RaceTrack players=\{game\.players\}/);
   assert.match(client, /transition-\[left\] duration-700/);
   assert.match(client, /answer button clicked/);

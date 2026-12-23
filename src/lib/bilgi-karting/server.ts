@@ -66,7 +66,7 @@ export async function getBilgiKartingSnapshot(actor: GameRoomActor, roomId: stri
   const questionIndex = Number(game.question_index);
   const questionStartedAt = game.question_started_at ? new Date(String(game.question_started_at)).getTime() : Date.now();
   const secondsLeft = phase === "race"
-    ? Math.max(0, SECONDS_PER_QUESTION - Math.floor((Date.now() - questionStartedAt) / 1000))
+    ? Math.max(0, Math.min(SECONDS_PER_QUESTION, SECONDS_PER_QUESTION - Math.floor((Date.now() - questionStartedAt) / 1000)))
     : SECONDS_PER_QUESTION;
   const storedQuestions = Array.isArray(game.questions) ? game.questions as Array<Record<string, unknown>> : [];
   const questions: BilgiKartingQuestionView[] = storedQuestions.map((question) => ({
