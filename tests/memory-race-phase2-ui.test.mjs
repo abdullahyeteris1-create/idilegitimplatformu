@@ -15,11 +15,11 @@ test("teacher ve student memory race route'lari server session guard kullanir", 
   assert.match(student, /redirect\("\/giris"\)/);
 });
 
-test("teacher lobby memory race type, level and 2-4 player choices send server settings", async () => {
+test("teacher lobby memory race type, level and 2-7 player choices send server settings", async () => {
   assert.match(entry, /MEMORY_RACE_GAME_TYPE/);
   assert.match(entry, /MEMORY_RACE_LEVELS/);
   assert.match(entry, /settings: gameType === MEMORY_RACE_GAME_TYPE/);
-  assert.match(entry, /\[2, 3, 4\]/);
+  assert.match(entry, /\[2, 3, 4, 5, 6, 7\]/);
   assert.match(entry, /Hafıza Yarışı/);
 });
 
