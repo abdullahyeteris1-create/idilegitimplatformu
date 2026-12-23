@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { GameRoomApiResponse, GameRoomRole } from "@/lib/multiplayer/types";
+import { BILGI_KARTING_GAME_TYPE } from "@/lib/multiplayer/gameTypes";
 
 const MEMORY_RACE_GAME_TYPE = "memory-race";
 const MEMORY_RACE_LEVELS = {
@@ -61,15 +62,16 @@ export function GameRoomEntryClient({ role }: { role: GameRoomRole }) {
           <div className="mx-auto mt-6 grid max-w-xl gap-4 text-left sm:grid-cols-2">
             <label className="text-sm font-bold text-slate-700 [data-idil-theme=dark]:text-slate-200">
               Oyun türü
-              <select value={gameType} onChange={(event) => { const next = event.target.value; setGameType(next); setMaxPlayers(next === MEMORY_RACE_GAME_TYPE ? 2 : 8); }} className="mt-2 min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-slate-950 [data-idil-theme=dark]:border-slate-600 [data-idil-theme=dark]:bg-slate-900 [data-idil-theme=dark]:text-white">
+              <select value={gameType} onChange={(event) => { const next = event.target.value; setGameType(next); setMaxPlayers(next === MEMORY_RACE_GAME_TYPE || next === BILGI_KARTING_GAME_TYPE ? 2 : 8); }} className="mt-2 min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-slate-950 [data-idil-theme=dark]:border-slate-600 [data-idil-theme=dark]:bg-slate-900 [data-idil-theme=dark]:text-white">
                 <option value="">Genel Oyun Odası</option>
                 <option value={MEMORY_RACE_GAME_TYPE}>Hafıza Yarışı</option>
+                <option value={BILGI_KARTING_GAME_TYPE}>Bilgi Karting</option>
               </select>
             </label>
             <label className="text-sm font-bold text-slate-700 [data-idil-theme=dark]:text-slate-200">
               Maksimum oyuncu
               <select value={maxPlayers} onChange={(event) => setMaxPlayers(Number(event.target.value))} className="mt-2 min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-slate-950 [data-idil-theme=dark]:border-slate-600 [data-idil-theme=dark]:bg-slate-900 [data-idil-theme=dark]:text-white">
-                {(gameType === MEMORY_RACE_GAME_TYPE ? [2, 3, 4, 5, 6, 7] : [2, 4, 6, 8, 12, 16, 24]).map((value) => <option key={value} value={value}>{value} oyuncu</option>)}
+                {(gameType === MEMORY_RACE_GAME_TYPE ? [2, 3, 4, 5, 6, 7] : gameType === BILGI_KARTING_GAME_TYPE ? [2, 3, 4, 5, 6] : [2, 4, 6, 8, 12, 16, 24]).map((value) => <option key={value} value={value}>{value} oyuncu</option>)}
               </select>
             </label>
             {gameType === MEMORY_RACE_GAME_TYPE ? <label className="text-sm font-bold text-slate-700 [data-idil-theme=dark]:text-slate-200 sm:col-span-2">

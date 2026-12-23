@@ -10,6 +10,7 @@
     "dev:mobile": "next dev --hostname 0.0.0.0",
     "dev:webpack": "next dev --webpack --hostname 0.0.0.0",
     "build": "next build",
+    "typecheck": "tsc --noEmit",
     "start": "next start",
     "start:mobile": "next start -H 0.0.0.0",
     "clean": "rmdir /s /q .next",

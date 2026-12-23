@@ -212,3 +212,51 @@ test("istemci service-role veya oda tablosu sorgusu tasimaz", async () => {
     assert.doesNotMatch(source, /\.from\(["']game_room/);
   }
 });
+
+test("Bilgi Karting oda türü, 2-6 oyuncu sınırı ve mevcut oda API akışını kullanır", async () => {
+  const entry = await read("src/components/multiplayer/GameRoomEntryClient.tsx");
+  const createRoute = await read("src/app/api/game-rooms/route.ts");
+  const server = await read(serverPath);
+  const lobby = await read(lobbyPath);
+  assert.match(entry, /BILGI_KARTING_GAME_TYPE/);
+  assert.match(entry, /Bilgi Karting/);
+  assert.match(entry, /\[2, 3, 4, 5, 6\]/);
+  assert.match(createRoute, /BILGI_KARTING_GAME_TYPE/);
+  assert.match(createRoute, /maxPlayers > 6/);
+  assert.match(server, /start_bilgi_karting_game_v1/);
+  assert.match(lobby, /"bilgi-karting"/);
+  assert.match(lobby, /BILGI_KARTING_GAME_TYPE/);
+});
+
+test("Bilgi Karting verisi mevcut room/player kimliklerine bağlı ve RLS altında service-role sunucudan yönetilir", async () => {
+  const sql = await read("supabase/migrations/20261222150000_add_bilgi_karting_game_rooms.sql");
+  const server = await read("src/lib/bilgi-karting/server.ts");
+  const route = await read("src/app/api/game-rooms/[roomId]/bilgi-karting/route.ts");
+  assert.match(sql, /room_id uuid primary key references public\.game_rooms\(id\) on delete cascade/);
+  assert.match(sql, /player_id uuid not null references public\.game_room_players\(id\) on delete cascade/);
+  assert.match(sql, /question_index integer not null/);
+  assert.match(sql, /alter table public\.bilgi_karting_games force row level security/);
+  assert.match(sql, /alter table public\.bilgi_karting_answers force row level security/);
+  assert.match(sql, /grant all on public\.bilgi_karting_games, public\.bilgi_karting_answers to service_role/);
+  assert.doesNotMatch(sql, /drop table/i);
+  assert.match(sql, /players_not_ready/);
+  assert.match(sql, /interval '15 seconds'/);
+  assert.match(sql, /speed_bonus/);
+  assert.match(server, /getGameRoomView\(actor, roomId\)/);
+  assert.match(server, /room\.gameType !== BILGI_KARTING_GAME_TYPE/);
+  assert.match(server, /submit_bilgi_karting_answer_v1/);
+  assert.match(route, /resolveGameRoomActor\(request\)/);
+});
+
+test("Bilgi Karting lobby and game routes preserve teacher and student session guards", async () => {
+  const teacher = await read("src/app/ogretmen/idil-panel/oyun-odalari/[roomId]/bilgi-karting/page.tsx");
+  const student = await read("src/app/ogrenci/oyun-odalari/[roomId]/bilgi-karting/page.tsx");
+  const client = await read("src/components/bilgi-karting/BilgiKartingMultiplayerClient.tsx");
+  assert.match(teacher, /requireTeacherSession\(\)/);
+  assert.match(student, /verifyStudentAccessToken/);
+  assert.match(client, /client\.channel\(`game-room:\$\{roomId\}`\)/);
+  assert.match(client, /15 - Math\.floor/);
+  assert.match(client, /api\/game-rooms\/\$\{roomId\}\/bilgi-karting/);
+  assert.match(client, /game\.phase === "results"/);
+  assert.match(client, /game\.phase === "race"/);
+});

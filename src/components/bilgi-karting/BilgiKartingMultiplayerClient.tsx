@@ -1,0 +1,176 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import type { GameRoomRole } from "@/lib/multiplayer/types";
+import type { BilgiKartingSnapshot } from "@/lib/bilgi-karting/types";
+
+type ApiResult = { ok: boolean; message?: string; game?: BilgiKartingSnapshot };
+
+const roomListPath = (role: GameRoomRole) => role === "teacher" ? "/ogretmen/idil-panel/oyun-odalari" : "/ogrenci/oyun-odalari";
+
+async function readGame(roomId: string): Promise<BilgiKartingSnapshot> {
+  const response = await fetch(`/api/game-rooms/${roomId}/bilgi-karting`, { credentials: "same-origin", cache: "no-store" });
+  const result = await response.json() as ApiResult;
+  if (!response.ok || !result.ok || !result.game) throw new Error(result.message || "Bilgi Karting durumu yüklenemedi.");
+  return result.game;
+}
+
+export function BilgiKartingMultiplayerClient({ roomId, role }: { roomId: string; role: GameRoomRole }) {
+  const router = useRouter();
+  const [game, setGame] = useState<BilgiKartingSnapshot | null>(null);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [realtimeStatus, setRealtimeStatus] = useState("CONNECTING");
+  const [now, setNow] = useState(() => Date.now());
+  const tickedQuestion = useRef<string | null>(null);
+  const home = roomListPath(role);
+
+  const refresh = useCallback(async () => {
+    try {
+      const next = await readGame(roomId);
+      setGame(next);
+      setMessage("");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Yarış durumu yenilenemedi.");
+    }
+  }, [roomId]);
+
+  const mutate = useCallback(async (action: "answer" | "tick", detail: Record<string, number> = {}) => {
+    const response = await fetch(`/api/game-rooms/${roomId}/bilgi-karting`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, ...detail }),
+    });
+    const result = await response.json() as ApiResult;
+    if (!response.ok || !result.ok || !result.game) throw new Error(result.message || "Yarış işlemi tamamlanamadı.");
+    setGame(result.game);
+    setMessage("");
+  }, [roomId]);
+
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  useEffect(() => {
+    const client = getSupabaseBrowserClient();
+    if (!client) return;
+    const channel = client.channel(`game-room:${roomId}`);
+    channel
+      .on("broadcast", { event: "room_changed" }, () => { void refresh(); })
+      .subscribe((status) => {
+        setRealtimeStatus(status);
+        if (status === "SUBSCRIBED") void refresh();
+      });
+    return () => { void client.removeChannel(channel); };
+  }, [refresh, roomId]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 250);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const secondsLeft = useMemo(() => {
+    if (!game || game.phase !== "race") return game?.secondsLeft ?? 15;
+    return Math.max(0, 15 - Math.floor((now - game.questionStartedAt) / 1000));
+  }, [game, now]);
+
+  useEffect(() => {
+    if (!game || game.phase !== "race" || secondsLeft > 0) return;
+    const key = `${roomId}:${game.questionIndex}`;
+    if (tickedQuestion.current === key) return;
+    tickedQuestion.current = key;
+    void mutate("tick").catch((error) => setMessage(error instanceof Error ? error.message : "Soru süresi güncellenemedi."));
+  }, [game, mutate, roomId, secondsLeft]);
+
+  const answer = async (selected: number) => {
+    if (!game || busy) return;
+    setBusy(true);
+    try {
+      await mutate("answer", { questionIndex: game.questionIndex, selected });
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Yanıt kaydedilemedi.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const leave = async () => {
+    setBusy(true);
+    try {
+      const response = await fetch(`/api/game-rooms/${roomId}/actions`, {
+        method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: role === "teacher" ? "close" : "leave" }),
+      });
+      const result = await response.json() as { ok?: boolean; message?: string };
+      if (!response.ok || !result.ok) throw new Error(result.message || "Oda kapatılamadı.");
+      router.replace(home);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Oda işlemi tamamlanamadı.");
+      setBusy(false);
+    }
+  };
+
+  if (!game) return <section className="mx-auto max-w-6xl rounded-[28px] border border-[var(--idil-border)] bg-[var(--idil-surface)] p-8 text-center text-[var(--idil-text)] shadow-lg" role="status">{message || "Bilgi Karting yükleniyor…"}</section>;
+  const self = game.players.find((player) => player.isSelf);
+  const currentQuestion = game.questions[game.questionIndex];
+  const ranked = [...game.players].sort((a, b) => b.correctCount - a.correctCount || b.totalScore - a.totalScore || a.totalAnswerMs - b.totalAnswerMs);
+
+  return (
+    <section className="mx-auto max-w-6xl overflow-hidden rounded-[30px] border border-violet-300/70 bg-[radial-gradient(circle_at_92%_0%,rgba(217,70,239,.16),transparent_27%),linear-gradient(145deg,#fff,#f5f3ff)] text-slate-950 shadow-2xl [data-idil-theme=dark]:border-violet-400/30 [data-idil-theme=dark]:bg-[radial-gradient(circle_at_92%_0%,rgba(217,70,239,.18),transparent_27%),linear-gradient(145deg,#111827,#1e1b4b)] [data-idil-theme=dark]:text-white">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-violet-200/80 px-5 py-4 [data-idil-theme=dark]:border-white/10 md:px-8">
+        <div className="flex items-center gap-3">
+          <span className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-orange-400 to-rose-500 text-xl font-black text-white shadow-lg" aria-hidden="true">BK</span>
+          <div><p className="text-xs font-black uppercase tracking-[.2em] text-violet-700 [data-idil-theme=dark]:text-violet-300">Oyun Odaları · Canlı Yarış</p><h1 className="text-xl font-black md:text-2xl">Bilgi Karting</h1></div>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className={`rounded-full px-3 py-1.5 text-xs font-black ${realtimeStatus === "SUBSCRIBED" ? "bg-emerald-100 text-emerald-800 [data-idil-theme=dark]:bg-emerald-400/15 [data-idil-theme=dark]:text-emerald-200" : "bg-amber-100 text-amber-900 [data-idil-theme=dark]:bg-amber-400/15 [data-idil-theme=dark]:text-amber-200"}`}>{realtimeStatus === "SUBSCRIBED" ? "Canlı bağlı" : "Bağlanıyor"}</span>
+          <button type="button" disabled={busy} onClick={() => void leave()} className="min-h-10 rounded-xl border border-[var(--idil-border)] bg-[var(--idil-surface)] px-3 text-sm font-bold text-[var(--idil-text)] transition hover:border-rose-400 hover:text-rose-700 disabled:opacity-50">{role === "teacher" ? "Yarışı kapat" : "Odadan ayrıl"}</button>
+        </div>
+      </header>
+
+      {message ? <p className="mx-5 mt-4 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-900 [data-idil-theme=dark]:bg-rose-950/50 [data-idil-theme=dark]:text-rose-100 md:mx-8" role="alert">{message}</p> : null}
+
+      <div className="px-5 py-5 md:px-8 md:py-7">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div><p className="text-xs font-black uppercase tracking-[.18em] text-slate-500 [data-idil-theme=dark]:text-slate-400">ODA KODU</p><p className="mt-1 text-3xl font-black tracking-[.16em] text-violet-800 [data-idil-theme=dark]:text-violet-200">{game.roomCode}</p></div>
+          {game.phase === "race" ? <div className="flex items-center gap-3"><span className="text-sm font-bold text-slate-600 [data-idil-theme=dark]:text-slate-300">Soru {game.questionIndex + 1} / {game.questions.length}</span><span className={`grid size-14 place-items-center rounded-full border-4 text-xl font-black ${secondsLeft <= 5 ? "border-rose-500 text-rose-600" : "border-violet-500 text-violet-800 [data-idil-theme=dark]:text-violet-200"}`} aria-label={`${secondsLeft} saniye kaldı`}>{secondsLeft}</span></div> : null}
+        </div>
+
+        {game.phase === "lobby" ? (
+          <div className="rounded-3xl border border-violet-200 bg-white/80 p-6 text-center [data-idil-theme=dark]:border-violet-400/20 [data-idil-theme=dark]:bg-slate-950/30">
+            <h2 className="text-2xl font-black">Yarış başlamak üzere</h2><p className="mt-2 text-slate-600 [data-idil-theme=dark]:text-slate-300">Lobide oyuncular hazır olduktan sonra öğretmenin yarışı başlatır.</p>
+          </div>
+        ) : null}
+
+        {game.phase === "race" && currentQuestion ? (
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(260px,.8fr)]">
+            <article className="rounded-3xl border border-violet-200 bg-white/90 p-5 shadow-sm [data-idil-theme=dark]:border-violet-400/20 [data-idil-theme=dark]:bg-slate-950/35 md:p-7">
+              <div className="flex flex-wrap items-center justify-between gap-2"><span className="rounded-full bg-violet-100 px-3 py-1 text-xs font-black text-violet-800 [data-idil-theme=dark]:bg-violet-400/15 [data-idil-theme=dark]:text-violet-200">{currentQuestion.category}</span><span className="text-xs font-bold uppercase tracking-wider text-slate-500 [data-idil-theme=dark]:text-slate-400">{currentQuestion.type === "Easy" ? "Kolay" : currentQuestion.type === "Medium" ? "Orta" : "Zor"}</span></div>
+              <h2 className="mt-5 text-2xl font-black leading-tight md:text-3xl">{currentQuestion.question}</h2>
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                {currentQuestion.options.map((option, index) => <button key={`${index}-${option}`} type="button" disabled={busy || Boolean(self?.answer) || secondsLeft === 0} onClick={() => void answer(index)} className="group flex min-h-14 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left font-bold text-slate-800 transition hover:-translate-y-0.5 hover:border-violet-500 hover:bg-violet-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-65 [data-idil-theme=dark]:border-slate-700 [data-idil-theme=dark]:bg-slate-900 [data-idil-theme=dark]:text-slate-100 [data-idil-theme=dark]:hover:bg-violet-950/50"><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-violet-100 text-sm font-black text-violet-800 group-hover:bg-violet-700 group-hover:text-white [data-idil-theme=dark]:bg-violet-400/15 [data-idil-theme=dark]:text-violet-200">{String.fromCharCode(65 + index)}</span><span>{option}</span></button>)}
+              </div>
+              {self?.answer ? <p className={`mt-5 rounded-xl px-4 py-3 text-sm font-black ${self.answer.correct ? "bg-emerald-100 text-emerald-900 [data-idil-theme=dark]:bg-emerald-400/15 [data-idil-theme=dark]:text-emerald-100" : "bg-amber-100 text-amber-900 [data-idil-theme=dark]:bg-amber-400/15 [data-idil-theme=dark]:text-amber-100"}`}>{self.answer.timedOut ? "Süre doldu · araç ilerlemedi" : self.answer.correct ? `Doğru! +${self.answer.points} puan · hız bonusu +${self.answer.speedBonus}` : "Yanlış yanıt · araç ilerlemedi"}</p> : null}
+            </article>
+
+            <aside className="rounded-3xl border border-slate-200 bg-white/90 p-5 shadow-sm [data-idil-theme=dark]:border-white/10 [data-idil-theme=dark]:bg-slate-950/35">
+              <div className="flex items-center justify-between"><h2 className="font-black">Anlık sıralama</h2><span className="text-xs font-bold text-slate-500 [data-idil-theme=dark]:text-slate-400">{game.players.length} oyuncu</span></div>
+              <div className="mt-4 space-y-3">{ranked.map((player, index) => <div key={player.id} className="rounded-2xl border border-slate-100 p-3 [data-idil-theme=dark]:border-white/10"><div className="flex items-center justify-between gap-3"><div className="flex min-w-0 items-center gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-orange-400 to-rose-500 text-sm font-black text-white">{index + 1}</span><div className="min-w-0"><p className="truncate font-black">{player.displayName}{player.isSelf ? " · Sen" : ""}</p><p className="text-xs text-slate-500 [data-idil-theme=dark]:text-slate-400">{player.correctCount} doğru · {player.totalScore} puan</p></div></div><span className={`rounded-full px-2 py-1 text-[11px] font-black ${player.answeredCurrentQuestion ? "bg-emerald-100 text-emerald-800 [data-idil-theme=dark]:bg-emerald-400/15 [data-idil-theme=dark]:text-emerald-200" : "bg-slate-100 text-slate-600 [data-idil-theme=dark]:bg-slate-800 [data-idil-theme=dark]:text-slate-300"}`}>{player.answeredCurrentQuestion ? "Yanıtladı" : "Bekliyor"}</span></div><div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100 [data-idil-theme=dark]:bg-slate-800"><div className="h-full rounded-full bg-gradient-to-r from-orange-400 via-rose-500 to-violet-600 transition-[width] duration-500" style={{ width: `${player.position}%` }} /></div></div>)}</div>
+            </aside>
+          </div>
+        ) : null}
+
+        {game.phase === "results" ? (
+          <section className="mx-auto max-w-3xl rounded-3xl border border-orange-200 bg-white/90 p-5 shadow-lg [data-idil-theme=dark]:border-orange-300/20 [data-idil-theme=dark]:bg-slate-950/35 md:p-8">
+            <div className="text-center"><span className="mx-auto grid size-14 place-items-center rounded-2xl bg-gradient-to-br from-orange-400 to-rose-500 text-xl font-black text-white">1.</span><p className="mt-4 text-xs font-black uppercase tracking-[.2em] text-orange-700 [data-idil-theme=dark]:text-orange-300">Yarış tamamlandı</p><h2 className="mt-1 text-3xl font-black">Podyum</h2></div>
+            <ol className="mt-6 space-y-3">{ranked.map((player, index) => <li key={player.id} className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 ${index === 0 ? "border-orange-300 bg-orange-50 [data-idil-theme=dark]:border-orange-300/30 [data-idil-theme=dark]:bg-orange-300/10" : "border-slate-200 [data-idil-theme=dark]:border-white/10"}`}><div className="flex items-center gap-3"><span className="font-black text-violet-800 [data-idil-theme=dark]:text-violet-200">{index + 1}.</span><div><p className="font-black">{player.displayName}{player.isSelf ? " · Sen" : ""}</p><p className="text-xs text-slate-500 [data-idil-theme=dark]:text-slate-400">{player.correctCount} doğru · {(player.totalAnswerMs / 1000).toFixed(1)} sn</p></div></div><strong className="text-lg font-black text-violet-800 [data-idil-theme=dark]:text-violet-200">{player.totalScore} puan</strong></li>)}</ol>
+            <button type="button" disabled={busy} onClick={() => void leave()} className="mt-6 min-h-12 w-full rounded-2xl bg-gradient-to-r from-violet-700 to-fuchsia-600 px-5 font-black text-white shadow-lg transition hover:brightness-110 disabled:opacity-50">{role === "teacher" ? "Odayı kapat" : "Oyun Odalarına dön"}</button>
+          </section>
+        ) : null}
+
+        {game.phase === "closed" ? <section className="rounded-3xl border border-slate-200 bg-white/80 p-8 text-center [data-idil-theme=dark]:border-white/10 [data-idil-theme=dark]:bg-slate-950/30"><h2 className="text-2xl font-black">Oyun odası kapandı</h2><button type="button" onClick={() => router.replace(home)} className="mt-5 min-h-11 rounded-xl bg-violet-700 px-5 font-black text-white">Oyun Odalarına dön</button></section> : null}
+      </div>
+    </section>
+  );
+}
