@@ -6,6 +6,8 @@ import { verifyStudentAccess } from "@/lib/auth/verifyStudentAccess";
 import { getStudentProfileById } from "@/lib/students/studentProfile";
 import { getSupabaseServiceRoleClient } from "@/lib/supabase/server";
 import { MEMORY_RACE_GAME_TYPE, createMemoryRaceBoard, isMemoryRaceLevel, isValidMemoryRaceBoard } from "@/lib/memory-race/multiplayerConfig";
+import { BILGI_KARTING_GAME_TYPE } from "@/lib/multiplayer/gameTypes";
+import { BILGI_KARTING_QUESTIONS } from "@/lib/bilgi-karting/questions";
 import type { GameRoomRole, GameRoomStatus, GameRoomView } from "./types";
 
 const GAME_ROOMS_TABLE = "game_rooms";
@@ -198,7 +200,13 @@ export async function runGameRoomAction(actor: GameRoomActor, roomId: string, ac
         .eq("id", roomId)
         .maybeSingle();
       if (roomError || !room) throw new GameRoomError(404, "Bu oda bulunamadı.");
-      if (room.game_type === MEMORY_RACE_GAME_TYPE) {
+      if (room.game_type === BILGI_KARTING_GAME_TYPE) {
+        result = await client.rpc("start_bilgi_karting_game_v1", {
+          p_room_id: roomId,
+          p_host_session_hash: actor.ownerHash,
+          p_questions: BILGI_KARTING_QUESTIONS,
+        });
+      } else if (room.game_type === MEMORY_RACE_GAME_TYPE) {
         const settings = room.settings && typeof room.settings === "object" ? room.settings as Record<string, unknown> : {};
         const level = settings.level;
         if (!isMemoryRaceLevel(level)) throw new GameRoomError(400, "Hafıza Yarışı seviyesi geçersiz.");
@@ -232,7 +240,7 @@ export async function runGameRoomAction(actor: GameRoomActor, roomId: string, ac
   return result.data;
 }
 
-async function notifyGameRoomChange(roomId: string, action: string): Promise<void> {
+export async function notifyGameRoomChange(roomId: string, action: string): Promise<void> {
   try {
     await broadcastGameRoomChange(roomId, action);
   } catch (error) {
