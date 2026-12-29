@@ -183,7 +183,7 @@ export function WordRaceExerciseClient({
   const statusText = saveStatus === "idle" ? "" : saveMessage;
 
   return (
-    <main className="flex min-h-screen w-full flex-col bg-slate-950">
+    <main className="flex h-screen min-h-0 w-full flex-col overflow-hidden bg-slate-950 [height:100dvh]">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs text-slate-300">
         <div className="flex items-center gap-2">
           <span className="font-semibold text-slate-100">{EXERCISE_TITLE}</span>
@@ -219,8 +219,7 @@ export function WordRaceExerciseClient({
         title={EXERCISE_TITLE}
         src={GAME_SRC}
         sandbox="allow-scripts"
-        className="w-full flex-1 border-0"
-        style={{ minHeight: "calc(100dvh - 2.5rem)" }}
+        className="min-h-0 w-full flex-1 border-0"
       />
     </main>
   );

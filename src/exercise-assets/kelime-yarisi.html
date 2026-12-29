@@ -40,12 +40,13 @@
 
   #app {
     position: relative;
-    width: min(100%, 900px, 75vh); height: 100dvh; height: 100vh;
+    width: min(100%, 900px, 75vh); height: 100vh;
     margin: 0 auto;
     display: flex; flex-direction: column;
     overflow: hidden;
   }
   @supports (height: 100dvh) { #app { width: min(100%, 900px, 75dvh); height: 100dvh; } }
+  @supports (height: 100dvh) { #app { height: 100%; } }
   @media (max-height: 520px) and (orientation: landscape) {
     #app { width: 100%; max-width: none; }
   }
@@ -1362,6 +1363,7 @@
   renderCarSeg();
 
   window.addEventListener("resize", resize);
+  window.visualViewport?.addEventListener("resize", resize);
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(resize).observe(canvas.parentElement);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { resize(); S.lastTs = 0; } });
   resize();
