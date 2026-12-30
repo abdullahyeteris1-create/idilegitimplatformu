@@ -40,12 +40,13 @@
 
   #app {
     position: relative;
-    width: min(100%, 900px, 75vh); height: 100dvh; height: 100vh;
+    width: min(100%, 900px, 100vh); height: 100vh;
     margin: 0 auto;
     display: flex; flex-direction: column;
     overflow: hidden;
   }
-  @supports (height: 100dvh) { #app { width: min(100%, 900px, 75dvh); height: 100dvh; } }
+  @supports (height: 100dvh) { #app { width: min(100%, 900px, 100dvh); height: 100dvh; } }
+  @supports (height: 100dvh) { #app { height: 100%; } }
   @media (max-height: 520px) and (orientation: landscape) {
     #app { width: 100%; max-width: none; }
   }
@@ -418,10 +419,11 @@
   const SPAWN_Z = 84;         // uzayan yolun ufkuna yakın belirme uzaklığı
   const CAR_Y_RATIO = 0.82;   // aracın sabit ekran y konumu (oran)
   const HORIZON_Y_RATIO = 0.08;
-  const ROAD_BOTTOM_WIDTH_RATIO = 0.78;
-  const ROAD_BOTTOM_HEIGHT_CAP = 0.68;
-  const ROAD_TOP_WIDTH_RATIO = 0.38;
-  const ROAD_TOP_WIDTH_RATIO_MOBILE = 0.58;
+  const ROAD_BOTTOM_WIDTH_RATIO = 0.80;
+  const ROAD_BOTTOM_WIDTH_LANE_GAIN = 0.14;
+  const ROAD_BOTTOM_HEIGHT_CAP = 0.84;
+  const ROAD_TOP_WIDTH_RATIO = 0.58;
+  const ROAD_TOP_WIDTH_LANE_GAIN = 0.24;
   const ROAD_DASH_PERIOD = 9;
   const DEFAULT_CAR = CARS[0];
   const DEFAULT_SPEED = SPEED_LEVELS.find((sp) => sp.ms === DEFAULT_CAR.speedMs);
@@ -473,8 +475,11 @@
   function updateRoadGeometry() {
     const horizon = H * HORIZON_Y_RATIO;
     const player = H * CAR_Y_RATIO;
-    const bottomWidth = Math.min(W * ROAD_BOTTOM_WIDTH_RATIO, H * (H < 520 ? 0.90 : ROAD_BOTTOM_HEIGHT_CAP));
-    const topWidth = bottomWidth * (W < 520 || H < 520 ? ROAD_TOP_WIDTH_RATIO_MOBILE : ROAD_TOP_WIDTH_RATIO);
+    const laneProgress = Math.max(0, Math.min(1, (S.lanes - 3) / 3));
+    const bottomWidthRatio = ROAD_BOTTOM_WIDTH_RATIO + laneProgress * ROAD_BOTTOM_WIDTH_LANE_GAIN;
+    const topWidthRatio = ROAD_TOP_WIDTH_RATIO + laneProgress * ROAD_TOP_WIDTH_LANE_GAIN;
+    const bottomWidth = Math.min(W * bottomWidthRatio, H * (H < 520 ? 0.90 : ROAD_BOTTOM_HEIGHT_CAP));
+    const topWidth = bottomWidth * topWidthRatio;
     const leftBottom = (W - bottomWidth) / 2;
     const leftTop = (W - topWidth) / 2;
     ROAD_GEOMETRY = {
@@ -492,6 +497,7 @@
   const getRoadGeometry = () => ({ ...ROAD_GEOMETRY });
 
   const depthRatio = (z) => Math.max(0, Math.min(1, z / SPAWN_Z));
+  const wordPerspectiveScale = (z) => 1 + (1 - depthRatio(z)) * 0.20;
   const roadWAt = (z) => roadTopW() + (roadW() - roadTopW()) * (1 - depthRatio(z));
   const roadLeftAt = (z) => (W - roadWAt(z)) / 2;
 
@@ -535,6 +541,7 @@
     S.selectedSpeedMs = S.car.speedMs;
     S.speed = getSelectedSpeedLevel();
     S.level = level; S.lanes = lanesForLevel(level);
+    updateRoadGeometry();
     if (!preserveTotals) { S.score = 0; S.right = 0; S.wrong = 0; }
     S.baseRight = S.right; S.baseWrong = S.wrong;
     S.speedMul = 1;
@@ -626,34 +633,32 @@
     S.vignette = Math.max(0, S.vignette - dt * 2.1);
   }
 
-  function createWordCardMetrics(word, cardHeightPx, maxCardWidthPx) {
-    const paddingXPx = Math.max(4, cardHeightPx * 0.14);
-    const paddingYPx = Math.max(3, cardHeightPx * 0.10);
-    const minCardWidthPx = Math.min(maxCardWidthPx, Math.max(32, cardHeightPx * 0.90));
-    let fontSizePx = cardHeightPx * 0.62;
-    ctx.font = "800 " + fontSizePx + "px system-ui, sans-serif";
-    let measuredTextWidthPx = ctx.measureText(word).width;
-
-    // Uzun kelime için uyarlama yalnızca oluşturma/resize anında bir kez yapılır.
+  function createWordCardMetrics(words, cardHeightPx, maxCardWidthPx) {
+    const paddingXPx = Math.max(3, cardHeightPx * 0.08);
+    const paddingYPx = Math.max(2, cardHeightPx * 0.07);
+    const minCardWidthPx = Math.min(maxCardWidthPx, Math.max(30, cardHeightPx * 0.82));
     const availableTextWidthPx = Math.max(1, maxCardWidthPx - paddingXPx * 2);
-    if (measuredTextWidthPx > availableTextWidthPx) {
-      fontSizePx = Math.max(7, fontSizePx * (availableTextWidthPx / measuredTextWidthPx));
-      ctx.font = "800 " + fontSizePx + "px system-ui, sans-serif";
-      measuredTextWidthPx = ctx.measureText(word).width;
-    }
+    const preferredFontSizePx = Math.max(18, cardHeightPx * 0.68);
 
-    const cardWidthPx = Math.max(
-      minCardWidthPx,
-      Math.min(maxCardWidthPx, measuredTextWidthPx + paddingXPx * 2)
-    );
+    // Measure both words at one reference size, then scale the entire row's
+    // typography together only when its widest word needs more room.
+    ctx.font = "800 16px system-ui, sans-serif";
+    const widestTextAt16Px = Math.max(...words.map((word) => ctx.measureText(word).width));
+    const fontSizePx = Math.min(preferredFontSizePx, 16 * availableTextWidthPx / widestTextAt16Px);
+    ctx.font = "800 " + fontSizePx + "px system-ui, sans-serif";
+    const lineWidthPx = Math.max(...words.map((word) => ctx.measureText(word).width));
+    const cardWidthPx = Math.max(minCardWidthPx, Math.min(maxCardWidthPx, lineWidthPx + paddingXPx * 2));
+    const lineHeightPx = fontSizePx * 1.04;
+    const renderedHeightPx = Math.max(cardHeightPx, lineHeightPx + paddingYPx * 2);
     return {
       cardWidthPx,
-      cardHeightPx,
+      cardHeightPx: renderedHeightPx,
       fontSizePx,
+      lineHeightPx,
       paddingXPx,
       paddingYPx,
-      radiusPx: cardHeightPx * 0.22,
-      lineWidthPx: Math.max(1, cardHeightPx * 0.05)
+      radiusPx: renderedHeightPx * 0.20,
+      lineWidthPx: Math.max(1, renderedHeightPx * 0.045)
     };
   }
 
@@ -661,19 +666,20 @@
     // En uzak noktadaki şerit genişliği referans alınır; ölçüler gate.z değişse
     // bile değişmez. Resize olduğunda bu önbellek bilinçli olarak yenilenir.
     const fixedLaneWidth = roadTopW() / gate.lanes;
-    const maxCardWidthPx = fixedLaneWidth * (fixedLaneWidth > 100 ? 0.80 : 0.90);
-    const cardHeightPx = Math.min(fixedLaneWidth * 0.62, Math.min(W, H) * 0.11, WORD_ROW_GAP * ppu() * 0.42);
-    const common = createWordCardMetrics(gate.common, cardHeightPx, maxCardWidthPx);
-    const odd = createWordCardMetrics(gate.odd, cardHeightPx, maxCardWidthPx);
+    const maxCardWidthPx = fixedLaneWidth * 0.96;
+    const cardHeightPx = Math.min(fixedLaneWidth * 0.76, Math.min(W, H) * 0.12, WORD_ROW_GAP * ppu() * 0.50);
+    const row = createWordCardMetrics([gate.common, gate.odd], cardHeightPx, maxCardWidthPx);
+    const common = { ...row, lines: [gate.common] };
+    const odd = { ...row, lines: [gate.odd] };
     gate.cardMetrics = {
       common,
       odd,
       maxCardWidthPx,
       // Önceki test kancalarıyla uyumluluk için özet değerler.
-      width: Math.max(common.cardWidthPx, odd.cardWidthPx),
-      height: cardHeightPx,
-      commonFontSize: common.fontSizePx,
-      oddFontSize: odd.fontSizePx
+      width: row.cardWidthPx,
+      height: row.cardHeightPx,
+      commonFontSize: row.fontSizePx,
+      oddFontSize: row.fontSizePx
     };
     return gate.cardMetrics;
   }
@@ -744,6 +750,7 @@
     const newLanes = lanesForLevel(S.level);
     const changed = newLanes !== S.lanes;
     S.lanes = newLanes;
+    updateRoadGeometry();
     S.laneTarget = centerLaneFor(S.lanes);
     S.playerLane = S.laneTarget;
     S.gates = []; S.fx = []; S.floats = [];
@@ -1101,7 +1108,9 @@
       for (let i = 0; i < g.lanes; i++) {
         const isOdd = i === g.oddLane;
         const card = isOdd ? metrics.odd : metrics.common;
-        const panelW = card.cardWidthPx, panelH = card.cardHeightPx;
+        const perspectiveScale = wordPerspectiveScale(g.z);
+        const panelW = card.cardWidthPx * perspectiveScale;
+        const panelH = card.cardHeightPx * perspectiveScale;
         const projectedX = laneX(i, g.lanes, g.z);
         const roadMinX = roadLeftAt(g.z) + panelW / 2;
         const roadMaxX = roadLeftAt(g.z) + roadWAt(g.z) - panelW / 2;
@@ -1121,17 +1130,20 @@
         }
         ctx.fillStyle = fill;
         ctx.strokeStyle = stroke;
-        ctx.lineWidth = card.lineWidthPx;
+        ctx.lineWidth = card.lineWidthPx * perspectiveScale;
         ctx.beginPath();
-        ctx.roundRect(x - panelW / 2, y - panelH / 2, panelW, panelH, card.radiusPx);
+        ctx.roundRect(x - panelW / 2, y - panelH / 2, panelW, panelH, card.radiusPx * perspectiveScale);
         ctx.fill(); ctx.stroke();
 
         // Font ölçüsü gate oluşturulurken bir kez hesaplanır; yalnızca konum değişir.
         const word = isOdd ? g.odd : g.common;
-        ctx.font = "800 " + card.fontSizePx + "px system-ui, sans-serif";
+        ctx.font = "800 " + card.fontSizePx * perspectiveScale + "px system-ui, sans-serif";
         ctx.fillStyle = g.judged && g.flash > 0 ? "#0b1220" : "#0f172a";
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(word, x, y);
+        card.lines.forEach((line, lineIndex) => {
+          const lineOffset = (lineIndex - (card.lines.length - 1) / 2) * card.lineHeightPx * perspectiveScale;
+          ctx.fillText(line, x, y + lineOffset);
+        });
       }
       ctx.globalAlpha = 1;
     }
@@ -1362,6 +1374,7 @@
   renderCarSeg();
 
   window.addEventListener("resize", resize);
+  window.visualViewport?.addEventListener("resize", resize);
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(resize).observe(canvas.parentElement);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { resize(); S.lastTs = 0; } });
   resize();
@@ -1379,7 +1392,7 @@
     getNextCarModel, completeCurrentLevel, completeCarTier,
     advanceToNextCarTier, restartCarJourney, returnProgressionToMenu,
     judgeRef: judge, tick: update, spawnGate, cacheGateMetrics,
-    yOf, laneX, laneW, roadLeft, roadW, roadLeftAt, roadWAt, horizonY, carY, ppu, CAR_IMG
+    yOf, laneX, laneW, roadLeft, roadW, roadLeftAt, roadWAt, horizonY, carY, ppu, wordPerspectiveScale, CAR_IMG
   };
 })();
 </script>

@@ -40,12 +40,12 @@
 
   #app {
     position: relative;
-    width: min(100%, 900px, 75vh); height: 100vh;
+    width: min(100%, 900px, 100vh); height: 100vh;
     margin: 0 auto;
     display: flex; flex-direction: column;
     overflow: hidden;
   }
-  @supports (height: 100dvh) { #app { width: min(100%, 900px, 75dvh); height: 100dvh; } }
+  @supports (height: 100dvh) { #app { width: min(100%, 900px, 100dvh); height: 100dvh; } }
   @supports (height: 100dvh) { #app { height: 100%; } }
   @media (max-height: 520px) and (orientation: landscape) {
     #app { width: 100%; max-width: none; }
@@ -419,11 +419,11 @@
   const SPAWN_Z = 84;         // uzayan yolun ufkuna yakın belirme uzaklığı
   const CAR_Y_RATIO = 0.82;   // aracın sabit ekran y konumu (oran)
   const HORIZON_Y_RATIO = 0.08;
-  const ROAD_BOTTOM_WIDTH_RATIO = 0.78;
-  const ROAD_BOTTOM_HEIGHT_CAP = 0.68;
-  const ROAD_TOP_WIDTH_RATIO = 0.38;
-  const ROAD_TOP_WIDTH_RATIO_WIDE_LANES = 0.64;
-  const ROAD_TOP_WIDTH_RATIO_MOBILE = 0.58;
+  const ROAD_BOTTOM_WIDTH_RATIO = 0.80;
+  const ROAD_BOTTOM_WIDTH_LANE_GAIN = 0.14;
+  const ROAD_BOTTOM_HEIGHT_CAP = 0.84;
+  const ROAD_TOP_WIDTH_RATIO = 0.58;
+  const ROAD_TOP_WIDTH_LANE_GAIN = 0.24;
   const ROAD_DASH_PERIOD = 9;
   const DEFAULT_CAR = CARS[0];
   const DEFAULT_SPEED = SPEED_LEVELS.find((sp) => sp.ms === DEFAULT_CAR.speedMs);
@@ -475,10 +475,10 @@
   function updateRoadGeometry() {
     const horizon = H * HORIZON_Y_RATIO;
     const player = H * CAR_Y_RATIO;
-    const bottomWidth = Math.min(W * ROAD_BOTTOM_WIDTH_RATIO, H * (H < 520 ? 0.90 : ROAD_BOTTOM_HEIGHT_CAP));
-    const topWidthRatio = S.lanes >= 5
-      ? ROAD_TOP_WIDTH_RATIO_WIDE_LANES
-      : (W < 520 || H < 520 ? ROAD_TOP_WIDTH_RATIO_MOBILE : ROAD_TOP_WIDTH_RATIO);
+    const laneProgress = Math.max(0, Math.min(1, (S.lanes - 3) / 3));
+    const bottomWidthRatio = ROAD_BOTTOM_WIDTH_RATIO + laneProgress * ROAD_BOTTOM_WIDTH_LANE_GAIN;
+    const topWidthRatio = ROAD_TOP_WIDTH_RATIO + laneProgress * ROAD_TOP_WIDTH_LANE_GAIN;
+    const bottomWidth = Math.min(W * bottomWidthRatio, H * (H < 520 ? 0.90 : ROAD_BOTTOM_HEIGHT_CAP));
     const topWidth = bottomWidth * topWidthRatio;
     const leftBottom = (W - bottomWidth) / 2;
     const leftTop = (W - topWidth) / 2;
@@ -497,7 +497,7 @@
   const getRoadGeometry = () => ({ ...ROAD_GEOMETRY });
 
   const depthRatio = (z) => Math.max(0, Math.min(1, z / SPAWN_Z));
-  const wordPerspectiveScale = (z) => 1 + (1 - depthRatio(z)) * 0.24;
+  const wordPerspectiveScale = (z) => 1 + (1 - depthRatio(z)) * 0.20;
   const roadWAt = (z) => roadTopW() + (roadW() - roadTopW()) * (1 - depthRatio(z));
   const roadLeftAt = (z) => (W - roadWAt(z)) / 2;
 
@@ -633,57 +633,27 @@
     S.vignette = Math.max(0, S.vignette - dt * 2.1);
   }
 
-  function createWordCardMetrics(word, cardHeightPx, maxCardWidthPx) {
+  function createWordCardMetrics(words, cardHeightPx, maxCardWidthPx) {
     const paddingXPx = Math.max(3, cardHeightPx * 0.08);
     const paddingYPx = Math.max(2, cardHeightPx * 0.07);
     const minCardWidthPx = Math.min(maxCardWidthPx, Math.max(30, cardHeightPx * 0.82));
     const availableTextWidthPx = Math.max(1, maxCardWidthPx - paddingXPx * 2);
-    const minimumFontSizePx = 16;
-    let fontSizePx = Math.max(18, cardHeightPx * 0.68);
-    let lines = [word];
+    const preferredFontSizePx = Math.max(18, cardHeightPx * 0.68);
+
+    // Measure both words at one reference size, then scale the entire row's
+    // typography together only when its widest word needs more room.
+    ctx.font = "800 16px system-ui, sans-serif";
+    const widestTextAt16Px = Math.max(...words.map((word) => ctx.measureText(word).width));
+    const fontSizePx = Math.min(preferredFontSizePx, 16 * availableTextWidthPx / widestTextAt16Px);
     ctx.font = "800 " + fontSizePx + "px system-ui, sans-serif";
-    let measuredTextWidthPx = ctx.measureText(word).width;
-
-    if (measuredTextWidthPx > availableTextWidthPx) {
-      const fittingFontSizePx = fontSizePx * (availableTextWidthPx * 0.97) / measuredTextWidthPx;
-      fontSizePx = Math.max(minimumFontSizePx, fittingFontSizePx);
-      ctx.font = "800 " + fontSizePx + "px system-ui, sans-serif";
-      measuredTextWidthPx = ctx.measureText(word).width;
-
-      // Narrow mobile lanes wrap at a character boundary instead of shrinking
-      // otherwise readable words below the minimum font size.
-      if (measuredTextWidthPx > availableTextWidthPx) {
-        const characters = Array.from(word);
-        for (let lineCount = 2; lineCount <= Math.min(3, characters.length); lineCount++) {
-          const candidateLines = [];
-          let offset = 0;
-          for (let index = 0; index < lineCount; index++) {
-            const remaining = characters.length - offset;
-            const slots = lineCount - index;
-            const lineLength = Math.ceil(remaining / slots);
-            candidateLines.push(characters.slice(offset, offset + lineLength).join(""));
-            offset += lineLength;
-          }
-          lines = candidateLines;
-          if (Math.max(...lines.map((line) => ctx.measureText(line).width)) <= availableTextWidthPx) break;
-        }
-        const lineWidth = Math.max(...lines.map((line) => ctx.measureText(line).width));
-        if (lineWidth > availableTextWidthPx) {
-          fontSizePx = Math.max(14, fontSizePx * availableTextWidthPx / lineWidth);
-          ctx.font = "800 " + fontSizePx + "px system-ui, sans-serif";
-        }
-      }
-    }
-
-    const lineWidthPx = Math.max(...lines.map((line) => ctx.measureText(line).width));
-    const lineHeightPx = fontSizePx * 1.04;
+    const lineWidthPx = Math.max(...words.map((word) => ctx.measureText(word).width));
     const cardWidthPx = Math.max(minCardWidthPx, Math.min(maxCardWidthPx, lineWidthPx + paddingXPx * 2));
-    const renderedHeightPx = Math.max(cardHeightPx, lines.length * lineHeightPx + paddingYPx * 2);
+    const lineHeightPx = fontSizePx * 1.04;
+    const renderedHeightPx = Math.max(cardHeightPx, lineHeightPx + paddingYPx * 2);
     return {
       cardWidthPx,
       cardHeightPx: renderedHeightPx,
       fontSizePx,
-      lines,
       lineHeightPx,
       paddingXPx,
       paddingYPx,
@@ -698,17 +668,18 @@
     const fixedLaneWidth = roadTopW() / gate.lanes;
     const maxCardWidthPx = fixedLaneWidth * 0.96;
     const cardHeightPx = Math.min(fixedLaneWidth * 0.76, Math.min(W, H) * 0.12, WORD_ROW_GAP * ppu() * 0.50);
-    const common = createWordCardMetrics(gate.common, cardHeightPx, maxCardWidthPx);
-    const odd = createWordCardMetrics(gate.odd, cardHeightPx, maxCardWidthPx);
+    const row = createWordCardMetrics([gate.common, gate.odd], cardHeightPx, maxCardWidthPx);
+    const common = { ...row, lines: [gate.common] };
+    const odd = { ...row, lines: [gate.odd] };
     gate.cardMetrics = {
       common,
       odd,
       maxCardWidthPx,
       // Önceki test kancalarıyla uyumluluk için özet değerler.
-      width: Math.max(common.cardWidthPx, odd.cardWidthPx),
-      height: Math.max(common.cardHeightPx, odd.cardHeightPx),
-      commonFontSize: common.fontSizePx,
-      oddFontSize: odd.fontSizePx
+      width: row.cardWidthPx,
+      height: row.cardHeightPx,
+      commonFontSize: row.fontSizePx,
+      oddFontSize: row.fontSizePx
     };
     return gate.cardMetrics;
   }
