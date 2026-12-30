@@ -41,4 +41,28 @@ test("Classic katalog da premium kartı yalnızca focus grubunda tutar", async (
   assert.match(focusGroup, /title: "Dikkat Dedektifi"/);
   assert.match(focusGroup, /image: "\/dikkat-dedektifi\/art\/hero-gold\.svg"/);
   assert.match(focusGroup, /premium: true/);
+  assert.match(center, /Beş oyun modunda karakter tablolarını/);
+  assert.doesNotMatch(center, /BeÅ|GÃ|Oyuna BaÅ/);
+  assert.match(center, /Çalışmaya Başla <ArrowRight/);
+  const app = await readFile(new URL("../src/dikkat-dedektifi/App.tsx", import.meta.url), "utf8");
+  assert.match(app, /egzersizler\?category=focus/);
+});
+
+test("Dikkat Dedektifi katalog bağlantısı standart kart içeriğini ve Odaklanma etiketini kullanır", async () => {
+  const panel = await readFile(new URL("../src/components/exercises-preview/ExerciseGroupPanel.tsx", import.meta.url), "utf8");
+  assert.match(panel, /exercise\.slug === "dikkat-dedektifi"/);
+  assert.match(panel, /group\.title/);
+  assert.match(panel, /Çalışmaya Başla/);
+  const detectiveCard = panel.slice(panel.indexOf('exercise.slug === "dikkat-dedektifi"'), panel.indexOf("          ) : ("));
+  assert.doesNotMatch(detectiveCard, /exercise\.description/);
+});
+
+test("Dikkat Dedektifi çıkış onayı ve sonuç kaydı mevcut idempotent akışı kullanır", async () => {
+  const game = await readFile(new URL("../src/dikkat-dedektifi/components/game/Game.tsx", import.meta.url), "utf8");
+  const app = await readFile(new URL("../src/dikkat-dedektifi/App.tsx", import.meta.url), "utf8");
+  assert.match(game, /Bitir ve Egzersizlere Dön/);
+  assert.match(game, /Devam Et/);
+  assert.match(game, /dispatch\(\{type:'END'\}\);onExit\(\)/);
+  assert.match(app, /s\.phase!=='gameResult'\|\|!s\.records\.length/);
+  assert.match(app, /submissionKey:`dikkat-dedektifi-\$\{session\.id\}`/);
 });

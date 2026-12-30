@@ -41,6 +41,13 @@
 .exerciseCard>a:hover{filter:brightness(1.15)}
 .exerciseCard>a:active{transform:scale(.97)}
 .exerciseCard>a svg{width:14px}
+.detectiveCard{height:220px;min-height:220px;padding:12px;text-decoration:none;color:inherit}
+.detectiveCard .exerciseCardCover{height:88px}
+.detectiveCard .exerciseCardHead{margin-top:8px}
+.detectiveCard .exerciseIcon{height:30px;min-height:30px}
+.detectiveCard h4{margin-top:8px}
+.detectiveAction{margin-top:auto;min-height:38px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:1px solid var(--tone);background:color-mix(in srgb,var(--tone) 40%,#0b1224);color:#fff;font-size:12px;font-weight:800}
+.detectiveAction svg{width:14px}
 
 .emptyState{grid-column:1/-1;border:1px dashed #29395c;border-radius:16px;padding:22px;text-align:center;font-size:12px;color:var(--muted)}
 

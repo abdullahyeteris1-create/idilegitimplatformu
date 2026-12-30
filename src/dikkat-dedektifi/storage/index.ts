@@ -5,6 +5,7 @@ interface Store {version:1;settings:Settings;sessions:SessionRecord[]}
 export function readStore(storage:Pick<Storage,'getItem'>=localStorage):Store{
  try{const raw=JSON.parse(storage.getItem(STORAGE)||'null');if(raw?.version!==1)return {version:1,settings:defaults,sessions:[]};
  const s=raw.settings||{};const settings={...defaults,...s,modeLimits:{...defaults.modeLimits,...s.modeLimits}};
+ settings.effectsVolume=typeof s.effectsVolume==='number'?Math.max(0,Math.min(1,s.effectsVolume)):defaults.effectsVolume;settings.musicVolume=typeof s.musicVolume==='number'?Math.max(0,Math.min(1,s.musicVolume)):defaults.musicVolume;settings.countdownSound=typeof s.countdownSound==='boolean'?s.countdownSound:defaults.countdownSound;
  if(!['count','mark','odd','double','memory'].includes(settings.mode))settings.mode=defaults.mode;
  settings.level=Math.max(1,Math.min(10,Number(s.level)||1));settings.seconds=Math.max(0,Math.min(300,Number(s.seconds)||0));
  settings.rounds=[0,5,10,15,20].includes(s.rounds)?s.rounds:10;

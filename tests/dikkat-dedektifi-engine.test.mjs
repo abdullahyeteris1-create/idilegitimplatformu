@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { defaults } from "../src/dikkat-dedektifi/game/difficulty/index.ts";
 import { generateBoard } from "../src/dikkat-dedektifi/game/generators/board.ts";
+import { initialState, reducer } from "../src/dikkat-dedektifi/game/engine/state.ts";
 
 const modes = ["count", "mark", "odd", "double", "memory"];
 test("Dikkat Dedektifi generates deterministic target boards for all five modes", () => {
@@ -20,4 +21,12 @@ test("Dikkat Dedektifi generates deterministic target boards for all five modes"
       if (mode === "double") assert.equal(first.counts.length, 2);
     }
   }
+});
+
+test("Dikkat Dedektifi exit saves no incomplete round", () => {
+  const started = reducer(initialState(defaults), { type: "START", settings: defaults, id: "exit-preview" });
+  const ended = reducer(started, { type: "END" });
+  assert.equal(ended.phase, "gameResult");
+  assert.deepEqual(ended.records, []);
+  assert.equal(ended.sessionId, "exit-preview");
 });
