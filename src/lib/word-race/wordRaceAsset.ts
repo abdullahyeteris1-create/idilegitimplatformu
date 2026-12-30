@@ -64,6 +64,8 @@ const FINISH_HOOK = `
       }, "*");
     } catch (__idilError) {}`;
 
+const POLICE_SPRITE_INJECTION = `  CAR_SPRITES.polis = "/assets/word-race/police-v2.png";\n`;
+
 // Liderlik tablosu prototipin KENDI sonuc ekranina (#veilOver .sheet) eklenir
 // ama prototip dosyasi degistirilmez: asagidaki blok </body> oncesine eklenen
 // bagimsiz bir style+script'tir. Oyun kodunun hicbir satirina dokunmaz.
@@ -200,8 +202,14 @@ function injectBefore(html: string, anchor: string, block: string, label: string
 export function injectWordRaceResultBridge(html: string): string {
   const withStartHook = injectAfter(html, START_ANCHOR, START_HOOK, "startGame");
   const withFinishHook = injectAfter(withStartHook, FINISH_ANCHOR, FINISH_HOOK, "finish");
+  const withPoliceSprite = injectBefore(
+    withFinishHook,
+    "  const CAR_IMG = {};",
+    POLICE_SPRITE_INJECTION,
+    "police sprite",
+  );
 
-  return injectBefore(withFinishHook, LEADERBOARD_ANCHOR, LEADERBOARD_BLOCK, "leaderboard");
+  return injectBefore(withPoliceSprite, LEADERBOARD_ANCHOR, LEADERBOARD_BLOCK, "leaderboard");
 }
 
 export async function readWordRaceHtml(): Promise<string> {
