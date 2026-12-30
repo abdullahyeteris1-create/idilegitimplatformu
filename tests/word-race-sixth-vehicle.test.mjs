@@ -17,7 +17,7 @@ for (const id of ["tractor", "taksi", "polis", "spor", "viper", "new-vehicle"]) 
 assert.match(html, /CARS\.push\(\{ id: "new-vehicle", name: "TOGG T10X", accent: "#a78bfa", speedMs: 1500 \}\)/);
 assert.match(html, /CAR_SPRITES\["new-vehicle"\] = "\/assets\/word-race\/togg-t10x\.png"/);
 let testHtml = html;
-for (const asset of ["tractor.png", "police-v2.png", "viper-gts.png", "red-supercar.png", "togg-t10x.png"]) {
+for (const asset of ["tractor.png", "motorcycle-v1.png", "police-v2.png", "viper-gts.png", "red-supercar.png", "togg-t10x.png"]) {
   const sprite = await readFile(path.join(root, "public/assets/word-race", asset));
   testHtml = testHtml.replace(`/assets/word-race/${asset}`, `data:image/png;base64,${sprite.toString("base64")}`);
 }
@@ -25,7 +25,7 @@ const screenshotDir = path.join(root, "artifacts/kelime-yarisi-sixth-vehicle");
 
 const expectedCars = [
   ["tractor", "Traktör", 5000],
-  ["taksi", "Taksi", 4000],
+  ["taksi", "Motosiklet", 4000],
   ["polis", "Polis", 3000],
   ["spor", "Spor", 2500],
   ["viper", "Viper GTS", 2000],

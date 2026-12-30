@@ -9,7 +9,7 @@ const { readWordRaceGameHtml } = await import("../src/lib/word-race/wordRaceAsse
 const html = await readWordRaceGameHtml();
 assert.match(html, /CAR_SPRITES\.polis = "\/assets\/word-race\/police-v2\.png"/);
 let testHtml = html;
-for (const asset of ["tractor.png", "police-v2.png", "viper-gts.png", "red-supercar.png", "togg-t10x.png"]) {
+for (const asset of ["tractor.png", "motorcycle-v1.png", "police-v2.png", "viper-gts.png", "red-supercar.png", "togg-t10x.png"]) {
   const sprite = await readFile(path.join(root, "public/assets/word-race", asset));
   testHtml = testHtml.replace(`/assets/word-race/${asset}`, `data:image/png;base64,${sprite.toString("base64")}`);
 }
@@ -30,7 +30,7 @@ test("GLB’den render edilen Polis sprite’ı 3000 ms ile seçime ve yarışa 
     }));
     assert.deepEqual(fleet.cars, [
       ["tractor", "Traktör", 5000],
-      ["taksi", "Taksi", 4000],
+      ["taksi", "Motosiklet", 4000],
       ["polis", "Polis", 3000],
       ["spor", "Spor", 2500],
       ["viper", "Viper GTS", 2000],

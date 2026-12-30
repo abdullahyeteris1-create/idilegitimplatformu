@@ -10,7 +10,7 @@ const html = await readWordRaceGameHtml();
 assert.match(html, /CAR_SPRITES\.spor = "\/assets\/word-race\/red-supercar\.png"/);
 
 let testHtml = html;
-for (const asset of ["tractor.png", "police-v2.png", "viper-gts.png", "red-supercar.png", "togg-t10x.png"]) {
+for (const asset of ["tractor.png", "motorcycle-v1.png", "police-v2.png", "viper-gts.png", "red-supercar.png", "togg-t10x.png"]) {
   const sprite = await readFile(path.join(root, "public/assets/word-race", asset));
   testHtml = testHtml.replace(`/assets/word-race/${asset}`, `data:image/png;base64,${sprite.toString("base64")}`);
 }
@@ -37,7 +37,7 @@ test("kırmızı supercar GLB sprite'ı Spor ID'si ve 2500 ms ile dördüncü s�
     const fleet = await page.evaluate(() => window.__game.CARS.map(({ id, name, speedMs }) => [id, name, speedMs]));
     assert.deepEqual(fleet, [
       ["tractor", "Traktör", 5000],
-      ["taksi", "Taksi", 4000],
+      ["taksi", "Motosiklet", 4000],
       ["polis", "Polis", 3000],
       ["spor", "Spor", 2500],
       ["viper", "Viper GTS", 2000],
