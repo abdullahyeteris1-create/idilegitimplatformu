@@ -155,7 +155,14 @@
     padding: 15px; font-size: 16px; font-weight: 800; cursor: pointer;
     background: linear-gradient(90deg, var(--accent), #22d3ee); color: #04252f;
   }
-  .cta.ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); margin-top: 9px; padding: 12px; font-size: 14px; }
+  .cta.ghost { min-height: 48px; background: transparent; border: 1px solid var(--border); color: var(--muted); margin-top: 9px; padding: 12px; font-size: 14px; }
+  .cta.return-exercises {
+    min-height: 50px; margin-top: 10px; padding: 13px 16px;
+    background: linear-gradient(100deg, #facc15, #fb923c); color: #17212b;
+    box-shadow: 0 8px 24px rgba(251, 146, 60, .22);
+  }
+  .cta.return-exercises:hover { filter: brightness(1.06); }
+  .cta.return-exercises:focus-visible { outline: 3px solid #f8fafc; outline-offset: 3px; }
   .is-hidden { display: none !important; }
   .speed-transition {
     margin: 14px 0; padding: 12px; border-radius: 12px; text-align: center;
@@ -280,6 +287,7 @@
       <p class="sub" id="pauseCarSpeed">Minivan · 5000 ms</p>
       <button class="cta" id="btnResume"><svg class="ico"><use href="#ico-play-button"/></svg>Devam Et</button>
       <button class="cta ghost" id="btnFinish"><svg class="ico"><use href="#ico-checkered-flag"/></svg>Turu Bitir ve Özeti Gör</button>
+      <button class="cta return-exercises" id="btnReturnToExercisesPause" type="button"><svg class="ico"><use href="#ico-crossroad"/></svg>Egzersizlere Dön</button>
     </div>
   </div>
 
@@ -295,6 +303,7 @@
         <div><div class="n" id="ovAcc">—</div><div class="l"><svg class="ico"><use href="#ico-eye-target"/></svg>Başarı Oranı</div></div>
       </div>
       <button class="cta" id="btnAgain"><svg class="ico"><use href="#ico-cycle"/></svg>Yeniden Oyna</button>
+      <button class="cta return-exercises" id="btnReturnToExercisesResult" type="button"><svg class="ico"><use href="#ico-crossroad"/></svg>Egzersizlere Dön</button>
     </div>
   </div>
 
@@ -457,7 +466,7 @@
     nextGateZ: SPAWN_Z,
     shake: 0, vignette: 0, vignetteColor: "0,0,0",
     roadScroll: 0, cloudScroll: 0,
-    lastTs: 0, bannerId: null, loopActive: false
+    lastTs: 0, bannerId: null, scorePulseTimer: null, animationFrameId: null, loopActive: false
   };
 
   const el = (id) => document.getElementById(id);
@@ -559,17 +568,18 @@
     S.lastTs = 0;
     if (!S.loopActive) {
       S.loopActive = true;
-      requestAnimationFrame(loop);
+      S.animationFrameId = requestAnimationFrame(loop);
     }
   }
 
   function loop(ts) {
+    S.animationFrameId = null;
     if (!S.running) { S.loopActive = false; return; }
     const dt = S.lastTs ? Math.min((ts - S.lastTs) / 1000, 0.05) : 0.016;
     S.lastTs = ts;
     if (!S.paused) update(dt);
     drawFrame(dt);
-    requestAnimationFrame(loop);
+    S.animationFrameId = requestAnimationFrame(loop);
   }
 
   function update(dt) {
@@ -872,7 +882,11 @@
   function pulseScore() {
     const c = el("chipScore");
     c.classList.add("pop");
-    setTimeout(() => c.classList.remove("pop"), 130);
+    if (S.scorePulseTimer !== null) clearTimeout(S.scorePulseTimer);
+    S.scorePulseTimer = setTimeout(() => {
+      c.classList.remove("pop");
+      S.scorePulseTimer = null;
+    }, 130);
   }
 
   function burst(x, y, rgb, n) {
@@ -1332,6 +1346,22 @@
     S.lastTs = 0;
     el("veilPause").classList.add("hidden");
   }
+  function returnToExercises() {
+    S.running = false;
+    S.paused = true;
+    S.loopActive = false;
+    touch = null;
+    clearProgressionState();
+    if (S.animationFrameId !== null) cancelAnimationFrame(S.animationFrameId);
+    S.animationFrameId = null;
+    if (S.bannerId !== null) clearTimeout(S.bannerId);
+    S.bannerId = null;
+    if (S.scorePulseTimer !== null) clearTimeout(S.scorePulseTimer);
+    S.scorePulseTimer = null;
+    el("banner").classList.remove("show");
+    document.querySelectorAll("audio, video").forEach((media) => media.pause());
+    window.parent.postMessage({ source: "idil-word-race", type: "return-to-exercises" }, "*");
+  }
   function finish(reason = "manual") {
     if (S.finished) return;
     S.finished = true;
@@ -1359,6 +1389,8 @@
   el("btnPause").addEventListener("click", () => { if (S.running && !S.over) togglePause(); });
   el("btnResume").addEventListener("click", resume);
   el("btnFinish").addEventListener("click", () => finish());
+  el("btnReturnToExercisesPause").addEventListener("click", returnToExercises);
+  el("btnReturnToExercisesResult").addEventListener("click", returnToExercises);
   el("btnAgain").addEventListener("click", () => {
     clearProgressionState();
     el("veilOver").classList.add("hidden");

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useEducationProgramExerciseRunning } from "@/components/education-programs/EducationProgramExerciseChrome";
 import type { EducationProgramExerciseLaunchProps } from "@/lib/education-programs/exerciseLaunchProps";
@@ -51,6 +52,7 @@ export function WordRaceExerciseClient({
 }: {
   educationProgramLaunch?: EducationProgramExerciseLaunchProps;
 }) {
+  const router = useRouter();
   const frameRef = useRef<HTMLIFrameElement | null>(null);
   const saveInFlightRef = useRef(false);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
@@ -161,6 +163,12 @@ export function WordRaceExerciseClient({
         return;
       }
 
+      if (data.type === "return-to-exercises") {
+        setIsGameRunning(false);
+        router.push("/egzersizler");
+        return;
+      }
+
       if (data.type !== "finished") return;
       setIsGameRunning(false);
 
@@ -178,7 +186,7 @@ export function WordRaceExerciseClient({
 
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, [persistResult, pushLeaderboard]);
+  }, [persistResult, pushLeaderboard, router]);
 
   const statusText = saveStatus === "idle" ? "" : saveMessage;
 
