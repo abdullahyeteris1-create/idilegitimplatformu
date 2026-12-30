@@ -8,8 +8,11 @@ const root = process.cwd();
 const { readWordRaceGameHtml } = await import("../src/lib/word-race/wordRaceAsset.ts");
 const html = await readWordRaceGameHtml();
 assert.match(html, /CAR_SPRITES\.polis = "\/assets\/word-race\/police-v2\.png"/);
-const sprite = await readFile(path.join(root, "public/assets/word-race/police-v2.png"));
-const testHtml = html.replace("/assets/word-race/police-v2.png", `data:image/png;base64,${sprite.toString("base64")}`);
+let testHtml = html;
+for (const asset of ["tractor.png", "police-v2.png", "viper-gts.png", "red-supercar.png", "togg-t10x.png"]) {
+  const sprite = await readFile(path.join(root, "public/assets/word-race", asset));
+  testHtml = testHtml.replace(`/assets/word-race/${asset}`, `data:image/png;base64,${sprite.toString("base64")}`);
+}
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
 const screenshotDir = path.join(root, "artifacts/kelime-yarisi-police-v2");
 

@@ -70,6 +70,7 @@ const SIXTH_VEHICLE_INJECTION = `  CARS.push({ id: "new-vehicle", name: "TOGG T1
 // Orijinal T10X GLB modelinden Blender ile üretilen şeffaf yarış sprite'ı.
 const SIXTH_VEHICLE_SPRITE_INJECTION = `  CAR_SPRITES["new-vehicle"] = "/assets/word-race/togg-t10x.png";\n`;
 const VIPER_GTS_SPRITE_INJECTION = `  CAR_SPRITES.viper = "/assets/word-race/viper-gts.png";\n`;
+const RED_SUPERCAR_SPRITE_INJECTION = `  CAR_SPRITES.spor = "/assets/word-race/red-supercar.png";\n`;
 const SIX_VEHICLE_SELECTOR_STYLES = `
   .cars { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
   .cars button { min-width: 0; }
@@ -224,7 +225,7 @@ export function injectWordRaceResultBridge(html: string): string {
   const withVehicleSprites = injectBefore(
     withFinishHook,
     "  const CAR_IMG = {};",
-    `${POLICE_SPRITE_INJECTION}${VIPER_GTS_SPRITE_INJECTION}${SIXTH_VEHICLE_SPRITE_INJECTION}`,
+    `${POLICE_SPRITE_INJECTION}${RED_SUPERCAR_SPRITE_INJECTION}${VIPER_GTS_SPRITE_INJECTION}${SIXTH_VEHICLE_SPRITE_INJECTION}`,
     "vehicle sprites",
   );
   const withResponsiveCarSelector = injectBefore(

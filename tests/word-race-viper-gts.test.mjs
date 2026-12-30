@@ -11,7 +11,7 @@ assert.match(html, /CARS\.find\(\(car\) => car\.id === "viper"\)\.name = "Viper 
 assert.match(html, /CAR_SPRITES\.viper = "\/assets\/word-race\/viper-gts\.png"/);
 
 let testHtml = html;
-for (const asset of ["tractor.png", "police-v2.png", "togg-t10x.png", "viper-gts.png"]) {
+for (const asset of ["tractor.png", "police-v2.png", "togg-t10x.png", "viper-gts.png", "red-supercar.png"]) {
   const sprite = await readFile(path.join(root, "public/assets/word-race", asset));
   testHtml = testHtml.replace(`/assets/word-race/${asset}`, `data:image/png;base64,${sprite.toString("base64")}`);
 }
