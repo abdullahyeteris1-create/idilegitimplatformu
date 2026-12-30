@@ -14,10 +14,10 @@ const allowedCarIds = [...carIdRule.matchAll(/"([^"]+)"/g)].map(([, id]) => id);
 for (const id of ["tractor", "taksi", "polis", "spor", "viper", "new-vehicle"]) {
   assert.ok(allowedCarIds.includes(id), `results API ${id} aracını kabul etmeli`);
 }
-assert.match(html, /CARS\.push\(\{ id: "new-vehicle", name: "Yeni Araç", accent: "#a78bfa", speedMs: 1500 \}\)/);
-assert.match(html, /CAR_SPRITES\["new-vehicle"\] = "\/assets\/word-race\/new-vehicle-placeholder\.png"/);
+assert.match(html, /CARS\.push\(\{ id: "new-vehicle", name: "TOGG T10X", accent: "#a78bfa", speedMs: 1500 \}\)/);
+assert.match(html, /CAR_SPRITES\["new-vehicle"\] = "\/assets\/word-race\/togg-t10x\.png"/);
 let testHtml = html;
-for (const asset of ["tractor.png", "police-v2.png", "new-vehicle-placeholder.png"]) {
+for (const asset of ["tractor.png", "police-v2.png", "togg-t10x.png"]) {
   const sprite = await readFile(path.join(root, "public/assets/word-race", asset));
   testHtml = testHtml.replace(`/assets/word-race/${asset}`, `data:image/png;base64,${sprite.toString("base64")}`);
 }
@@ -29,7 +29,7 @@ const expectedCars = [
   ["polis", "Polis", 3000],
   ["spor", "Spor", 2500],
   ["viper", "Viper", 2000],
-  ["new-vehicle", "Yeni Araç", 1500],
+  ["new-vehicle", "TOGG T10X", 1500],
 ];
 
 test("altıncı araç 1500 ms ile seçilebilir ve tüm araç kartları ekranlara sığar", async () => {
@@ -55,7 +55,7 @@ test("altıncı araç 1500 ms ile seçilebilir ve tüm araç kartları ekranlara
     assert.equal(await page.locator("#segCar button").count(), 6);
     await page.locator("#segCar button").nth(5).click();
     await page.waitForFunction(() => window.__game.getSelectedCarModel().id === "new-vehicle");
-    assert.match(await page.locator("#segCar button").nth(5).innerText(), /Yeni Araç/);
+    assert.match(await page.locator("#segCar button").nth(5).innerText(), /TOGG T10X/);
     assert.match(await page.locator("#segCar button").nth(5).innerText(), /1500 ms/);
 
     const layouts = [
@@ -92,7 +92,10 @@ test("altıncı araç 1500 ms ile seçilebilir ve tüm araç kartları ekranlara
     }
 
     await page.evaluate(() => window.__game.startGame(1));
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.waitForFunction(() => window.__game.S.running && window.__game.S.car.id === "new-vehicle");
+    await page.waitForTimeout(180);
+    await page.screenshot({ path: path.join(screenshotDir, "race-togg-t10x.png"), fullPage: true });
     const race = await page.evaluate(() => ({
       id: window.__game.S.car.id,
       speedMs: window.__game.S.car.speedMs,
