@@ -73,6 +73,50 @@ const SIXTH_VEHICLE_INJECTION = `  CARS.push({ id: "new-vehicle", name: "TOGG T1
 const SIXTH_VEHICLE_SPRITE_INJECTION = `  CAR_SPRITES["new-vehicle"] = "/assets/word-race/togg-t10x.png";\n`;
 const VIPER_GTS_SPRITE_INJECTION = `  CAR_SPRITES.viper = "/assets/word-race/viper-gts.png";\n`;
 const RED_SUPERCAR_SPRITE_INJECTION = `  CAR_SPRITES.spor = "/assets/word-race/red-supercar.png";\n`;
+
+const SHOWROOM_MARKUP = `
+      <section class="wrs-gallery" id="wrsGallery" data-state="loading" data-active-model-count="0" aria-label="3D araç galerisi">
+        <div class="wrs-gallery-top">
+          <div class="wrs-gallery-label">3D showroom</div>
+          <div class="wrs-gallery-count" id="wrsGalleryCount"><strong>01</strong> / 06</div>
+        </div>
+        <div class="wrs-stage" id="wrsStage" aria-label="Aracı döndürmek için fareyle veya dokunarak sürükleyin">
+          <div class="wrs-stage-light" aria-hidden="true"></div>
+          <div class="wrs-platform-halo" aria-hidden="true"></div>
+          <div id="wrsThreeCanvas" aria-hidden="true"></div>
+          <img id="wrsFallbackImage" alt="" />
+          <div class="wrs-stage-status" id="wrsStageStatus" role="status">ORİJİNAL GLB · YÜKLENİYOR</div>
+          <div class="wrs-drag-hint" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M8 11V5a1.5 1.5 0 0 1 3 0v5-2a1.5 1.5 0 0 1 3 0v2-1a1.5 1.5 0 0 1 3 0v2-1a1.5 1.5 0 0 1 3 0v5a8 8 0 0 1-8 8h-1.3A7 7 0 0 1 5.8 20L2.5 16.5a1.6 1.6 0 0 1 2.3-2.2L8 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            SÜRÜKLE · 360° GÖRÜNÜM
+          </div>
+        </div>
+        <div class="wrs-specs" aria-live="polite">
+          <div class="wrs-spec">
+            <span class="wrs-spec-label">Seçili araç</span>
+            <strong id="wrsVehicleName">Traktör</strong>
+          </div>
+          <div class="wrs-spec">
+            <span class="wrs-spec-label">Hız aralığı</span>
+            <strong id="wrsSpeedValue">5000 ms</strong>
+          </div>
+          <div class="wrs-spec">
+            <div class="wrs-difficulty-row">
+              <span class="wrs-spec-label">Görsel ayırt etme</span>
+              <span id="wrsDifficultyValue">Kolay · 1/5</span>
+            </div>
+            <div class="wrs-difficulty-meter" id="wrsDifficultyMeter" aria-label="Kolay, 1 üzerinden 5"></div>
+          </div>
+        </div>
+      </section>
+`;
+
+const SHOWROOM_HEAD_ASSETS = `
+<link rel="stylesheet" href="/assets/word-race/showroom/showroom.css" />
+<script type="importmap">{"imports":{"three":"/assets/word-race/showroom/vendor/three.module.js"}}</script>
+`;
+
+const SHOWROOM_SCRIPT_TAG = `<script type="module" src="/assets/word-race/showroom/showroom.js"></script>\n`;
 const SIX_VEHICLE_SELECTOR_STYLES = `
   .cars { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
   .cars button { min-width: 0; }
@@ -236,8 +280,16 @@ export function injectWordRaceResultBridge(html: string): string {
     SIX_VEHICLE_SELECTOR_STYLES,
     "six vehicle selector styles",
   );
+  const withShowroomMarkup = injectBefore(
+    withResponsiveCarSelector,
+    '      <div class="legend">',
+    SHOWROOM_MARKUP,
+    "3D showroom markup",
+  );
+  const withShowroomAssets = injectBefore(withShowroomMarkup, "</head>", SHOWROOM_HEAD_ASSETS, "3D showroom styles and import map");
+  const withLeaderboard = injectBefore(withShowroomAssets, LEADERBOARD_ANCHOR, LEADERBOARD_BLOCK, "leaderboard");
 
-  return injectBefore(withResponsiveCarSelector, LEADERBOARD_ANCHOR, LEADERBOARD_BLOCK, "leaderboard");
+  return injectBefore(withLeaderboard, "</body>", SHOWROOM_SCRIPT_TAG, "lazy GLB showroom module");
 }
 
 export async function readWordRaceHtml(): Promise<string> {
