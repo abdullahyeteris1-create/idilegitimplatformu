@@ -65,9 +65,11 @@ const FINISH_HOOK = `
     } catch (__idilError) {}`;
 
 const POLICE_SPRITE_INJECTION = `  CAR_SPRITES.polis = "/assets/word-race/police-v2.png";\n`;
+const VIPER_GTS_NAME_INJECTION = `  CARS.find((car) => car.id === "viper").name = "Viper GTS";\n`;
 const SIXTH_VEHICLE_INJECTION = `  CARS.push({ id: "new-vehicle", name: "TOGG T10X", accent: "#a78bfa", speedMs: 1500 });\n`;
 // Orijinal T10X GLB modelinden Blender ile üretilen şeffaf yarış sprite'ı.
 const SIXTH_VEHICLE_SPRITE_INJECTION = `  CAR_SPRITES["new-vehicle"] = "/assets/word-race/togg-t10x.png";\n`;
+const VIPER_GTS_SPRITE_INJECTION = `  CAR_SPRITES.viper = "/assets/word-race/viper-gts.png";\n`;
 const SIX_VEHICLE_SELECTOR_STYLES = `
   .cars { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
   .cars button { min-width: 0; }
@@ -214,15 +216,15 @@ export function injectWordRaceResultBridge(html: string): string {
   const withSixthCar = injectBefore(
     html,
     "  const SPEED_LEVELS = CARS.map(",
-    SIXTH_VEHICLE_INJECTION,
-    "sixth vehicle model",
+    `${VIPER_GTS_NAME_INJECTION}${SIXTH_VEHICLE_INJECTION}`,
+    "Viper GTS and sixth vehicle models",
   );
   const withStartHook = injectAfter(withSixthCar, START_ANCHOR, START_HOOK, "startGame");
   const withFinishHook = injectAfter(withStartHook, FINISH_ANCHOR, FINISH_HOOK, "finish");
   const withVehicleSprites = injectBefore(
     withFinishHook,
     "  const CAR_IMG = {};",
-    `${POLICE_SPRITE_INJECTION}${SIXTH_VEHICLE_SPRITE_INJECTION}`,
+    `${POLICE_SPRITE_INJECTION}${VIPER_GTS_SPRITE_INJECTION}${SIXTH_VEHICLE_SPRITE_INJECTION}`,
     "vehicle sprites",
   );
   const withResponsiveCarSelector = injectBefore(

@@ -30,7 +30,7 @@ test("GLB’den render edilen Polis sprite’ı 3000 ms ile seçime ve yarışa 
       ["taksi", "Taksi", 4000],
       ["polis", "Polis", 3000],
       ["spor", "Spor", 2500],
-      ["viper", "Viper", 2000],
+      ["viper", "Viper GTS", 2000],
       ["new-vehicle", "TOGG T10X", 1500],
     ]);
     assert.deepEqual(fleet.spriteSize, [1014, 1891]);
