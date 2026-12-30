@@ -202,8 +202,8 @@ test("results API detay semasi koprünün gonderdigi TUM alanlari kabul eder", a
     assert.ok(schemaBlock.includes(`${field}:`), `sema ${field} icermeli`);
   }
 
-  // Prototipte gercekten var olan araclar ve 10 yanlis siniri.
-  assert.match(schemaBlock, /"spor", "viper", "taksi", "polis", "minivan"/);
+  // Guncel araclar ve eski minivan kayitlari allowlist'te kalmali.
+  assert.match(schemaBlock, /"tractor", "taksi", "polis", "spor", "viper", "new-vehicle", "minivan"/);
   assert.match(schemaBlock, /maxWrong: \{ type: "integer", min: 10, max: 10 \}/);
 });
 

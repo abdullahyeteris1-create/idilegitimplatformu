@@ -76,7 +76,11 @@ const DETAIL_SCHEMAS: Record<string, Record<string, DetailRule>> = {
     reachedSpeedMs: { type: "integer", min: 1_000, max: 5_000 },
     startingLevel: { type: "integer", min: 1, max: 5 },
     startingSpeedMs: { type: "integer", min: 1_000, max: 5_000 },
-    carId: { type: "string", values: ["spor", "viper", "taksi", "polis", "minivan"] },
+    carId: {
+      type: "string",
+      // minivan eski kayitlar icin tutulur; yeni Kelime Yarisi araclari da allowlist'te olmali.
+      values: ["tractor", "taksi", "polis", "spor", "viper", "new-vehicle", "minivan"],
+    },
     completionReason: { type: "string", values: ["wrong_limit", "all_levels_completed", "user_exit"] },
     completedSpeedTiers: { type: "integer", min: 0, max: 7 },
     maxWrong: { type: "integer", min: 10, max: 10 },

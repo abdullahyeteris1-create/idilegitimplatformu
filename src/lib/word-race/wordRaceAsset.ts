@@ -65,6 +65,17 @@ const FINISH_HOOK = `
     } catch (__idilError) {}`;
 
 const POLICE_SPRITE_INJECTION = `  CAR_SPRITES.polis = "/assets/word-race/police-v2.png";\n`;
+const SIXTH_VEHICLE_INJECTION = `  CARS.push({ id: "new-vehicle", name: "Yeni Araç", accent: "#a78bfa", speedMs: 1500 });\n`;
+// GLB'den sprite hazır olduğunda sadece bu placeholder sprite yolunu değiştir.
+const SIXTH_VEHICLE_SPRITE_INJECTION = `  CAR_SPRITES["new-vehicle"] = "/assets/word-race/new-vehicle-placeholder.png";\n`;
+const SIX_VEHICLE_SELECTOR_STYLES = `
+  .cars { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  .cars button { min-width: 0; }
+  .cars span { justify-content: center; width: 100%; min-width: 0; line-height: 1.2; flex-wrap: wrap; }
+  @media (max-width: 680px) {
+    .cars { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  }
+`;
 
 // Liderlik tablosu prototipin KENDI sonuc ekranina (#veilOver .sheet) eklenir
 // ama prototip dosyasi degistirilmez: asagidaki blok </body> oncesine eklenen
@@ -200,16 +211,28 @@ function injectBefore(html: string, anchor: string, block: string, label: string
  * Girdi degistirilmez; donen string yalnizca EKLENMIS bloklar icerir.
  */
 export function injectWordRaceResultBridge(html: string): string {
-  const withStartHook = injectAfter(html, START_ANCHOR, START_HOOK, "startGame");
+  const withSixthCar = injectBefore(
+    html,
+    "  const SPEED_LEVELS = CARS.map(",
+    SIXTH_VEHICLE_INJECTION,
+    "sixth vehicle model",
+  );
+  const withStartHook = injectAfter(withSixthCar, START_ANCHOR, START_HOOK, "startGame");
   const withFinishHook = injectAfter(withStartHook, FINISH_ANCHOR, FINISH_HOOK, "finish");
-  const withPoliceSprite = injectBefore(
+  const withVehicleSprites = injectBefore(
     withFinishHook,
     "  const CAR_IMG = {};",
-    POLICE_SPRITE_INJECTION,
-    "police sprite",
+    `${POLICE_SPRITE_INJECTION}${SIXTH_VEHICLE_SPRITE_INJECTION}`,
+    "vehicle sprites",
+  );
+  const withResponsiveCarSelector = injectBefore(
+    withVehicleSprites,
+    "</style>",
+    SIX_VEHICLE_SELECTOR_STYLES,
+    "six vehicle selector styles",
   );
 
-  return injectBefore(withPoliceSprite, LEADERBOARD_ANCHOR, LEADERBOARD_BLOCK, "leaderboard");
+  return injectBefore(withResponsiveCarSelector, LEADERBOARD_ANCHOR, LEADERBOARD_BLOCK, "leaderboard");
 }
 
 export async function readWordRaceHtml(): Promise<string> {
