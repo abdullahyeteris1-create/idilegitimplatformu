@@ -1,0 +1,9 @@
+import type { Mode, Settings } from '../../types';
+export const levels=[[6,6,2,4,30],[8,6,3,5,30],[10,8,3,7,35],[12,8,4,8,35],[12,10,5,10,40],[14,10,5,12,40],[16,10,6,13,45],[18,12,7,15,45],[20,14,8,18,50],[24,15,10,22,50]];
+export const defaults:Settings={mode:'count',category:'mixed-text',level:1,autoLevel:true,rounds:10,timed:true,seconds:0,lives:3,practice:false,sound:true,music:false,theme:'gold',font:'standard',showCount:true,answer:'choices',doubleMethod:'count',memorySeconds:8,memoryAdvanced:false,memoryRegions:false,seed:'',modeLimits:{count:{seconds:0,min:0,max:0},mark:{seconds:0,min:0,max:0},odd:{seconds:0,min:1,max:1},double:{seconds:0,min:0,max:0},memory:{seconds:0,min:0,max:0}}};
+export function advance(level:number,success:boolean,streak:number,failures:number,auto:boolean){const s=success?streak+1:0,f=success?0:failures+1;return {level:auto?Math.max(1,Math.min(10,level+(s>=3?1:f>=2?-1:0))):level,streak:s>=3?0:s,failures:f>=2?0:f};}
+export function budget(settings:Settings,level:number){return settings.practice||!settings.timed?0:settings.seconds||settings.modeLimits[settings.mode].seconds||levels[level-1][4];}
+export function memoryDuration(settings:Settings,level:number){return Math.max(3,settings.memorySeconds-(settings.memoryAdvanced?Math.floor((level-1)/3):0));}
+export const isMarking=(settings:Pick<Settings,'mode'|'doubleMethod'>)=>settings.mode==='mark'||settings.mode==='odd'||(settings.mode==='double'&&settings.doubleMethod==='mark');
+export const hasTwoTargets=(settings:Pick<Settings,'mode'|'memoryAdvanced'>,level:number)=>settings.mode==='double'||(settings.mode==='memory'&&settings.memoryAdvanced&&level>=5);
+export const modeName=(mode:Mode)=>({count:'Kaç Tane Var?',mark:'Bul ve İşaretle',odd:'Tek Farklıyı Yakala',double:'Çift Hedef',memory:'Hafıza Dedektifi'})[mode];

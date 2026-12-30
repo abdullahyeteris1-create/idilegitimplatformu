@@ -15,6 +15,7 @@ export type ExerciseType =
   | "card-matching"
   | "visual-puzzle"
   | "parca-dedektifi"
+  | "dikkat-dedektifi"
   | "eye-brain"
   | "word-guess"
   | "catch-same"

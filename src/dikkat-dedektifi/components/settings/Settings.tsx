@@ -1,0 +1,27 @@
+import type { Settings as Config } from '../../types';
+import { categories, modes } from '../../game/categories';
+import { modeName } from '../../game/difficulty';
+import { Maximize, SlidersHorizontal, X } from 'lucide-react';
+import { fullscreen } from '../../services/display';
+import { themeCatalog } from '../../themes';
+export const themes=themeCatalog.map(t=>[t.id,t.name]);
+export function SettingsPanel({settings:s,onChange,onClose}:{settings:Config;onChange:(s:Config)=>void;onClose:()=>void}){
+ const set=<K extends keyof Config>(key:K,value:Config[K])=>onChange({...s,[key]:value});
+ const toggle=(key:'autoLevel'|'timed'|'practice'|'sound'|'music'|'showCount'|'memoryAdvanced'|'memoryRegions',label:string,help?:string)=><label className="toggle-row"><span>{label}{help&&<small>{help}</small>}</span><input type="checkbox" checked={s[key]} onChange={e=>set(key,e.target.checked)}/></label>;
+ return <div className="modal-backdrop"><section className="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title"><header><div><span className="eyebrow">KENDİ GÖREVİNİ TASARLA</span><h2 id="settings-title"><SlidersHorizontal size={23}/> Oyun Ayarları</h2></div><button className="icon-button" aria-label="Ayarları kapat" onClick={onClose}><X/></button></header><div className="settings-grid">
+ <label>Oyun modu<select value={s.mode} onChange={e=>set('mode',e.target.value as Config['mode'])}>{modes.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
+ <label>Kategori<select value={s.category} onChange={e=>set('category',e.target.value)}><option value="mixed">Karışık Kategori</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+ <label>Başlangıç seviyesi<select value={s.level} onChange={e=>set('level',+e.target.value)}>{Array.from({length:10},(_,i)=><option key={i+1}>{i+1}</option>)}</select></label>
+ <label>Görev uzunluğu<select value={s.rounds} onChange={e=>set('rounds',+e.target.value)}>{[5,10,15,20,0].map(n=><option value={n} key={n}>{n?`${n} tur`:'Sonsuz oyun'}</option>)}</select></label>
+ <label>Can sayısı<select value={s.lives} onChange={e=>set('lives',+e.target.value as 1|3)}><option value="3">3 can</option><option value="1">Tek şans</option></select></label>
+ <label>Özel cevap süresi (sn)<input type="number" min="0" max="300" value={s.seconds} onChange={e=>set('seconds',Math.max(0,Math.min(300,+e.target.value)))}/><small>0 = moda ve seviyeye göre otomatik</small></label>
+ <label>Cevaplama yöntemi<select value={s.answer} onChange={e=>set('answer',e.target.value as Config['answer'])}><option value="choices">Dört seçenek</option><option value="keypad">Sayısal tuş takımı</option></select></label>
+ <label>Çift Hedef yöntemi<select value={s.doubleMethod} onChange={e=>set('doubleMethod',e.target.value as Config['doubleMethod'])}><option value="count">İki hedefi say</option><option value="mark">İki hedefi işaretle</option></select></label>
+ <label>Hafıza gösterim süresi<select value={s.memorySeconds} onChange={e=>set('memorySeconds',+e.target.value)}>{[5,8,10].map(n=><option key={n} value={n}>{n} saniye</option>)}</select></label>
+ <label>Font<select aria-label="Font" value={s.font} onChange={e=>set('font',e.target.value as Config['font'])}><option value="standard">Standart · Nunito Sans</option><option value="rounded">Yuvarlak · Nunito</option><option value="mono">Monospace · Roboto Mono</option></select></label>
+ <label>Tema<select aria-label="Tema" value={s.theme} onChange={e=>set('theme',e.target.value)}>{themes.map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
+ <label>Ortak seed (isteğe bağlı)<input value={s.seed} maxLength={80} placeholder="Boş bırak: her oyunda yeni görev" onChange={e=>set('seed',e.target.value)}/></label>
+ </div><div className="settings-toggles">{toggle('autoLevel','Otomatik seviye','3 başarılı turda yüksel, 2 başarısız turda bir adım geri.')}{toggle('timed','Süreli oyun')}{toggle('practice','Antrenman modu','Can ve süre baskısı olmadan tekrar dene.')}{toggle('showCount','Toplam hedef sayısını göster')}{toggle('sound','Ses efektleri')}{toggle('music','Arka plan müziği','Çok hafif, yerel olarak üretilen özgün ambiyans.')}{toggle('memoryAdvanced','İleri hafıza','5. seviyeden sonra iki hedef; gösterim süresi kısalır.')}{toggle('memoryRegions','Hafızada bölge sorusu','7. seviyeden sonra hedeflerin bulunduğu bölgeleri de seç.')}</div>
+ <details><summary>Modlara özel süre ve hedef aralıkları</summary><p className="muted">0 = seviye varsayılanı. Tek Farklıyı Yakala her zaman 1 hedef içerir.</p><div className="mode-limits">{modes.map(m=><fieldset key={m.id}><legend>{modeName(m.id)}</legend>{(['seconds','min','max'] as const).map((key,i)=><label key={key}>{['Süre (sn)','En az hedef','En çok hedef'][i]}<input aria-label={`${m.name} ${key}`} type="number" min="0" max={key==='seconds'?300:22} disabled={m.id==='odd'&&key!=='seconds'} value={s.modeLimits[m.id][key]} onChange={e=>set('modeLimits',{...s.modeLimits,[m.id]:{...s.modeLimits[m.id],[key]:Math.max(0,Math.min(key==='seconds'?300:22,+e.target.value))}})}/></label>)}</fieldset>)}</div></details>
+ <footer><span>Ayarların bu tarayıcıda saklanır.</span><button className="text-button" disabled={!document.fullscreenEnabled} onClick={()=>void fullscreen()}><Maximize size={16}/> Tam ekran</button><button className="primary" onClick={onClose}>Hazırım, kaydet</button></footer></section></div>;
+}

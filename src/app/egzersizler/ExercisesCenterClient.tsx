@@ -13,6 +13,7 @@ type ExerciseCard = {
   icon: string;
   image: string;
   tags: string[];
+  premium?: boolean;
 };
 
 type ExerciseGroup = {
@@ -161,6 +162,15 @@ const EXERCISE_GROUPS: ExerciseGroup[] = [
         icon: "KG",
         image: "/exercise-visuals/exercises/square-vision.svg",
         tags: ["Görme Alanı", "Odak"],
+      },
+      {
+        title: "Dikkat Dedektifi",
+        description: "BeÅŸ oyun modunda karakter tablolarÄ±nÄ± tara, hedefleri bul ve dikkat becerilerini geliÅŸtir.",
+        href: "/egzersizler/dikkat-dedektifi",
+        icon: "DD",
+        image: "/dikkat-dedektifi/art/hero-gold.svg",
+        tags: ["GÃ¶rsel Dikkat", "5 Oyun Modu"],
+        premium: true,
       },
     ],
   },
@@ -609,6 +619,30 @@ function resolveGroupId(value: string | null): string {
   return DEFAULT_GROUP_ID;
 }
 
+function PremiumDetectiveCard({ exercise }: { exercise: ExerciseCard }) {
+  return (
+    <article className="group relative flex min-h-[300px] flex-col overflow-hidden rounded-[26px] border border-amber-300/25 bg-[#172c35] text-[#fff0d5] shadow-xl shadow-slate-950/20 transition duration-200 hover:-translate-y-1 hover:shadow-2xl sm:col-span-2 xl:col-span-2">
+      <div className="relative h-[142px] overflow-hidden border-b border-amber-200/10 bg-[radial-gradient(ellipse_at_72%_42%,#4a3540,#172c35_72%)]">
+        <div className="absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r from-amber-300 via-orange-400 to-emerald-400" />
+        <Image src={exercise.image} alt="" fill sizes="(min-width: 1280px) 50vw, 100vw" className="object-contain object-right p-2 opacity-90" />
+        <span className="absolute left-4 top-4 z-10 rounded-full border border-amber-200/25 bg-slate-950/40 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-amber-200">KeÅŸif Serisi</span>
+      </div>
+      <div className="flex flex-1 flex-col p-5 md:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-amber-200/20 bg-amber-300/10 px-2 text-[11px] font-bold text-amber-100">DD</span>
+          <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-slate-200">GÃ¶rsel Dikkat</span>
+        </div>
+        <h4 className="mt-2.5 text-[24px] font-extrabold tracking-tight text-white">Dikkat Dedektifi</h4>
+        <p className="mt-1.5 text-sm leading-6 text-slate-300">BeÅŸ oyun modunda karakter tablolarÄ±nÄ± tara, hedefleri bul ve dikkat becerilerini geliÅŸtir.</p>
+        <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-semibold text-slate-300">
+          {["KaÃ§ tane?", "Bul ve iÅŸaretle", "Tek farklÄ±", "Ã‡ift hedef", "HafÄ±za"].map((mode) => <span key={mode} className="rounded-lg bg-white/5 px-2.5 py-1.5">{mode}</span>)}
+        </div>
+        <Link href={exercise.href} className="mt-4 inline-flex min-h-[46px] w-full items-center justify-center rounded-xl bg-gradient-to-r from-amber-300 to-orange-400 px-4 py-2 text-sm font-extrabold text-slate-950 shadow-lg shadow-amber-950/20 transition hover:brightness-105 active:scale-[0.98]">Oyuna BaÅŸla</Link>
+      </div>
+    </article>
+  );
+}
+
 export function ExercisesCenterClient() {
   const router = useRouter();
   const pathname = usePathname();
@@ -707,7 +741,7 @@ export function ExercisesCenterClient() {
         </div>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-          {activeGroup.exercises.map((exercise, index) => (
+          {activeGroup.exercises.map((exercise, index) => exercise.premium ? <PremiumDetectiveCard key={exercise.href} exercise={exercise} /> : (
             <article
               key={exercise.href}
               className={`group flex min-h-[220px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md ${activeTheme.cardHover}`}

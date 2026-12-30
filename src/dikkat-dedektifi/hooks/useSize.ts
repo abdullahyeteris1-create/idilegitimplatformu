@@ -1,0 +1,2 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+export function useSize(){const ref=useRef<HTMLDivElement>(null);const [size,setSize]=useState({width:0,height:0});useLayoutEffect(()=>{const e=ref.current;if(!e)return;const observer=new ResizeObserver(([entry])=>{const {width,height}=entry.contentRect;setSize({width:Math.floor(width),height:Math.floor(height)});});observer.observe(e);return ()=>observer.disconnect();},[]);return {ref,...size};}

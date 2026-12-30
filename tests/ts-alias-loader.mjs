@@ -28,7 +28,15 @@ export async function resolve(specifier, context, nextResolve) {
       try {
         return await nextResolve(`${specifier}.tsx`, context);
       } catch {
-        // Fall through to Node's default resolver so non-TS relatives still work.
+        try {
+          return await nextResolve(`${specifier}/index.ts`, context);
+        } catch {
+          try {
+            return await nextResolve(`${specifier}/index.tsx`, context);
+          } catch {
+            // Fall through to Node's default resolver so non-TS relatives still work.
+          }
+        }
       }
     }
   }

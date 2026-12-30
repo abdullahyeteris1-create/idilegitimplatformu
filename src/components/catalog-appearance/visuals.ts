@@ -33,6 +33,7 @@ export const exerciseCovers: Record<string, string> = {
   "anlik-goruntu": "/catalog-appearance/anlik-goruntu.webp",
   "saray-dedektifi": "/catalog-appearance/saray-dedektifi.webp",
   "parca-dedektifi": "/catalog-appearance/parca-dedektifi.webp",
+  "dikkat-dedektifi": "/catalog-appearance/exercise-32.webp",
   "dikkat-labirenti": "/catalog-appearance/dikkat-labirenti.webp",
   "kayip-nesne": "/catalog-appearance/kayip-nesne.webp",
   "okuma-hizi-testi": "/catalog-appearance/okuma-hizi-testi.webp",

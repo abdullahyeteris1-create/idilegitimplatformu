@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  turbopack: {
+    root: process.cwd(),
+  },
   // Kelime Yarisi ve Hafiza Yarisi HTML'leri calisma aninda diskten okunuyor;
   // dosyalar `public/` altinda olmadigi icin serverless bundle'a acikca dahil
   // edilmeli (aksi halde local calisir, Vercel'de 500 doner).

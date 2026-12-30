@@ -11,6 +11,7 @@ export type PreviewExerciseCard = {
   description: string;
   tags: string[];
   image?: string;
+  premium?: boolean;
 };
 
 export type PreviewExerciseGroup = {
@@ -47,7 +48,7 @@ const CATEGORY_DESCRIPTIONS: Record<string, string> = {
 
 export const CATEGORY_EXERCISE_SLUGS: Record<string, string[]> = {
   eye: ["goz-beyin", "goz-kaslari", "13-nokta-emoji-takip", "buyuyen-sekiller-altigen"],
-  attention: ["takistoskop", "anlik-goruntu", "benzer-kelimeler", "kelime-bulma", "goz-egzersizleri-kolonlar", "kare-gorme-alani", "saray-dedektifi"],
+  attention: ["takistoskop", "anlik-goruntu", "benzer-kelimeler", "kelime-bulma", "goz-egzersizleri-kolonlar", "kare-gorme-alani", "saray-dedektifi", "dikkat-dedektifi"],
 
   fluency: ["blok-okuma", "golgeleme", "odakli-okuma", "gruplama-calismasi"],
   focus: ["cift-tarafli-odak", "harf-rakam-sayma", "ayni-olani-yakala", "sayi-tablosu"],
@@ -100,13 +101,16 @@ const EXERCISE_CARD_TEXT: Record<string, { description: string; tags: string[] }
   "moda-hafizasi": { description: "Karakterin kıyafet, çanta, ayakkabı ve aksesuar renklerini hatırla ve yeniden giydir.", tags: ["Hafıza", "Akıl ve Zeka"] },
   "saray-dedektifi": { description: "Kısa süre görünen saray dosyasını oku, ayrıntıları hatırla ve soruları yanıtla.", tags: ["Algı", "Dikkat"] },
   "anlik-goruntu": { description: "Bir anlığına beliren kelimeyi tek bakışta algıla ve dört seçenek arasından bul.", tags: ["Algı", "Hız"] },
+  "dikkat-dedektifi": { description: "Be\u015F oyun modunda karakter tablolar\u0131n\u0131 tara; hedefleri say, bul ve e\u015Fle\u015Ftir.", tags: ["G\u00F6rsel Dikkat", "5 Oyun Modu"] },
 };
 
 const EXERCISE_CARD_IMAGE: Record<string, string> = {
   "parca-dedektifi": "/exercise-visuals/exercises/parca-dedektifi.svg",
+  "dikkat-dedektifi": "/dikkat-dedektifi/art/hero-gold.svg",
 };
 
 const FALLBACK_ROUTE_BY_SLUG: Record<string, { title: string; route: string }> = {
+  "dikkat-dedektifi": { title: "Dikkat Dedektifi", route: "/egzersizler/dikkat-dedektifi" },
   "sayi-tablosu": { title: "Sayı Tablosu", route: "/egzersizler/sayi-tablosu" },
   "yeni-karti-bul": { title: "Yeni Kartı Bul", route: "/egzersizler/yeni-karti-bul" },
   "hafiza-yarisi": { title: "Hafıza Yarışı", route: "/egzersizler/hafiza-yarisi" },
@@ -134,7 +138,7 @@ function buildExerciseCard(slug: string): PreviewExerciseCard | null {
     return null;
   }
 
-  return { slug, title, href, description: text.description, tags: text.tags, image: EXERCISE_CARD_IMAGE[slug] };
+  return { slug, title, href, description: text.description, tags: text.tags, image: EXERCISE_CARD_IMAGE[slug], premium: slug === "dikkat-dedektifi" };
 }
 
 export const PREVIEW_EXERCISE_GROUPS: PreviewExerciseGroup[] = panelCategories.map((category) => {

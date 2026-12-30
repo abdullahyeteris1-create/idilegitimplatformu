@@ -221,6 +221,7 @@ const EXERCISE_TYPE_META: Record<ExerciseType, { categoryId: string; route: stri
   "card-matching": { categoryId: "memory", route: "/egzersizler/kart-eslestirme" },
   "visual-puzzle": { categoryId: "word-games", route: "/egzersizler/gorsel-puzzle" },
   "parca-dedektifi": { categoryId: "attention", route: "/egzersizler/parca-dedektifi" },
+  "dikkat-dedektifi": { categoryId: "attention", route: "/egzersizler/dikkat-dedektifi" },
   "eye-brain": { categoryId: "eye", route: "/egzersizler/goz-beyin" },
   "word-guess": { categoryId: "word-games", route: "/egzersizler/kelime-tahmin" },
   "catch-same": { categoryId: "focus", route: "/egzersizler/ayni-olani-yakala" },
@@ -419,6 +420,7 @@ const ACCURACY_METRIC_TYPES = new Set<ExerciseType>([
   "color-match",
   "similar-words",
   "tachistoscope",
+  "dikkat-dedektifi",
 ]);
 const COMPLETION_METRIC_TYPES = new Set<ExerciseType>([
   "shadow-reading",

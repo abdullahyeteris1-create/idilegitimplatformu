@@ -22,9 +22,15 @@ export function MobileStudentNavigation({ showArena }: { showArena?: boolean }) 
   return <details className="appearance-mobile-nav"><summary aria-label="Öğrenci menüsünü aç">☰</summary><StudentLinks showArena={showArena} /></details>;
 }
 export function GameCovers({ group, style }: { group: PreviewExerciseGroup; style: "store-game" | "studio-game" | "mission-game" }) {
-  return <>{group.exercises.map(exercise => <Link href={exercise.href} prefetch={false} key={exercise.slug} className={style} aria-label={`${exercise.title} · Çalışmaya başla`} data-exercise-slug={exercise.slug}>
-    <div className="art"><Art src={exerciseCovers[exercise.slug]} alt={`${exercise.title} kapak illüstrasyonu`} /><span className="play" aria-hidden="true">▶</span></div>
-    <div className="game-copy"><span className="game-overline">{group.title}</span><h3>{exercise.title}</h3><span className="game-action">Çalışmaya başla <span aria-hidden="true">↗</span></span></div>
+  const modes = ["Ka\u00E7 tane?", "Bul ve i\u015Faretle", "Tek farkl\u0131", "\u00C7ift hedef", "Haf\u0131za"];
+  return <>{group.exercises.map(exercise => <Link href={exercise.href} prefetch={false} key={exercise.slug} className={style + (exercise.premium ? " store-detective" : "")} aria-label={exercise.title + " Â· " + (exercise.premium ? "Oyuna ba\u015Fla" : "\u00C7al\u0131\u015Fmaya ba\u015Fla")} data-exercise-slug={exercise.slug}>
+    {exercise.premium ? <>
+      <div className="art detective-art"><Art src={exercise.image ?? exerciseCovers[exercise.slug]} alt="Dikkat Dedektifi keşif dünyaları" /><span className="detective-flag">Ke\u015Fif Serisi</span></div>
+      <div className="game-copy"><span className="game-overline">G\u00D6RSEL D\u0130KKAT</span><h3>{exercise.title}</h3><p>{exercise.description}</p><div className="detective-modes">{modes.map(mode => <span key={mode}>{mode}</span>)}</div><span className="game-action">Oyuna Ba\u015Fla <span aria-hidden="true">â†—</span></span></div>
+    </> : <>
+      <div className="art"><Art src={exercise.image ?? exerciseCovers[exercise.slug]} alt={exercise.title + " kapak illüstrasyonu"} /><span className="play" aria-hidden="true">â–¶</span></div>
+      <div className="game-copy"><span className="game-overline">{group.title}</span><h3>{exercise.title}</h3><span className="game-action">Çalışmaya başla <span aria-hidden="true">â†—</span></span></div>
+    </>}
   </Link>)}</>;
 }
 export function JumpButton({ children }: { children: ReactNode }) { return <button type="button" onClick={() => document.getElementById("catalog-tasks")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>{children}</button>; }
