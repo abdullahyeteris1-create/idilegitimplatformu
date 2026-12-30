@@ -48,10 +48,10 @@ const CATEGORY_DESCRIPTIONS: Record<string, string> = {
 
 export const CATEGORY_EXERCISE_SLUGS: Record<string, string[]> = {
   eye: ["goz-beyin", "goz-kaslari", "13-nokta-emoji-takip", "buyuyen-sekiller-altigen"],
-  attention: ["takistoskop", "anlik-goruntu", "benzer-kelimeler", "kelime-bulma", "goz-egzersizleri-kolonlar", "kare-gorme-alani", "saray-dedektifi", "dikkat-dedektifi"],
+  attention: ["takistoskop", "anlik-goruntu", "benzer-kelimeler", "kelime-bulma", "goz-egzersizleri-kolonlar", "kare-gorme-alani", "saray-dedektifi"],
 
   fluency: ["blok-okuma", "golgeleme", "odakli-okuma", "gruplama-calismasi"],
-  focus: ["cift-tarafli-odak", "harf-rakam-sayma", "ayni-olani-yakala", "sayi-tablosu"],
+  focus: ["cift-tarafli-odak", "harf-rakam-sayma", "ayni-olani-yakala", "sayi-tablosu", "dikkat-dedektifi"],
   "brain-exercises": ["renk-uyumu", "yeni-karti-bul"],
   "word-games": ["kelime-tahmin", "adam-asmaca", "gorsel-puzzle", "parca-dedektifi", "dikkat-labirenti", "kelime-yarisi", "hafiza-yarisi", "tatli-dukkani", "kayip-nesne", "moda-hafizasi"],
   assessment: ["anlama-testi", "okuma-hizi-testi", "bir-dakika-sesli-okuma", "hecele-dinle-oku", "dinle-sen-oku", "duygulu-okuma"],

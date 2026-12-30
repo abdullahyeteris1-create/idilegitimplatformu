@@ -15,7 +15,7 @@ try {
   await page.route("**/api/student/results", (route) => route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ result: { id: "preview-result", studentId: "student-dikkat-preview", exerciseType: "dikkat-dedektifi", exerciseTitle: "Dikkat Dedektifi", score: 0, successRate: 0, correctCount: 0, wrongCount: 0, durationSeconds: 0, date: new Date().toISOString() } }) }));
   await page.addInitScript(() => localStorage.setItem("idil-current-student", JSON.stringify({ id: "student-dikkat-preview", name: "Önizleme Öğrencisi" })));
 
-  await page.goto("http://localhost:3000/egzersizler?category=attention", { waitUntil: "networkidle" });
+  await page.goto("http://localhost:3000/egzersizler?category=focus", { waitUntil: "networkidle" });
   assert.match(await page.locator("body").innerText(), /Dikkat Dedektifi/);
   await page.screenshot({ path: `${out}/student-catalog-desktop.png`, fullPage: true });
 
