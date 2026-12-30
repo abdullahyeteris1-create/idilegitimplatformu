@@ -11,8 +11,6 @@ import { GLTFLoader } from "./vendor/addons/loaders/GLTFLoader.js";
   const status = document.getElementById("wrsStageStatus");
   const vehicleName = document.getElementById("wrsVehicleName");
   const speedValue = document.getElementById("wrsSpeedValue");
-  const difficultyValue = document.getElementById("wrsDifficultyValue");
-  const difficultyMeter = document.getElementById("wrsDifficultyMeter");
   const count = document.getElementById("wrsGalleryCount");
   const cardGrid = document.getElementById("segCar");
   const app = document.getElementById("app");
@@ -20,12 +18,12 @@ import { GLTFLoader } from "./vendor/addons/loaders/GLTFLoader.js";
   if (!gallery || !stage || !canvasHost || !fallbackImage || !cardGrid || !window.__game) return;
 
   const MODELS = {
-    tractor: { file: "tractor.glb", difficulty: 1 },
-    taksi: { file: "motorcycle.glb", difficulty: 4 },
-    polis: { file: "police.glb", difficulty: 3 },
-    spor: { file: "sport.glb", difficulty: 3 },
-    viper: { file: "viper-gts.glb", difficulty: 4 },
-    "new-vehicle": { file: "togg-t10x.glb", difficulty: 2 },
+    tractor: { file: "tractor.glb" },
+    taksi: { file: "motorcycle.glb" },
+    polis: { file: "police.glb" },
+    spor: { file: "sport.glb" },
+    viper: { file: "viper-gts.glb" },
+    "new-vehicle": { file: "togg-t10x.glb" },
   };
   const SPRITES = {
     tractor: "/assets/word-race/tractor.png",
@@ -35,7 +33,6 @@ import { GLTFLoader } from "./vendor/addons/loaders/GLTFLoader.js";
     viper: "/assets/word-race/viper-gts.png",
     "new-vehicle": "/assets/word-race/togg-t10x.png",
   };
-  const DIFFICULTY_LABELS = ["", "Çok kolay", "Kolay", "Orta", "Zor", "Çok zor"];
   const REDUCED_MOTION = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
   const LOW_PERFORMANCE = (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2)
     || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 2);
@@ -73,26 +70,12 @@ import { GLTFLoader } from "./vendor/addons/loaders/GLTFLoader.js";
     });
   }
 
-  function setDifficulty(value) {
-    if (!difficultyMeter) return;
-    difficultyMeter.textContent = "";
-    for (let index = 1; index <= 5; index += 1) {
-      const segment = document.createElement("i");
-      segment.className = index <= value ? "is-on" : "";
-      segment.setAttribute("aria-hidden", "true");
-      difficultyMeter.appendChild(segment);
-    }
-    difficultyMeter.setAttribute("aria-label", `${DIFFICULTY_LABELS[value]}, ${value} üzerinden 5`);
-    if (difficultyValue) difficultyValue.textContent = `${DIFFICULTY_LABELS[value]} · ${value}/5`;
-  }
-
   function updateVehicleInfo(car) {
     const cars = window.__game.CARS || [];
     const index = cars.findIndex((entry) => entry.id === car.id);
     if (vehicleName) vehicleName.textContent = car.name;
     if (speedValue) speedValue.textContent = `${car.speedMs} ms`;
     if (count) count.innerHTML = `<strong>${String(index + 1).padStart(2, "0")}</strong> / ${String(cars.length).padStart(2, "0")}`;
-    setDifficulty(MODELS[car.id]?.difficulty || 3);
   }
 
   function setPngFallback(message) {
@@ -128,9 +111,9 @@ import { GLTFLoader } from "./vendor/addons/loaders/GLTFLoader.js";
       canvasHost.appendChild(renderer.domElement);
 
       scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(33, 1, 0.1, 60);
+      camera = new THREE.PerspectiveCamera(26, 1, 0.1, 60);
       camera.position.set(4.5, 3.15, 5.8);
-      camera.lookAt(0, 0.98, 0);
+      camera.lookAt(0, 0.65, 0);
 
       scene.add(new THREE.HemisphereLight(0xc9e4ff, 0x10172a, 2.0));
       scene.add(new THREE.AmbientLight(0xffffff, 0.48));

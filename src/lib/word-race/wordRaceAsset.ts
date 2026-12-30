@@ -100,13 +100,6 @@ const SHOWROOM_MARKUP = `
             <span class="wrs-spec-label">Hız aralığı</span>
             <strong id="wrsSpeedValue">5000 ms</strong>
           </div>
-          <div class="wrs-spec">
-            <div class="wrs-difficulty-row">
-              <span class="wrs-spec-label">Görsel ayırt etme</span>
-              <span id="wrsDifficultyValue">Kolay · 1/5</span>
-            </div>
-            <div class="wrs-difficulty-meter" id="wrsDifficultyMeter" aria-label="Kolay, 1 üzerinden 5"></div>
-          </div>
         </div>
       </section>
 `;

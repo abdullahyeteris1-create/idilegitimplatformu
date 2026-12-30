@@ -139,7 +139,15 @@ test("3D showroom tüm orijinal GLB araçlarını tek sahnede yükler, döner ve
     }
 
     for (const [label, width, height] of [
-      ["desktop", 1440, 1000],
+      ["desktop", 1920, 1080],
+      ["desktop-1600", 1600, 900],
+      ["desktop-1536", 1536, 864],
+      ["desktop-1366", 1366, 768],
+      ["desktop-1280", 1280, 720],
+      ["ipad-pro-landscape", 1366, 1024],
+      ["ipad-pro-portrait", 1024, 1366],
+      ["galaxy-a9-landscape", 1280, 800],
+      ["galaxy-a9-portrait", 800, 1280],
       ["tablet-landscape", 1280, 800],
       ["tablet-portrait", 800, 1280],
       ["phone", 390, 844],
@@ -154,6 +162,16 @@ test("3D showroom tüm orijinal GLB araçlarını tek sahnede yükler, döner ve
       }));
       assert.ok(dimensions.sheetScrollWidth <= dimensions.sheetClientWidth + 1, `${label} has no horizontal sheet overflow`);
       assert.ok(dimensions.appWidth <= dimensions.viewportWidth, `${label} gallery fits viewport width`);
+      if (width >= 700) {
+        const fit = await page.evaluate(() => {
+          const veil = document.getElementById("veilStart");
+          veil.scrollTop = 0;
+          const start = document.getElementById("btnStart").getBoundingClientRect();
+          return { scroll: veil.scrollHeight - veil.clientHeight, bottom: start.bottom, height: innerHeight };
+        });
+        assert.ok(fit.scroll <= 1 && fit.bottom <= fit.height, `${label} fits without scrolling: ${JSON.stringify(fit)}`);
+      }
+      assert.equal(await page.locator("#wrsDifficultyMeter, #wrsDifficultyValue").count(), 0);
       await page.screenshot({ path: join(artifacts, `showroom-${label}.png`) });
     }
 
