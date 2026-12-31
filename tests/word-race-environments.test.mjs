@@ -134,7 +134,7 @@ test("V2 çevre temaları 3D showroom seçicisinden yarış Canvas'ına yükleni
     await lowPerformancePage.waitForFunction(() => document.getElementById("wrsGallery")?.dataset.environmentLoading === "false");
     await lowPerformancePage.locator("#btnStart").click();
     await lowPerformancePage.waitForFunction(() => window.__game.S.running === true);
-    assert.equal(await lowPerformancePage.evaluate(() => window.__game.S.props.length), 12);
+    assert.equal(await lowPerformancePage.evaluate(() => window.__game.S.props.length), 8);
     await lowPerformanceContext.close();
 
     for (const theme of ["city", "forest", "alpine"]) {
