@@ -134,7 +134,7 @@ test("V2 çevre temaları 3D showroom seçicisinden yarış Canvas'ına yükleni
     await lowPerformancePage.waitForFunction(() => document.getElementById("wrsGallery")?.dataset.environmentLoading === "false");
     await lowPerformancePage.locator("#btnStart").click();
     await lowPerformancePage.waitForFunction(() => window.__game.S.running === true);
-    assert.equal(await lowPerformancePage.evaluate(() => window.__game.S.props.length), 8);
+    assert.equal(await lowPerformancePage.evaluate(() => window.__game.S.props.length), 0);
     await lowPerformanceContext.close();
 
     for (const theme of ["city", "forest", "alpine"]) {
@@ -158,21 +158,21 @@ test("V2 çevre temaları 3D showroom seçicisinden yarış Canvas'ına yükleni
       const atlasRequestCount = requestedAtlases.length;
       await page.locator("#btnStart").click();
       await page.waitForFunction(() => window.__game.S.running === true);
-      await page.evaluate(() => { window.__propsBeforeRace = window.__game.S.props.slice(); });
+      await page.evaluate(() => { window.__propsBeforeRace = window.__game.getEnvironmentProps().slice(); });
       await page.waitForTimeout(3500);
       const state = await page.evaluate(() => ({
         selected: window.__game.getEnvironmentSelection(),
         theme: window.__game.getEnvironmentTheme(),
-        propCount: window.__game.S.props.length,
-        modelIndexes: window.__game.S.props.map((prop) => prop.modelIndex),
+        propCount: window.__game.getEnvironmentProps().length,
+        modelIndexes: window.__game.getEnvironmentProps().map((prop) => prop.modelIndex),
         galleryState: document.getElementById("wrsGallery").dataset.state,
         activeWebglCanvases: document.querySelectorAll("#wrsThreeCanvas canvas").length,
         gameCanvases: document.querySelectorAll("canvas#game").length,
-        pooledPropsStable: window.__propsBeforeRace.every((prop, index) => prop === window.__game.S.props[index]),
+        pooledPropsStable: window.__propsBeforeRace.every((prop, index) => prop === window.__game.getEnvironmentProps()[index]),
       }));
       assert.equal(state.selected, theme);
       assert.equal(state.theme, theme);
-      assert.ok(state.propCount <= 26 && state.propCount > 0);
+      assert.ok(state.propCount >= 4 && state.propCount <= 6);
       const maximumModelIndex = theme === "city" ? 11 : theme === "forest" ? 7 : 5;
       assert.ok(state.modelIndexes.every((index) => index >= 0 && index <= maximumModelIndex));
       assert.equal(state.galleryState, "disposed");

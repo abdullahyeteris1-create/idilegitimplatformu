@@ -95,8 +95,9 @@ const ENVIRONMENT_ENGINE_INJECTION = `
     forest: { label: "Orman", atlas: "/assets/word-race/environments/theme-1.webp", models: 8, themeId: 1 },
     alpine: { label: "Alp Kasabası", atlas: "/assets/word-race/environments/theme-3.webp", models: 6, themeId: 3 }
   };
-  const IDIL_ENVIRONMENT = { selection: "city", theme: "city", image: null, requestId: 0, drawOrder: [] };
+  const IDIL_ENVIRONMENT = { selection: "city", theme: "city", image: null, requestId: 0, props: [], layer: null, cacheKey: "", builds: 0, activeTheme: null, activeImage: null };
   function idilEnvironmentSetTheme(selection) {
+    if (S.running) return Promise.resolve(IDIL_ENVIRONMENT.activeTheme || IDIL_ENVIRONMENT.theme);
     const requested = selection === "random"
       ? ["city", "forest", "alpine"][Math.floor(Math.random() * 3)]
       : IDIL_ENVIRONMENT_THEMES[selection] ? selection : "city";
@@ -121,119 +122,80 @@ const ENVIRONMENT_ENGINE_INJECTION = `
     });
   }
   const IDIL_ENVIRONMENT_BOUNDS = {"city": [[11, 28, 234, 203], [288, 12, 192, 229], [580, 11, 120, 232], [825, 23, 142, 219], [39, 268, 178, 229], [280, 268, 207, 229], [523, 282, 234, 207], [832, 267, 128, 232], [31, 524, 194, 229], [267, 544, 234, 195], [571, 523, 137, 232], [800, 524, 192, 229]], "forest": [[69, 49, 118, 165], [338, 41, 92, 182], [564, 37, 152, 165], [828, 53, 136, 148], [61, 305, 134, 151], [309, 300, 133, 151], [575, 290, 118, 171], [820, 295, 144, 180]], "alpine": [[11, 22, 234, 213], [283, 34, 202, 205], [535, 18, 210, 212], [782, 33, 228, 206], [11, 279, 234, 209], [281, 290, 206, 199]]};
-  const IDIL_ENVIRONMENT_MODEL_SCALES = {
-    city: [2.0, 1.9, 2.1, 1.85, 2.0, 2.15, 1.9, 2.0, 2.1, 1.85, 2.0, 2.1],
-    forest: [1.45, 1.6, 1.5, 1.65, 1.5, 1.4, 1.55, 1.5],
-    alpine: [2.1, 2.0, 2.2, 1.95, 2.1, 2.0]
-  };
-  function idilEnvironmentDensity() {
-    const cores = Number(navigator.hardwareConcurrency) || 8;
-    const memory = Number(navigator.deviceMemory) || 8;
-    return cores <= 4 || memory <= 4 ? 8 : cores <= 6 || memory <= 8 ? 12 : 16;
-  }
   function idilEnvironmentSeedProps() {
-    const definition = IDIL_ENVIRONMENT_THEMES[IDIL_ENVIRONMENT.theme];
-    const perSide = idilEnvironmentDensity() / 2;
-    const offset = Math.floor(Math.random() * definition.models);
+    // The race engine has no moving decorations to update or recycle.
     S.props = [];
+    IDIL_ENVIRONMENT.activeTheme = IDIL_ENVIRONMENT.theme;
+    IDIL_ENVIRONMENT.activeImage = IDIL_ENVIRONMENT.image;
+    IDIL_ENVIRONMENT.cacheKey = "";
+    idilBuildEnvironmentLayer();
+  }
+  function idilBuildEnvironmentLayer() {
+    const image = IDIL_ENVIRONMENT.activeImage;
+    if (!image?.complete || !image.naturalWidth || !W || !H) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    if (IDIL_ENVIRONMENT.width === W && IDIL_ENVIRONMENT.height === H && IDIL_ENVIRONMENT.ratio === ratio && IDIL_ENVIRONMENT.cacheKey) return;
+    const key = [W, H, ratio, IDIL_ENVIRONMENT.activeTheme].join("/");
+    const theme = IDIL_ENVIRONMENT.activeTheme;
+    const layer = IDIL_ENVIRONMENT.layer || document.createElement("canvas");
+    layer.width = Math.ceil(W * ratio);
+    layer.height = Math.ceil(H * ratio);
+    const paint = layer.getContext("2d");
+    paint.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const colors = theme === "forest" ? ["#63846a", "#46694f"]
+      : theme === "alpine" ? ["#94a18a", "#71876a"] : ["#89938c", "#737f79"];
+    const ground = paint.createLinearGradient(0, 0, 0, H);
+    ground.addColorStop(0, colors[0]); ground.addColorStop(1, colors[1]);
+    paint.fillStyle = ground;
+    paint.fillRect(0, 0, W, H);
+    const perSide = 2;
+    const props = [];
     for (const side of [-1, 1]) {
       for (let i = 0; i < perSide; i++) {
-        // Separate regular rows. Half a slot staggers the opposite roadside.
-        const index = (i + offset + (side > 0 ? 3 : 0)) % definition.models;
-        const bounds = IDIL_ENVIRONMENT_BOUNDS[IDIL_ENVIRONMENT.theme][index];
-        S.props.push({
-          z: -18 + ((i + (side > 0 ? .5 : 0)) / perSide) * (SPAWN_Z + 32),
-          side, worldSide: side, worldOffset: .035 + (i % 3) * .012,
-          off: 1.4, kind: "v2-model", modelIndex: index,
-          scale: IDIL_ENVIRONMENT_MODEL_SCALES[IDIL_ENVIRONMENT.theme][index],
-          bounds, projection: {}, placementGap: bounds[3] / bounds[2] * 8
-        });
+        const foot = horizonY() + (H - horizonY()) * (W < 600 ? .20 + i * .20 : .28 + i * .26);
+        const forward = Math.max(0, (foot - horizonY()) / (carY() - horizonY()));
+        const z = SPAWN_Z * (1 - Math.pow(forward, 1 / 1.30));
+        const roadWidth = roadWAt(z);
+        const roadLeft = roadLeftAt(z), roadRight = roadLeft + roadWidth;
+        const edgeGap = 10;
+        const available = Math.max(1, roadLeft - edgeGap * 2);
+        const index = (i * 2 + (side > 0 ? 1 : 0)) % IDIL_ENVIRONMENT_THEMES[theme].models;
+        const bounds = IDIL_ENVIRONMENT_BOUNDS[theme][index];
+        const height = Math.min(H * (W < 600 ? .16 : theme === "forest" ? .20 : .22), available * .94 * bounds[3] / bounds[2]);
+        const width = height * bounds[2] / bounds[3];
+        const x = side < 0 ? roadLeft - edgeGap - width : roadRight + edgeGap;
+        const rect = { x, y: foot - height, width, height, roadLeft, roadRight };
+        const prop = { side, worldSide: side, z, modelIndex: index, bounds, visible: true, projection: rect };
+        props.push(prop);
+        // Blend once into the muted ground. Keep the original texture detail.
+        paint.globalAlpha = .88;
+        paint.drawImage(image, bounds[0], bounds[1], bounds[2], bounds[3], x, rect.y, width, height);
       }
     }
-    IDIL_ENVIRONMENT.drawOrder = S.props.slice();
-  }
-  function idilProjectEnvironmentProp(prop) {
-    const rect = prop.projection;
-    const roadWidth = roadWAt(prop.z);
-    const perspective = roadWidth / roadWAt(0);
-    // The world roadside offset and size share the road's projection scale.
-    const size = Math.min(W, H) * .115 * perspective * prop.scale;
-    const bounds = prop.bounds;
-    const width = size * bounds[2] / 256;
-    const height = size * bounds[3] / 256;
-    const edge = W / 2 + prop.worldSide * roadWidth * (.5 + prop.worldOffset);
-    rect.x = prop.worldSide < 0 ? edge - width : edge;
-    rect.y = yOf(prop.z) - height;
-    rect.width = width;
-    rect.height = height;
-    rect.roadLeft = roadLeftAt(prop.z);
-    rect.roadRight = rect.roadLeft + roadWidth;
-    return rect;
-  }
-  function idilDrawEnvironmentProps() {
-    const image = IDIL_ENVIRONMENT.image;
-    if (!image?.complete || !image.naturalWidth) return;
-    IDIL_ENVIRONMENT.drawOrder.sort((a, b) => b.z - a.z);
-    // Only two comparisons per candidate. Reuse rectangles instead of allocating.
-    let previousLeft = null, previousRight = null;
-    for (let i = IDIL_ENVIRONMENT.drawOrder.length - 1; i >= 0; i--) {
-      const prop = IDIL_ENVIRONMENT.drawOrder[i];
-      prop.visible = false;
-      if (prop.z > SPAWN_Z || prop.z < -18) continue;
-      const rect = idilProjectEnvironmentProp(prop);
-      if (rect.y > H || rect.y + rect.height < horizonY() || rect.x + rect.width < 0 || rect.x > W) continue;
-      const previous = prop.worldSide < 0 ? previousLeft : previousRight;
-      const gap = Math.max(4, prop.placementGap * roadWAt(prop.z) / roadWAt(0));
-      if (previous && rect.y + rect.height + gap > previous.y) continue;
-      if (prop.worldSide < 0) previousLeft = rect;
-      else previousRight = rect;
-      prop.visible = true;
-    }
-    // Give nearby objects priority, then paint the accepted set back to front.
-    for (const prop of IDIL_ENVIRONMENT.drawOrder) {
-      if (!prop.visible) continue;
-      const rect = prop.projection;
-      const bounds = prop.bounds;
-      ctx.drawImage(image, bounds[0], bounds[1], bounds[2], bounds[3], rect.x, rect.y, rect.width, rect.height);
-    }
+    paint.globalAlpha = 1;
+    IDIL_ENVIRONMENT.props = props;
+    IDIL_ENVIRONMENT.layer = layer;
+    IDIL_ENVIRONMENT.width = W; IDIL_ENVIRONMENT.height = H; IDIL_ENVIRONMENT.ratio = ratio;
+    IDIL_ENVIRONMENT.cacheKey = key;
+    IDIL_ENVIRONMENT.builds++;
   }
 
 `;
 
 const ENVIRONMENT_DRAW_HOOK = `
-    if (IDIL_ENVIRONMENT.image?.complete && IDIL_ENVIRONMENT.image.naturalWidth) {
-      idilDrawEnvironmentProps();
-      return;
-    }
+    if (IDIL_ENVIRONMENT.activeImage) return;
 `;
 
 const ENVIRONMENT_SKY_HOOK = `
-    if (IDIL_ENVIRONMENT.image?.complete && IDIL_ENVIRONMENT.image.naturalWidth) {
-      const colors = IDIL_ENVIRONMENT.theme === "forest"
-        ? ["#42754a", "#214f39"]
-        : IDIL_ENVIRONMENT.theme === "alpine"
-          ? ["#829574", "#54784b"]
-          : ["#71807c", "#4d5b5b"];
-      const environmentGradient = ctx.createLinearGradient(0, 0, 0, H);
-      environmentGradient.addColorStop(0, colors[0]);
-      environmentGradient.addColorStop(1, colors[1]);
-      ctx.fillStyle = environmentGradient;
-      ctx.fillRect(0, 0, W, H);
-      if (IDIL_ENVIRONMENT.theme === "city") {
-        ctx.fillStyle = "#90958a";
-        for (const side of [-1, 1]) {
-          const farEdge = W / 2 + side * roadWAt(SPAWN_Z) / 2;
-          const nearEdge = W / 2 + side * roadWAt(-18) / 2;
-          ctx.beginPath();
-          ctx.moveTo(farEdge, yOf(SPAWN_Z));
-          ctx.lineTo(nearEdge, yOf(-18));
-          ctx.lineTo(nearEdge + side * roadWAt(-18) * .022, yOf(-18));
-          ctx.lineTo(farEdge + side * roadWAt(SPAWN_Z) * .022, yOf(SPAWN_Z));
-          ctx.closePath();
-          ctx.fill();
-        }
+    if (IDIL_ENVIRONMENT.activeImage) {
+      idilBuildEnvironmentLayer();
+      if (IDIL_ENVIRONMENT.layer) {
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.drawImage(IDIL_ENVIRONMENT.layer, 0, 0, W, H);
+        ctx.restore();
+        return;
       }
-      return;
     }
 `;
 
@@ -241,9 +203,6 @@ const ENVIRONMENT_SEED_HOOK = `
     idilEnvironmentSeedProps();
     return;
 `;
-
-const ENVIRONMENT_RECYCLE_CHECK_HOOK = `\n      const __idilEnvironmentPropRecycled = p.z < -18;`;
-const ENVIRONMENT_RECYCLE_HOOK = `\n      if (__idilEnvironmentPropRecycled) {\n        p.side = p.worldSide;\n        p.off = 1.4;\n        p.kind = "v2-model";\n      }`;
 
 const SHOWROOM_MARKUP = `
       <section class="wrs-gallery" id="wrsGallery" data-state="loading" data-active-model-count="0" aria-label="3D araç galerisi">
@@ -456,14 +415,7 @@ export function injectWordRaceResultBridge(html: string): string {
   const withEnvironmentSeed = injectAfter(withEnvironmentCore, "  function seedProps() {", ENVIRONMENT_SEED_HOOK, "pooled V2 environment setup");
   const withEnvironmentSky = injectAfter(withEnvironmentSeed, "  function drawSky() {", ENVIRONMENT_SKY_HOOK, "theme ground colors");
   const withEnvironmentDraw = injectAfter(withEnvironmentSky, "  function drawProps() {", ENVIRONMENT_DRAW_HOOK, "V2 sprite rendering");
-  const withEnvironmentRecycleCheck = injectAfter(withEnvironmentDraw, "p.z -= v * dt;", ENVIRONMENT_RECYCLE_CHECK_HOOK, "pooled model recycle check");
-  const withEnvironmentRecycle = injectAfter(
-    withEnvironmentRecycleCheck,
-    "if (p.z < -18) { p.z += SPAWN_Z + 32; p.side = Math.random() < .5 ? -1 : 1; p.kind = pickProp(); p.off = 1.15 + Math.random() * 1.5; }",
-    ENVIRONMENT_RECYCLE_HOOK,
-    "pooled model rotation",
-  );
-  const withEnvironmentApi = injectAfter(withEnvironmentRecycle, "  window.__game = {", "\n    projectEnvironmentProp: idilProjectEnvironmentProp,\n    seedEnvironmentProps: idilEnvironmentSeedProps,\n    setEnvironmentTheme: idilEnvironmentSetTheme,\n    getEnvironmentTheme: () => IDIL_ENVIRONMENT.theme,\n    getEnvironmentSelection: () => IDIL_ENVIRONMENT.selection,\n    isEnvironmentReady: () => Boolean(IDIL_ENVIRONMENT.image?.complete && IDIL_ENVIRONMENT.image.naturalWidth),", "environment theme API");
+  const withEnvironmentApi = injectAfter(withEnvironmentDraw, "  window.__game = {", "\n    getEnvironmentProps: () => IDIL_ENVIRONMENT.props,\n    getEnvironmentLayerStats: () => ({ builds: IDIL_ENVIRONMENT.builds, key: IDIL_ENVIRONMENT.cacheKey }),\n    setEnvironmentTheme: idilEnvironmentSetTheme,\n    getEnvironmentTheme: () => IDIL_ENVIRONMENT.theme,\n    getEnvironmentSelection: () => IDIL_ENVIRONMENT.selection,\n    isEnvironmentReady: () => Boolean(IDIL_ENVIRONMENT.image?.complete && IDIL_ENVIRONMENT.image.naturalWidth),", "environment theme API");
   const withLeaderboard = injectBefore(withEnvironmentApi, LEADERBOARD_ANCHOR, LEADERBOARD_BLOCK, "leaderboard");
 
   return injectBefore(withLeaderboard, "</body>", SHOWROOM_SCRIPT_TAG, "lazy GLB showroom module");
