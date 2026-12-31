@@ -40,6 +40,5 @@ Showroom seçiminde Şehir, Orman, Alp Kasabası ve Rastgele seçenekleri gerçe
 
 - Kelime Yarışı hedef dosyaları: 49 test geçti, başarısız test yok.
 - `npm run typecheck`: geçti.
-- `npm run build`: bu izole çalışma kopyasındaki `node_modules` junction'ını Turbopack dosya sistemi dışı saydığı için çalışmadı.
-- `next build --webpack`: mevcut ve bu değişiklikten etkilenmeyen `src/dikkat-dedektifi/dikkat-dedektifi.module.css:1` dosyasındaki global selector saflık hatası nedeniyle başarısız oldu. İstenen kapsam gereği bu başka egzersiz dosyasına müdahale edilmedi.
-- Vercel Preview bu nedenle başarılı bir build ile üretilemedi. Production dağıtımı yapılmadı.
+- İzole yerel çalışma kopyasında `npm run build`, dış worktree'ye junction olan `node_modules` yolunu Turbopack dosya sistemi dışı saydığı için başlayamadı. Yerel `next build --webpack` denemesi, değiştirilmeyen `src/dikkat-dedektifi/dikkat-dedektifi.module.css:1` global selector saflık kuralına takıldı. İstenen kapsam gereği bu başka egzersiz dosyasına dokunulmadı.
+- Vercel'in gerçek Preview build'i Next.js 16.2.10 Turbopack ile başarıyla tamamlandı. Preview URL'si `https://idilegitimplatformu-1yziv5vxw-idil-egitim.vercel.app` ve HTTP 200 döndürüyor. Production dağıtımı yapılmadı.
