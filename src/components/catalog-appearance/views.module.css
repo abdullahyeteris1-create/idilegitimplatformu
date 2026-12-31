@@ -33,15 +33,3 @@
 @media(min-width:761px) and (max-width:1150px){.surface[data-view="modern"] :global(.organic-garden){grid-template-columns:repeat(2,minmax(0,1fr))}.surface[data-view="modern"] :global(.organic-area){padding-left:125px;gap:16px}.surface[data-view="modern"] :global(.medallion){left:-13px;width:122px;height:122px}}
 @media(min-width:1650px){.surface[data-view="modern"] :global(.organic-area){padding-left:164px}}
 @media(max-width:760px){.surface[data-view="modern"] :global(.organic-garden){grid-template-columns:minmax(0,1fr);gap:38px 16px;padding:24px 2px 20px}.surface[data-view="modern"] :global(.organic-area){min-height:154px;gap:18px;padding:16px 18px 16px 138px}.surface[data-view="modern"] :global(.medallion){left:12px;top:50%;width:108px;height:108px;transform:translateY(-50%)}.surface[data-view="modern"] :global(.organic-copy h3){margin:7px 0 10px;font-size:18px;line-height:1.25;overflow-wrap:anywhere}.surface[data-view="modern"] :global(.studio-chip){max-width:100%;white-space:normal}}
-
-.surface :global(.store-detective){position:relative;overflow:hidden;isolation:isolate;border:1px solid #d8a956;border-radius:24px;background:radial-gradient(ellipse at 85% 10%,#57424b,#172c35 70%);color:#fff0d5;box-shadow:0 18px 44px #101c3540}
-.surface :global(.store-detective .detective-art){height:150px;position:relative;background:linear-gradient(145deg,#263d40,#172c35);border-bottom:1px solid #ffffff18}
-.surface :global(.store-detective .detective-art img){width:100%;height:100%;object-fit:contain;object-position:right center;padding:7px}
-.surface :global(.store-detective .detective-flag){position:absolute;left:15px;top:14px;border:1px solid #f7d78455;border-radius:999px;background:#101c35aa;padding:6px 10px;color:#ffe6a8;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
-.surface :global(.store-detective .game-copy){display:flex;flex-direction:column;gap:10px;padding:18px 20px 20px}
-.surface :global(.store-detective .game-overline){color:#f2c768;font-size:10px;font-weight:800;letter-spacing:.16em}
-.surface :global(.store-detective .game-copy h3){color:#fff;font-size:24px;font-weight:900}
-.surface :global(.store-detective .game-copy p){color:#d4d9dc;font-size:13px;line-height:1.65}
-.surface :global(.store-detective .detective-modes){display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 5px}
-.surface :global(.store-detective .detective-modes span){border:1px solid #ffffff18;border-radius:8px;background:#ffffff0c;padding:6px 8px;color:#e5e7eb;font-size:10px;font-weight:700}
-.surface :global(.store-detective .game-action){display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:linear-gradient(100deg,#f6cf68,#f39a4c);color:#172c35;font-size:13px;font-weight:900}

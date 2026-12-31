@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
 import type { CSSProperties } from "react";
 import { Icon } from "@/components/student-panel-preview/icons";
 import type { PreviewExerciseGroup } from "./exercisePreviewGroups";
@@ -22,16 +21,16 @@ export function ExerciseGroupPanel({ group }: { group: PreviewExerciseGroup }) {
           </div>
         </div>
         <span className={previewStyles.groupBadge} style={{ "--tone": group.toneColor } as CSSProperties}>
-          {group.exercises.length} çalışma
+          {group.exercises.length} Ã§alÄ±ÅŸma
         </span>
       </div>
 
       <div className={previewStyles.cardGrid}>
         {group.exercises.length === 0 ? (
-          <p className={previewStyles.emptyState}>Bu kategoride henüz çalışma bulunmuyor.</p>
+          <p className={previewStyles.emptyState}>Bu kategoride henÃ¼z Ã§alÄ±ÅŸma bulunmuyor.</p>
         ) : (
           group.exercises.map((exercise) => exercise.slug === "dikkat-dedektifi" ? (
-            <Link key={exercise.slug} href={exercise.href} className={`${previewStyles.exerciseCard} ${previewStyles.detectiveCard}`} aria-label={`${exercise.title} çalışmasını aç`} style={{ "--tone": group.toneColor } as CSSProperties}>
+            <Link key={exercise.slug} href={exercise.href} className={`${previewStyles.exerciseCard} ${previewStyles.detectiveCard}`} aria-label={`${exercise.title} ${"\u00C7al\u0131\u015Fmaya ba\u015Fla"}`} style={{ "--tone": group.toneColor } as CSSProperties}>
               <div className={previewStyles.exerciseCardCover}>
                 {exercise.image ? <Image src={exercise.image} alt="" fill sizes="(min-width: 1250px) 33vw, (min-width: 640px) 50vw, 100vw" /> : null}
               </div>
@@ -40,7 +39,7 @@ export function ExerciseGroupPanel({ group }: { group: PreviewExerciseGroup }) {
                 <div className={previewStyles.exerciseTags}><span>{group.title}</span></div>
               </div>
               <h4>{exercise.title}</h4>
-              <span className={previewStyles.detectiveAction}>Çalışmaya Başla <ArrowRight aria-hidden="true" /></span>
+              <span className={previewStyles.detectiveAction} aria-hidden="true"><Icon name="arrow" /></span>
             </Link>
           ) : (
             <article
@@ -66,7 +65,7 @@ export function ExerciseGroupPanel({ group }: { group: PreviewExerciseGroup }) {
               <h4>{exercise.title}</h4>
               <p>{exercise.description}</p>
               <Link href={exercise.href}>
-                Çalışmaya Başla <Icon name="arrow" />
+                Ã‡alÄ±ÅŸmaya BaÅŸla <Icon name="arrow" />
               </Link>
             </article>
           ))

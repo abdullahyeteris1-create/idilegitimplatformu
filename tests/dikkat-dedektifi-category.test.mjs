@@ -52,9 +52,14 @@ test("Dikkat Dedektifi katalog bağlantısı standart kart içeriğini ve Odakla
   const panel = await readFile(new URL("../src/components/exercises-preview/ExerciseGroupPanel.tsx", import.meta.url), "utf8");
   assert.match(panel, /exercise\.slug === "dikkat-dedektifi"/);
   assert.match(panel, /group\.title/);
-  assert.match(panel, /Çalışmaya Başla/);
-  const detectiveCard = panel.slice(panel.indexOf('exercise.slug === "dikkat-dedektifi"'), panel.indexOf("          ) : ("));
-  assert.doesNotMatch(detectiveCard, /exercise\.description/);
+  assert.match(panel, /Icon name="arrow"/);
+  const detectiveStart = panel.indexOf('exercise.slug === "dikkat-dedektifi"');
+  const genericStart = panel.indexOf("          ) : (", detectiveStart);
+  const detectiveCard = panel.slice(detectiveStart, genericStart);
+  assert.doesNotMatch(detectiveCard, /exercise\.description|detective-modes|Oyuna Ba/);
+  assert.match(detectiveCard, /exerciseCardCover/);
+  assert.match(detectiveCard, /group\.title/);
+  assert.match(detectiveCard, /Icon name="arrow"/);
 });
 
 test("Dikkat Dedektifi çıkış onayı ve sonuç kaydı mevcut idempotent akışı kullanır", async () => {
@@ -65,4 +70,24 @@ test("Dikkat Dedektifi çıkış onayı ve sonuç kaydı mevcut idempotent akı�
   assert.match(game, /dispatch\(\{type:'END'\}\);onExit\(\)/);
   assert.match(app, /s\.phase!=='gameResult'\|\|!s\.records\.length/);
   assert.match(app, /submissionKey:`dikkat-dedektifi-\$\{session\.id\}`/);
+});
+
+
+test("catalog cards use standard layouts, UTF-8 labels, and SVG entry arrows in every view", async () => {
+  const shared = await readFile(new URL("../src/components/catalog-appearance/shared.tsx", import.meta.url), "utf8");
+  assert.match(shared, /<Play size=\{16\}/);
+  assert.match(shared, /group\.title/);
+  assert.doesNotMatch(shared, /store-detective|detective-modes|detective-flag|G\\u00D6RSEL D\\u0130KKAT/);
+  assert.doesNotMatch(shared, /â†|â–¶/);
+  assert.match(shared, /\\u00C7al\\u0131\\u015Fmaya ba\\u015Fla/);
+  const classic = await readFile(new URL("../src/components/exercises-preview/ExerciseGroupPanel.tsx", import.meta.url), "utf8");
+  const detectiveStart = classic.indexOf('exercise.slug === "dikkat-dedektifi"');
+  const detective = classic.slice(detectiveStart, classic.indexOf("          ) : (", detectiveStart));
+  assert.match(detective, /exerciseCardCover/);
+  assert.match(detective, /exerciseCardHead/);
+  assert.match(detective, /<h4>\{exercise.title\}<\/h4>/);
+  assert.match(detective, /Icon name="arrow"/);
+  assert.doesNotMatch(detective, /exercise.description|detective-modes|Çalışmaya Başla/);
+  const css = await readFile(new URL("../src/components/exercises-preview/exercises-preview.module.css", import.meta.url), "utf8");
+  assert.match(css, /\.detectiveCard\{[^}]*height:100%/);
 });
