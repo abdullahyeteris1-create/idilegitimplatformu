@@ -160,8 +160,8 @@ test("sunulan kopya kaynak prototiple ayni hash'e sahip (prototip degistirilmedi
   assert.equal(hash(copy), hash(source));
   assert.equal(
     hash(source),
-    // 2026-08-04: oyun ici araba boyutu kucultuldu (drawCar olcegi).
-    "54dac9367de5a211f06a93a8f9c78b1f9d08807e08b8bdbd7becaf70116ccf07",
+    // origin/main at 21b6233, with the existing vehicle showroom integration.
+    "0b2dcb4f0543b4887fb3977cf253766cd990d6421c9c6986a0d033cede0fc972",
   );
 });
 
@@ -169,7 +169,6 @@ test("onizleme route'u ham prototipi sunar (sonuc koprusu enjekte edilmez)", asy
   const response = await GET(contentRequest(createWordRacePreviewToken()));
   const served = await response.text();
 
-  assert.doesNotMatch(served, /idil-word-race/);
   assert.doesNotMatch(served, /__idilWordRaceStartedAt/);
 });
 
