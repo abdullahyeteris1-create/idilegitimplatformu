@@ -1,0 +1,230 @@
+{
+  "v1_uncapped": {
+    "renderer": "NVIDIA GeForce RTX 3060",
+    "samples": [
+      {
+        "draw_calls": 79.0,
+        "fps": 1142.41381240952,
+        "max_fps": 0,
+        "p95_ms": 1.139,
+        "quality": "high",
+        "static_memory_bytes": 38239599.0,
+        "theme": "Orman yolu",
+        "video_memory_bytes": 44278245.0,
+        "vsync": 0,
+        "working_set_bytes": 266665984
+      },
+      {
+        "draw_calls": 29.0,
+        "fps": 1402.25574184895,
+        "max_fps": 0,
+        "p95_ms": 0.979,
+        "quality": "low",
+        "static_memory_bytes": 38284659.0,
+        "theme": "Orman yolu",
+        "video_memory_bytes": 41578245.0,
+        "vsync": 0,
+        "working_set_bytes": 267112448
+      },
+      {
+        "draw_calls": 47.0,
+        "fps": 1286.604909631,
+        "max_fps": 0,
+        "p95_ms": 1.05,
+        "quality": "high",
+        "static_memory_bytes": 39157910.0,
+        "theme": "Modern şehir",
+        "video_memory_bytes": 44468133.0,
+        "vsync": 0,
+        "working_set_bytes": 267554816
+      },
+      {
+        "draw_calls": 17.0,
+        "fps": 1441.9855801442,
+        "max_fps": 0,
+        "p95_ms": 0.945,
+        "quality": "low",
+        "static_memory_bytes": 39159026.0,
+        "theme": "Modern şehir",
+        "video_memory_bytes": 41768133.0,
+        "vsync": 0,
+        "working_set_bytes": 267554816
+      },
+      {
+        "draw_calls": 65.0,
+        "fps": 1356.09827629877,
+        "max_fps": 0,
+        "p95_ms": 0.987,
+        "quality": "high",
+        "static_memory_bytes": 38001823.0,
+        "theme": "Karlı dağ",
+        "video_memory_bytes": 44218597.0,
+        "vsync": 0,
+        "working_set_bytes": 268660736
+      },
+      {
+        "draw_calls": 29.0,
+        "fps": 1504.26513998032,
+        "max_fps": 0,
+        "p95_ms": 0.852,
+        "quality": "low",
+        "static_memory_bytes": 38003707.0,
+        "theme": "Karlı dağ",
+        "video_memory_bytes": 41518597.0,
+        "vsync": 0,
+        "working_set_bytes": 272850944
+      }
+    ],
+    "viewport": "900x1200"
+  },
+  "v2_uncapped": {
+    "renderer": "NVIDIA GeForce RTX 3060",
+    "samples": [
+      {
+        "draw_calls": 91.0,
+        "fps": 1175.27339439022,
+        "max_fps": 0,
+        "p95_ms": 1.111,
+        "quality": "high",
+        "static_memory_bytes": 39095659.0,
+        "theme": "Orman yolu",
+        "video_memory_bytes": 44403441.0,
+        "vsync": 0,
+        "working_set_bytes": 265646080
+      },
+      {
+        "draw_calls": 34.0,
+        "fps": 1470.49363858186,
+        "max_fps": 0,
+        "p95_ms": 0.885,
+        "quality": "low",
+        "static_memory_bytes": 39140719.0,
+        "theme": "Orman yolu",
+        "video_memory_bytes": 41703441.0,
+        "vsync": 0,
+        "working_set_bytes": 268226560
+      },
+      {
+        "draw_calls": 60.0,
+        "fps": 1225.30147549497,
+        "max_fps": 0,
+        "p95_ms": 1.011,
+        "quality": "high",
+        "static_memory_bytes": 39841748.0,
+        "theme": "Modern şehir",
+        "video_memory_bytes": 44555185.0,
+        "vsync": 0,
+        "working_set_bytes": 269721600
+      },
+      {
+        "draw_calls": 27.0,
+        "fps": 1516.22618668281,
+        "max_fps": 0,
+        "p95_ms": 0.875,
+        "quality": "low",
+        "static_memory_bytes": 39842864.0,
+        "theme": "Modern şehir",
+        "video_memory_bytes": 41855185.0,
+        "vsync": 0,
+        "working_set_bytes": 269721600
+      },
+      {
+        "draw_calls": 77.0,
+        "fps": 1311.65355013117,
+        "max_fps": 0,
+        "p95_ms": 1.008,
+        "quality": "high",
+        "static_memory_bytes": 38777390.0,
+        "theme": "Karlı dağ",
+        "video_memory_bytes": 44335729.0,
+        "vsync": 0,
+        "working_set_bytes": 271134720
+      },
+      {
+        "draw_calls": 31.0,
+        "fps": 1495.33732089952,
+        "max_fps": 0,
+        "p95_ms": 0.878,
+        "quality": "low",
+        "static_memory_bytes": 38779274.0,
+        "theme": "Karlı dağ",
+        "video_memory_bytes": 41635729.0,
+        "vsync": 0,
+        "working_set_bytes": 276328448
+      }
+    ],
+    "viewport": "900x1200"
+  },
+  "historical_capped": {
+    "godot": {
+      "renderer": "NVIDIA GeForce RTX 3060",
+      "samples": [
+        {
+          "fps": 199.603325877921,
+          "p95_ms": 5.049,
+          "quality": "high",
+          "static_memory_bytes": 38165492.0,
+          "theme": "Orman yolu",
+          "video_memory_bytes": 44278245.0,
+          "working_set_bytes": 264536064
+        },
+        {
+          "fps": 199.644106882589,
+          "p95_ms": 5.045,
+          "quality": "low",
+          "static_memory_bytes": 38167208.0,
+          "theme": "Orman yolu",
+          "video_memory_bytes": 41578245.0,
+          "working_set_bytes": 267567104
+        },
+        {
+          "fps": 199.645171536531,
+          "p95_ms": 5.042,
+          "quality": "high",
+          "static_memory_bytes": 39040267.0,
+          "theme": "Modern şehir",
+          "video_memory_bytes": 44468133.0,
+          "working_set_bytes": 268128256
+        },
+        {
+          "fps": 199.643840720878,
+          "p95_ms": 5.043,
+          "quality": "low",
+          "static_memory_bytes": 39041191.0,
+          "theme": "Modern şehir",
+          "video_memory_bytes": 41768133.0,
+          "working_set_bytes": 268128256
+        },
+        {
+          "fps": 199.647101250744,
+          "p95_ms": 5.043,
+          "quality": "high",
+          "static_memory_bytes": 37883796.0,
+          "theme": "Karlı dağ",
+          "video_memory_bytes": 44218597.0,
+          "working_set_bytes": 269361152
+        },
+        {
+          "fps": 199.641511836175,
+          "p95_ms": 5.046,
+          "quality": "low",
+          "static_memory_bytes": 37885488.0,
+          "theme": "Karlı dağ",
+          "video_memory_bytes": 41518597.0,
+          "working_set_bytes": 270618624
+        }
+      ],
+      "viewport": "900x1200"
+    },
+    "original_canvas": {
+      "frames": 800,
+      "seconds": 4.00399999999702,
+      "fps": 199.8001998003485,
+      "p95_ms": 5.100000000000364,
+      "js_heap_bytes": 1365088,
+      "renderer_working_set_bytes": 194179072,
+      "browser": "159.0.8154.58",
+      "note": "Canvas 2D, Chrome headless, 900x1200, DPR 1; renderer working set includes browser renderer processes."
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "unchanged_functions": {
+    "_make_ui": true,
+    "_layout_ui": true,
+    "_fill_marks": true,
+    "_position_tiles": true,
+    "_refresh_car": true,
+    "_unhandled_input": true,
+    "_unhandled_key_input": true
+  },
+  "sprite_sha256": {
+    "minivan.png": "a28083fe1752ec65b895ad8c5f36784d17de5ba3e90e4beedf71d66be10a987c",
+    "polis.png": "8d5e3196f0e5361a482ed8658f65c8d03cc40451f3de13c8aa1b2c72b2481c4d",
+    "spor.png": "e79a0a8f2badb585cf0c990f36a419216689803882776e268569cc5132cc87b0",
+    "taksi.png": "42af4af65e07978df688e6eebe50eee2cbd67ae197178d27d93911ca2dd0ec87",
+    "viper.png": "a3e11efcbd0b8f69858eb5d64be2487cb9199540cc11cee92882b4627782c219"
+  },
+  "loop_pixel_identical": {
+    "0": true,
+    "1": true,
+    "2": true
+  },
+  "runtime_checks": {
+    "checks": [
+      {
+        "car_width": 98.0,
+        "lanes": 3,
+        "theme": 0,
+        "visible_cards": 3
+      },
+      {
+        "car_width": 79.572265625,
+        "lanes": 4,
+        "theme": 0,
+        "visible_cards": 4
+      },
+      {
+        "car_width": 63.6578369140625,
+        "lanes": 5,
+        "theme": 0,
+        "visible_cards": 5
+      },
+      {
+        "car_width": 53.0481567382813,
+        "lanes": 6,
+        "theme": 0,
+        "visible_cards": 6
+      },
+      {
+        "car_width": 98.0,
+        "lanes": 3,
+        "theme": 1,
+        "visible_cards": 3
+      },
+      {
+        "car_width": 79.572265625,
+        "lanes": 4,
+        "theme": 1,
+        "visible_cards": 4
+      },
+      {
+        "car_width": 63.6578369140625,
+        "lanes": 5,
+        "theme": 1,
+        "visible_cards": 5
+      },
+      {
+        "car_width": 53.0481567382813,
+        "lanes": 6,
+        "theme": 1,
+        "visible_cards": 6
+      },
+      {
+        "car_width": 98.0,
+        "lanes": 3,
+        "theme": 2,
+        "visible_cards": 3
+      },
+      {
+        "car_width": 79.572265625,
+        "lanes": 4,
+        "theme": 2,
+        "visible_cards": 4
+      },
+      {
+        "car_width": 63.6578369140625,
+        "lanes": 5,
+        "theme": 2,
+        "visible_cards": 5
+      },
+      {
+        "car_width": 53.0481567382813,
+        "lanes": 6,
+        "theme": 2,
+        "visible_cards": 6
+      }
+    ],
+    "non_road_box_mesh_intrusions": []
+  },
+  "model_count": 26
+}

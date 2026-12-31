@@ -1,0 +1,57 @@
+{
+  "measuredAt": "2026-12-31T08:10:30.331Z",
+  "durationPerProfileMs": 30000,
+  "results": [
+    {
+      "profile": "desktop-emulation",
+      "viewport": "1366x768",
+      "navigationStatus": 200,
+      "themeReady": "base",
+      "firstOpenMs": 2339,
+      "raceStartMs": 1593,
+      "downloadedBytesBeforeTheme": 9757250,
+      "downloadedBytesAfterTheme": 9757250,
+      "averageFps": 12.8,
+      "lowestOneSecondFps": 9,
+      "p95FrameMs": 85.2,
+      "jsHeapBytesAtStart": 18949072,
+      "jsHeapPeakBytes": 19746973,
+      "jsHeapBytesAtEnd": 9632045,
+      "jsHeapGrowthBytes": -9310307
+    },
+    {
+      "profile": "tablet-emulation",
+      "viewport": "820x1180",
+      "navigationStatus": 200,
+      "themeReady": "base",
+      "firstOpenMs": 1430,
+      "raceStartMs": 894,
+      "downloadedBytesBeforeTheme": 9756950,
+      "downloadedBytesAfterTheme": 9756950,
+      "averageFps": 10.4,
+      "lowestOneSecondFps": 8,
+      "p95FrameMs": 105.2,
+      "jsHeapBytesAtStart": 18370336,
+      "jsHeapPeakBytes": 19926046,
+      "jsHeapBytesAtEnd": 9903777,
+      "jsHeapGrowthBytes": -8459839
+    },
+    {
+      "profile": "phone-emulation",
+      "viewport": "390x844",
+      "navigationStatus": 200,
+      "themeReady": "base",
+      "firstOpenMs": 905,
+      "raceStartMs": 940,
+      "downloadedBytesBeforeTheme": 9756950,
+      "downloadedBytesAfterTheme": 9756950,
+      "averageFps": 21.7,
+      "lowestOneSecondFps": 17,
+      "p95FrameMs": 50.2,
+      "jsHeapBytesAtStart": 17060542,
+      "jsHeapPeakBytes": 19889483,
+      "jsHeapBytesAtEnd": 10063896,
+      "jsHeapGrowthBytes": -6989926
+    }
+  ]
+}

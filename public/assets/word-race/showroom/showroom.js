@@ -14,6 +14,19 @@ import { GLTFLoader } from "./vendor/addons/loaders/GLTFLoader.js";
   const count = document.getElementById("wrsGalleryCount");
   const cardGrid = document.getElementById("segCar");
   const app = document.getElementById("app");
+  const environmentMenu = document.getElementById("wrsEnvironmentMenu");
+  const environmentTrigger = document.getElementById("wrsEnvironmentTrigger");
+  const environmentLabel = document.getElementById("wrsEnvironmentCurrentLabel");
+  const environmentPreview = document.getElementById("wrsEnvironmentCurrentPreview");
+  const environmentOptions = [...document.querySelectorAll(".wrs-environment-option")];
+  const environmentPreviews = {
+    city: "/assets/word-race/environments/preview-city.png",
+    forest: "/assets/word-race/environments/preview-forest.png",
+    alpine: "/assets/word-race/environments/preview-alpine.png",
+  };
+  let selectedEnvironment = "city";
+  let environmentPromise = Promise.resolve("city");
+  let queuedStart = false;
 
   if (!gallery || !stage || !canvasHost || !fallbackImage || !cardGrid || !window.__game) return;
 
@@ -77,6 +90,77 @@ import { GLTFLoader } from "./vendor/addons/loaders/GLTFLoader.js";
     if (speedValue) speedValue.textContent = `${car.speedMs} ms`;
     if (count) count.innerHTML = `<strong>${String(index + 1).padStart(2, "0")}</strong> / ${String(cars.length).padStart(2, "0")}`;
   }
+
+  function updateEnvironmentSelection(selection, resolvedTheme) {
+    selectedEnvironment = selection;
+    const labels = { city: "Şehir", forest: "Orman", alpine: "Alp Kasabası", random: "Rastgele" };
+    if (environmentLabel) environmentLabel.textContent = labels[selection] || labels.city;
+    if (environmentPreview) environmentPreview.src = environmentPreviews[resolvedTheme || selection] || environmentPreviews.city;
+    environmentOptions.forEach((button) => {
+      const active = button.dataset.environment === selection;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    gallery.dataset.environmentSelection = selection;
+    gallery.dataset.environmentTheme = resolvedTheme || selection;
+  }
+
+  function prepareEnvironment(selection) {
+    selectedEnvironment = selection;
+    gallery.dataset.environmentLoading = "true";
+    environmentPromise = window.__game.setEnvironmentTheme(selection)
+      .then((resolvedTheme) => {
+        if (selectedEnvironment === selection) {
+          gallery.dataset.environmentTheme = resolvedTheme;
+          gallery.dataset.environmentLoading = "false";
+          updateEnvironmentSelection(selection, resolvedTheme);
+        }
+        return resolvedTheme;
+      })
+      .catch((error) => {
+        gallery.dataset.environmentLoading = "error";
+        if (status) status.textContent = "ÇEVRE GÖRSELİ YÜKLENEMEDİ · TEKRAR SEÇ";
+        throw error;
+      });
+    return environmentPromise;
+  }
+
+  environmentTrigger?.addEventListener("click", () => {
+    const expanded = environmentTrigger.getAttribute("aria-expanded") === "true";
+    environmentTrigger.setAttribute("aria-expanded", String(!expanded));
+    if (environmentMenu) environmentMenu.hidden = expanded;
+  });
+  environmentOptions.forEach((button) => button.addEventListener("click", () => {
+    const selection = button.dataset.environment || "city";
+    updateEnvironmentSelection(selection, selection === "random" ? undefined : selection);
+    if (environmentMenu) environmentMenu.hidden = true;
+    environmentTrigger?.setAttribute("aria-expanded", "false");
+    void prepareEnvironment(selection).catch(() => {});
+  }));
+  document.addEventListener("click", (event) => {
+    if (!environmentMenu || !environmentTrigger || environmentMenu.hidden) return;
+    if (event.target instanceof Node && !environmentMenu.contains(event.target) && !environmentTrigger.contains(event.target)) {
+      environmentMenu.hidden = true;
+      environmentTrigger.setAttribute("aria-expanded", "false");
+    }
+  });
+  const startButton = document.getElementById("btnStart");
+  startButton?.addEventListener("click", (event) => {
+    if (window.__game.isEnvironmentReady()) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (queuedStart) return;
+    queuedStart = true;
+    environmentPromise.then(() => {
+      queuedStart = false;
+      if (document.getElementById("veilStart")?.classList.contains("hidden")) return;
+      startButton.click();
+    }).catch(() => {
+      queuedStart = false;
+    });
+  }, true);
+  updateEnvironmentSelection("city", "city");
+  void prepareEnvironment("city").catch(() => {});
 
   function setPngFallback(message) {
     fallbackOnly = true;

@@ -74,10 +74,134 @@ const SIXTH_VEHICLE_SPRITE_INJECTION = `  CAR_SPRITES["new-vehicle"] = "/assets/
 const VIPER_GTS_SPRITE_INJECTION = `  CAR_SPRITES.viper = "/assets/word-race/viper-gts.png";\n`;
 const RED_SUPERCAR_SPRITE_INJECTION = `  CAR_SPRITES.spor = "/assets/word-race/red-supercar.png";\n`;
 
+const ENVIRONMENT_PICKER_MARKUP = `
+          <div class="wrs-environment-picker" id="wrsEnvironmentPicker">
+            <button class="wrs-environment-trigger" id="wrsEnvironmentTrigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="wrsEnvironmentMenu">
+              <img id="wrsEnvironmentCurrentPreview" src="/assets/word-race/environments/preview-city.png" alt="" />
+              <span><small>Çevre</small><strong id="wrsEnvironmentCurrentLabel">Şehir</strong></span>
+              <span class="wrs-environment-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="wrs-environment-menu" id="wrsEnvironmentMenu" role="group" aria-label="Çevre teması" hidden>
+              <button type="button" class="wrs-environment-option is-active" data-environment="city" aria-pressed="true"><img src="/assets/word-race/environments/preview-city.png" alt="" /><span>Şehir</span></button>
+              <button type="button" class="wrs-environment-option" data-environment="forest" aria-pressed="false"><img src="/assets/word-race/environments/preview-forest.png" alt="" /><span>Orman</span></button>
+              <button type="button" class="wrs-environment-option" data-environment="alpine" aria-pressed="false"><img src="/assets/word-race/environments/preview-alpine.png" alt="" /><span>Alp Kasabası</span></button>
+              <button type="button" class="wrs-environment-option wrs-environment-random" data-environment="random" aria-pressed="false"><span class="wrs-environment-random-mark" aria-hidden="true">✳</span><span>Rastgele</span></button>
+            </div>
+          </div>`;
+
+const ENVIRONMENT_ENGINE_INJECTION = `
+  const IDIL_ENVIRONMENT_THEMES = {
+    city: { label: "Şehir", atlas: "/assets/word-race/environments/theme-2.webp", models: 12, themeId: 2 },
+    forest: { label: "Orman", atlas: "/assets/word-race/environments/theme-1.webp", models: 8, themeId: 1 },
+    alpine: { label: "Alp Kasabası", atlas: "/assets/word-race/environments/theme-3.webp", models: 6, themeId: 3 }
+  };
+  const IDIL_ENVIRONMENT = { selection: "city", theme: "city", image: null, requestId: 0 };
+  function idilEnvironmentSetTheme(selection) {
+    const requested = selection === "random"
+      ? ["city", "forest", "alpine"][Math.floor(Math.random() * 3)]
+      : IDIL_ENVIRONMENT_THEMES[selection] ? selection : "city";
+    const current = IDIL_ENVIRONMENT_THEMES[requested];
+    IDIL_ENVIRONMENT.selection = selection === "random" ? "random" : requested;
+    if (IDIL_ENVIRONMENT.theme === requested && IDIL_ENVIRONMENT.image?.complete && IDIL_ENVIRONMENT.image.naturalWidth) return Promise.resolve(requested);
+
+    const requestId = ++IDIL_ENVIRONMENT.requestId;
+    IDIL_ENVIRONMENT.image = null;
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.decoding = "async";
+      image.onload = () => {
+        if (requestId === IDIL_ENVIRONMENT.requestId) {
+          IDIL_ENVIRONMENT.theme = requested;
+          IDIL_ENVIRONMENT.image = image;
+        }
+        resolve(requested);
+      };
+      image.onerror = () => reject(new Error("Çevre görseli yüklenemedi: " + current.atlas));
+      image.src = current.atlas;
+    });
+  }
+  function idilEnvironmentDensity() {
+    const cores = Number(navigator.hardwareConcurrency) || 8;
+    const memory = Number(navigator.deviceMemory) || 8;
+    return cores <= 4 || memory <= 4 ? 12 : cores <= 6 || memory <= 8 ? 18 : 26;
+  }
+  function idilEnvironmentSeedProps() {
+    const definition = IDIL_ENVIRONMENT_THEMES[IDIL_ENVIRONMENT.theme];
+    const count = idilEnvironmentDensity();
+    S.props = [];
+    const offset = Math.floor(Math.random() * definition.models);
+    for (let i = 0; i < count; i++) {
+      const index = (i + offset) % definition.models;
+      S.props.push({
+        z: -18 + (i / count) * (SPAWN_Z + 32),
+        side: Math.random() < .5 ? -1 : 1,
+        off: 1.4 + Math.random() * 1.2,
+        kind: "v2-model",
+        modelIndex: index,
+        scale: .9 + Math.random() * .2
+      });
+    }
+  }
+  function idilDrawEnvironmentProps() {
+    const definition = IDIL_ENVIRONMENT_THEMES[IDIL_ENVIRONMENT.theme];
+    const image = IDIL_ENVIRONMENT.image;
+    if (!image?.complete || !image.naturalWidth) return;
+    for (const prop of S.props) {
+      const y = yOf(prop.z);
+      if (y < horizonY() - 24 || y > H + 42) continue;
+      const roadLeft = roadLeftAt(prop.z);
+      const roadWidth = roadWAt(prop.z);
+      const depth = Math.max(0, Math.min(1, 1 - depthRatio(prop.z)));
+      const perspective = .40 + .60 * depth;
+      const size = Math.min(W, H) * .115 * perspective * (prop.scale || 1);
+      const x = prop.side < 0
+        ? roadLeft - size * (.65 + Math.max(0, prop.off - 1.1) * 1.45)
+        : roadLeft + roadWidth + size * (.65 + Math.max(0, prop.off - 1.1) * 1.45);
+      if (x + size * .5 < 0 || x - size * .5 > W) continue;
+      const index = prop.modelIndex % definition.models;
+      const sx = (index % 4) * 256;
+      const sy = Math.floor(index / 4) * 256;
+      ctx.drawImage(image, sx, sy, 256, 256, x - size / 2, y - size / 2, size, size);
+    }
+  }
+`;
+
+const ENVIRONMENT_DRAW_HOOK = `
+    if (IDIL_ENVIRONMENT.image?.complete && IDIL_ENVIRONMENT.image.naturalWidth) {
+      idilDrawEnvironmentProps();
+      return;
+    }
+`;
+
+const ENVIRONMENT_SKY_HOOK = `
+    if (IDIL_ENVIRONMENT.image?.complete && IDIL_ENVIRONMENT.image.naturalWidth) {
+      const colors = IDIL_ENVIRONMENT.theme === "forest"
+        ? ["#42754a", "#214f39"]
+        : IDIL_ENVIRONMENT.theme === "alpine"
+          ? ["#8eaabc", "#c6d3dd"]
+          : ["#71807c", "#4d5b5b"];
+      const environmentGradient = ctx.createLinearGradient(0, 0, 0, H);
+      environmentGradient.addColorStop(0, colors[0]);
+      environmentGradient.addColorStop(1, colors[1]);
+      ctx.fillStyle = environmentGradient;
+      ctx.fillRect(0, 0, W, H);
+      return;
+    }
+`;
+
+const ENVIRONMENT_SEED_HOOK = `
+    idilEnvironmentSeedProps();
+    return;
+`;
+
+const ENVIRONMENT_RECYCLE_CHECK_HOOK = `\n      const __idilEnvironmentPropRecycled = p.z < -18;`;
+const ENVIRONMENT_RECYCLE_HOOK = `\n      if (__idilEnvironmentPropRecycled) {\n        p.modelIndex = (p.modelIndex + 1) % IDIL_ENVIRONMENT_THEMES[IDIL_ENVIRONMENT.theme].models;\n        p.scale = .9 + Math.random() * .2;\n      }`;
+
 const SHOWROOM_MARKUP = `
       <section class="wrs-gallery" id="wrsGallery" data-state="loading" data-active-model-count="0" aria-label="3D araç galerisi">
         <div class="wrs-gallery-top">
           <div class="wrs-gallery-label">3D showroom</div>
+          ${ENVIRONMENT_PICKER_MARKUP}
           <div class="wrs-gallery-count" id="wrsGalleryCount"><strong>01</strong> / 06</div>
         </div>
         <div class="wrs-stage" id="wrsStage" aria-label="Aracı döndürmek için fareyle veya dokunarak sürükleyin">
@@ -280,7 +404,19 @@ export function injectWordRaceResultBridge(html: string): string {
     "3D showroom markup",
   );
   const withShowroomAssets = injectBefore(withShowroomMarkup, "</head>", SHOWROOM_HEAD_ASSETS, "3D showroom styles and import map");
-  const withLeaderboard = injectBefore(withShowroomAssets, LEADERBOARD_ANCHOR, LEADERBOARD_BLOCK, "leaderboard");
+  const withEnvironmentCore = injectBefore(withShowroomAssets, "  function seedProps() {", ENVIRONMENT_ENGINE_INJECTION, "V2 environment canvas renderer and pooled props");
+  const withEnvironmentSeed = injectAfter(withEnvironmentCore, "  function seedProps() {", ENVIRONMENT_SEED_HOOK, "pooled V2 environment setup");
+  const withEnvironmentSky = injectAfter(withEnvironmentSeed, "  function drawSky() {", ENVIRONMENT_SKY_HOOK, "theme ground colors");
+  const withEnvironmentDraw = injectAfter(withEnvironmentSky, "  function drawProps() {", ENVIRONMENT_DRAW_HOOK, "V2 sprite rendering");
+  const withEnvironmentRecycleCheck = injectAfter(withEnvironmentDraw, "p.z -= v * dt;", ENVIRONMENT_RECYCLE_CHECK_HOOK, "pooled model recycle check");
+  const withEnvironmentRecycle = injectAfter(
+    withEnvironmentRecycleCheck,
+    "if (p.z < -18) { p.z += SPAWN_Z + 32; p.side = Math.random() < .5 ? -1 : 1; p.kind = pickProp(); p.off = 1.15 + Math.random() * 1.5; }",
+    ENVIRONMENT_RECYCLE_HOOK,
+    "pooled model rotation",
+  );
+  const withEnvironmentApi = injectAfter(withEnvironmentRecycle, "  window.__game = {", "\n    setEnvironmentTheme: idilEnvironmentSetTheme,\n    getEnvironmentTheme: () => IDIL_ENVIRONMENT.theme,\n    getEnvironmentSelection: () => IDIL_ENVIRONMENT.selection,\n    isEnvironmentReady: () => Boolean(IDIL_ENVIRONMENT.image?.complete && IDIL_ENVIRONMENT.image.naturalWidth),", "environment theme API");
+  const withLeaderboard = injectBefore(withEnvironmentApi, LEADERBOARD_ANCHOR, LEADERBOARD_BLOCK, "leaderboard");
 
   return injectBefore(withLeaderboard, "</body>", SHOWROOM_SCRIPT_TAG, "lazy GLB showroom module");
 }
