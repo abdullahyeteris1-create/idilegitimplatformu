@@ -21,13 +21,13 @@ export function ExerciseGroupPanel({ group }: { group: PreviewExerciseGroup }) {
           </div>
         </div>
         <span className={previewStyles.groupBadge} style={{ "--tone": group.toneColor } as CSSProperties}>
-          {group.exercises.length} Ã§alÄ±ÅŸma
+          {group.exercises.length} çalışma
         </span>
       </div>
 
       <div className={previewStyles.cardGrid}>
         {group.exercises.length === 0 ? (
-          <p className={previewStyles.emptyState}>Bu kategoride henÃ¼z Ã§alÄ±ÅŸma bulunmuyor.</p>
+          <p className={previewStyles.emptyState}>Bu kategoride henüz çalışma bulunmuyor.</p>
         ) : (
           group.exercises.map((exercise) => exercise.slug === "dikkat-dedektifi" ? (
             <Link key={exercise.slug} href={exercise.href} className={`${previewStyles.exerciseCard} ${previewStyles.detectiveCard}`} aria-label={`${exercise.title} ${"\u00C7al\u0131\u015Fmaya ba\u015Fla"}`} style={{ "--tone": group.toneColor } as CSSProperties}>
@@ -65,7 +65,7 @@ export function ExerciseGroupPanel({ group }: { group: PreviewExerciseGroup }) {
               <h4>{exercise.title}</h4>
               <p>{exercise.description}</p>
               <Link href={exercise.href}>
-                Ã‡alÄ±ÅŸmaya BaÅŸla <Icon name="arrow" />
+                Çalışmaya Başla <Icon name="arrow" />
               </Link>
             </article>
           ))

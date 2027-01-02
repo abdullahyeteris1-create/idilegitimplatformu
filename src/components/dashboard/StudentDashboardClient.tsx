@@ -936,11 +936,11 @@ export function StudentDashboardClient() {
               <div aria-hidden="true" className="absolute inset-y-0 right-0 w-[54%] bg-[url('/dikkat-dedektifi/art/hero-gold.svg')] bg-contain bg-right bg-no-repeat opacity-85" />
               <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#172c35] via-[#172c35]/95 to-transparent" />
               <div className="relative max-w-3xl p-5 sm:p-7">
-                <span className="inline-flex rounded-full border border-amber-200/25 bg-amber-300/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.18em] text-amber-200">Yeni keÅŸif oyunu</span>
+                <span className="inline-flex rounded-full border border-amber-200/25 bg-amber-300/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.18em] text-amber-200">Yeni keşif oyunu</span>
                 <h3 className="mt-3 text-2xl font-black tracking-tight text-white sm:text-3xl">Dikkat Dedektifi</h3>
-                <p className="mt-2 max-w-xl text-sm leading-6 text-slate-300">BeÅŸ oyun modunda karakter tablolarÄ±nÄ± tara; hedefleri bul, say ve eÅŸleÅŸtir.</p>
-                <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-semibold text-slate-200">{["KaÃ§ tane?", "Bul ve iÅŸaretle", "Tek farklÄ±", "Ã‡ift hedef", "HafÄ±za"].map((mode) => <span key={mode} className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5">{mode}</span>)}</div>
-                <Link href="/egzersizler/dikkat-dedektifi" className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-gradient-to-r from-amber-300 to-orange-400 px-5 text-sm font-extrabold text-slate-950 shadow-md shadow-amber-950/20 transition hover:brightness-105">Oyuna BaÅŸla</Link>
+                <p className="mt-2 max-w-xl text-sm leading-6 text-slate-300">Beş oyun modunda karakter tablolarını tara; hedefleri bul, say ve eşleştir.</p>
+                <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-semibold text-slate-200">{["Kaç tane?", "Bul ve işaretle", "Tek farklı", "Çift hedef", "Hafıza"].map((mode) => <span key={mode} className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5">{mode}</span>)}</div>
+                <Link href="/egzersizler/dikkat-dedektifi" className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-gradient-to-r from-amber-300 to-orange-400 px-5 text-sm font-extrabold text-slate-950 shadow-md shadow-amber-950/20 transition hover:brightness-105">Oyuna Başla</Link>
               </div>
             </section>
             <section aria-labelledby="study-categories-title">
