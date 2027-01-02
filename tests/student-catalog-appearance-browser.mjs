@@ -92,7 +92,19 @@ try{
   assert.equal(await page.locator('img[src*="/catalog-appearance/island-"]').count(),0);
   for(const [view,label]of [['dynamic','Dinamik'],['modern','Modern'],['explore','Keşif'],['classic','Klasik']]){
     await choose(label);
-    if(view==='classic'){await page.goto(base+'/ogrenci');await page.getByRole('heading',{name:/Öğrenci Paneli/}).waitFor();}
+    if(view==='classic'){
+      await page.goto(base+'/ogrenci');await page.getByRole('heading',{name:/Öğrenci Paneli/}).waitFor();
+      await page.goto(base+'/egzersizler?category=word-games');
+      await page.getByRole('tablist',{name:'Egzersiz kategorileri'}).waitFor();
+      for(const group of buildPreviewExerciseGroups(false)){
+        await page.getByRole('tab').filter({hasText:group.title}).first().click();
+        await page.waitForURL(url=>url.searchParams.get('category')===group.id);
+        const actual=await page.locator('section[aria-labelledby="preview-group-title"] a[href]').evaluateAll(links=>[...new Set(links.map(a=>a.getAttribute('href')))].sort());
+        assert.deepEqual(actual,group.exercises.map(e=>e.href).sort(),'classic '+group.id);
+      }
+      await page.evaluate(()=>window.scrollTo(0,0));await capture('classic-catalog-desktop');
+      await page.goto(base+'/ogrenci');await page.getByRole('heading',{name:/Öğrenci Paneli/}).waitFor();
+    }
     if(view!=='classic'){
       await page.locator('[data-view="'+view+'"]').waitFor();
       if(view==='explore'){

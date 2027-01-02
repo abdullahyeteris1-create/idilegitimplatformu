@@ -4,6 +4,7 @@ import test from "node:test";
 import { buildPreviewExerciseGroups } from "../src/components/exercises-preview/exercisePreviewGroups.ts";
 
 const sourceFiles = [
+  "../src/components/exercises-preview/CategoryCards.tsx",
   "../src/components/exercises-preview/ExerciseGroupPanel.tsx",
   "../src/components/catalog-appearance/AppearancePicker.tsx",
   "../src/components/catalog-appearance/StudentCatalogAppearance.tsx",
@@ -35,7 +36,13 @@ test("all student catalog categories and exercise cards contain readable Turkish
 });
 
 test("classic and selectable catalog views keep UTF-8 labels and entry arrows", async () => {
-  const panel = await readFile(new URL(sourceFiles[0], import.meta.url), "utf8");
+  const categories = await readFile(new URL(sourceFiles[0], import.meta.url), "utf8");
+  assert.match(categories, /group\.exercises\.length} çalışma/);
+  assert.match(categories, /Görüntüle/);
+  assert.match(categories, /<Icon name="arrow" \/>/);
+  assert.doesNotMatch(categories, mojibake);
+
+  const panel = await readFile(new URL(sourceFiles[1], import.meta.url), "utf8");
   assert.match(panel, /Çalışmaya Başla/);
   assert.match(panel, /group\.exercises\.length} çalışma/);
   assert.match(panel, /<Icon name="arrow" \/>/);
